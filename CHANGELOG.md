@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.4.0]
 
 ### Changes
 * **Rerun build**: a build list can be run again from its first command, also when it is complete (before, the build summary had no build button then). Use it after objects were deleted on the IBM i, or to build the same list on another profile. Button in the build summary, *OBI: Rerun build* in the Command Palette and the status bar menu. It always asks first and names the commands that already succeeded and run again, with a warning for SQL scripts. When part of the list already succeeded, the build summary now says **Continue build** instead of *Run build* ([docs](asserts/docs/building.md#rerun-build), [spec](docs/features/build-from-start.md))
