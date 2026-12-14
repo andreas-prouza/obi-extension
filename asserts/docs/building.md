@@ -83,6 +83,18 @@ With **Current source** (`*CURRENT`, or **Show single change** in the editor), o
 * **Checkbox**: exclude the source from the build, whatever its status. The choice is saved in the compile list at once (`ignore`), so it stays after the page is updated or reopened. An unchecked source is shown greyed out.
   When you uncheck a source, OBI asks whether to uncheck also the sources that are in the list only because of it: sources depending on it (also indirectly) that are neither new nor changed themselves and that no other checked source of the list needs. *Uncheck dependents too* unchecks them, *Only this source* only the source, *Cancel* nothing. Without `changed-object-list.json` of the build (e.g. older history entries), OBI doesn't ask.
 * **Source name** (library and source file in grey): opens the source and loads its [compile errors](#compile-errors)
+* **Why it is built**, next to the name (hover for details):
+
+  | Label | Meaning |
+  |---|---|
+  | `new` / `changed` | The source is new or changed since its last build |
+  | `package` | A source of the [build package](#build-packages) (its name in the tooltip) |
+  | `← utils.rpgle.srvpgm` | Built because it depends on this source of the list. The tooltip shows the whole chain to the source that started it, e.g. `order.rpgle.pgm ← utils.rpgle.srvpgm ← utils_h.rpgle.cpy (changed)`. Click the label to jump to that source. |
+  | `dependent` | Built because of a dependency, but `dependency.json` has changed since and no longer says which |
+  | `copybook` | Level 0 (`ALWAYS_TRANSFER_RELATED_COPYBOOKS`): a copybook of the built objects, named in the tooltip |
+  | `added` | None of the above, e.g. added with **Add source** |
+
+  The labels are worked out when the page is shown, from `changed-object-list.json` of the build (for a build from the history: of its folder) and the current `dependency.json`. When several paths lead to a source, the shortest is shown.
 * **Status**: `new`, `success`, `failed`, ...
 * **Commands**: click to show them below the source; the commands of a failed source are shown at first. Each command with
   * a checkbox to exclude this single command (saved at once, like the checkbox of the source)

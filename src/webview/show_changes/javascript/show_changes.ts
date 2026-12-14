@@ -146,6 +146,24 @@ function main() {
     });
   });
 
+  // Label of a dependent source: jumps to the source that pulled it in (docs/features/build-reason.md)
+  document.querySelectorAll<HTMLButtonElement>('.reason-link').forEach(link => {
+    link.addEventListener('click', () => {
+      const row = document.querySelector<HTMLElement>(`tr.src-row[data-source="${CSS.escape(link.dataset.source ?? '')}"]`);
+      if (!row)
+        return;
+      if (row.classList.contains('level-hidden')) {
+        const level = Array.from(row.classList).find(name => /^level-\d+$/.test(name));
+        document.querySelector<HTMLElement>(`.collapsible-header[data-target="${CSS.escape(level ?? '')}"]`)?.click();
+      }
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      row.classList.remove('reason-flash');
+      void row.offsetWidth;   // restart the animation
+      row.classList.add('reason-flash');
+      row.querySelector<HTMLElement>('a.open_file')?.focus({ preventScroll: true });
+    });
+  });
+
   // The commands of a source, below its row: open for failed sources until the user toggles them
   const opened = { ...(ui.get<Record<string, boolean>>('commands_open') ?? {}) };
   document.querySelectorAll<HTMLButtonElement>('.cmds-toggle').forEach(toggle => {

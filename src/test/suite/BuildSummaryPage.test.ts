@@ -58,7 +58,7 @@ suite('Build summary page', () => {
     // Levels: count and result; sources: the member highlighted, the status of its last command that ran
     assert.match(html, /1\. level\s*<span class="obi-muted">· 1 object<\/span>/);
     assert.match(html, /2\. level\s*<span class="obi-muted">· 2 objects<\/span>/);
-    assert.match(html, /<b>b\.rpgle\.pgm<\/b><\/a><\/span>\s*<\/td>\s*<td class="col-status"><span class="status-pill failed">failed<\/span>/);
+    assert.match(html, /<b>b\.rpgle\.pgm<\/b><\/a><\/span>\s*(?:<span class="build-reason[^]*?<\/span>\s*)?<\/td>\s*<td class="col-status"><span class="status-pill failed">failed<\/span>/);
     assert.match(html, />1 command<span class="codicon codicon-chevron-right">/);
     assert.match(html, />3 commands<span class="codicon codicon-chevron-right">/);
 
@@ -80,7 +80,7 @@ suite('Build summary page', () => {
       ] }],
     });
     const html = render();
-    assert.match(html, /<tr class="src-row collapsible-content level-1 is-ignored">\s*<td class="col-check"><input type="checkbox" class="obi-check build_source" source="lib\/qrpglesrc\/a\.rpgle\.pgm"[^>]*title="Build this source" >/);
+    assert.match(html, /<tr class="src-row collapsible-content level-1 is-ignored" data-source="lib\/qrpglesrc\/a\.rpgle\.pgm">\s*<td class="col-check"><input type="checkbox" class="obi-check build_source" source="lib\/qrpglesrc\/a\.rpgle\.pgm"[^>]*title="Build this source" >/);
     assert.match(html, /<input type="checkbox" class="obi-check build_source" source="lib\/qrpglesrc\/b\.rpgle\.pgm"[^>]* checked>/);
     assert.match(html, /<div class="cmd is-ignored">\s*<input type="checkbox" class="obi-check build_source_cmd" source="lib\/qrpglesrc\/b\.rpgle\.pgm" level="1" cmd_index="0"[^>]*"command 1" >/);
     assert.match(html, /<div class="cmd">\s*<input type="checkbox" class="obi-check build_source_cmd" source="lib\/qrpglesrc\/b\.rpgle\.pgm" level="1" cmd_index="1"[^>]* checked>/);
@@ -219,5 +219,43 @@ suite('Build summary page', () => {
     finally {
       await fse.remove(file);
     }
+  });
+
+
+  test('why a source is in the list: label, chain as tooltip, link to the source that pulled it in; also for a history build', async () => {
+    const CPY = 'lib/qrpglesrc/utils_h.rpgle.cpy';
+    const SRV = 'lib/qrpglesrc/utils.rpgle.srvpgm';
+    const PGM = 'lib/qrpglesrc/order.rpgle.pgm';
+    const NEW = 'lib/qsqlsrc/orders.sqltable.file';
+    const ws = Workspace.get_workspace();
+    await fse.writeJson(path.join(ws, Constants.DEPENDENCY_LIST), { [SRV]: [CPY], [PGM]: [SRV] });
+    await DependencyList.load_dependencies();
+    await fse.outputJson(path.join(ws, Constants.CHANGED_OBJECT_LIST), { 'new-objects': [NEW], 'changed-sources': [CPY] });
+    await fse.outputJson(path.join(ws, Constants.DEPENDEND_OBJECT_LIST), [SRV, PGM]);
+    sinon.stub(BuildSummary, 'get_compile_list').returns({
+      timestamp: '2026-11-15T06:30:12.433Z',
+      compiles: [
+        { level: 1, sources: [{ source: CPY, cmds: [cmd('new')] }, { source: NEW, cmds: [cmd('new')] }] },
+        { level: 2, sources: [{ source: SRV, cmds: [cmd('new')] }] },
+        { level: 3, sources: [{ source: PGM, cmds: [cmd('new')] }] },
+      ],
+    });
+
+    const html = render();
+    assert.match(html, new RegExp(`<tr class="src-row[^"]*" data-source="${SRV}">`));
+    assert.match(html, /<span class="build-reason reason-changed" title="Changed since its last build">changed<\/span>/);
+    assert.match(html, /<span class="build-reason reason-new" title="New source: it was never built">new<\/span>/);
+    assert.ok(html.includes(`<span class="build-reason reason-dependent" title="order.rpgle.pgm ← utils.rpgle.srvpgm ← utils_h.rpgle.cpy (changed)"><button type="button" class="reason-link" data-source="${SRV}"`), 'dependent: chain and link');
+    assert.ok(html.includes('>← utils.rpgle.srvpgm</button>'));
+
+    // A history build: the lists of its folder
+    const folder = path.join(Constants.BUILD_HISTORY_DIR, '2026-11-15T06-30-12');
+    await fse.outputJson(path.join(ws, folder, Constants.CHANGED_OBJECT_LIST_FILE_NAME), { 'new-objects': [CPY, NEW], 'changed-sources': [] });
+    await fse.outputJson(path.join(ws, folder, Constants.DEPENDEND_OBJECT_LIST_FILE_NAME), [SRV, PGM]);
+    BuildSummary['_current_compile_output_folder'] = folder;
+    const history = render();
+    assert.match(history, /<span class="build-reason reason-new" title="New source: it was never built">new<\/span>[\s\S]*utils.rpgle.srvpgm/);
+    assert.ok(history.includes('title="order.rpgle.pgm ← utils.rpgle.srvpgm ← utils_h.rpgle.cpy (new)"'));
+    assert.ok(!history.includes('reason-changed'));
   });
 });

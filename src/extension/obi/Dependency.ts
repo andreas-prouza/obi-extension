@@ -53,6 +53,22 @@ export class DependencyList {
 
 
 
+  /** The dependencies without waiting (e.g. while a page is rendered): the cache, or the file read now */
+  public static get_dependencies_now(): Dependencies {
+    if (!DependencyList.dependency_list) {
+      try {
+        DependencyList.dependency_list = DirTool.get_json(path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['dependency-list'])) || {};
+      }
+      catch (error) {
+        logger.warn(`Dependency list not readable: ${error}`);
+        return {};
+      }
+    }
+    return DependencyList.dependency_list || {};
+  }
+
+
+
   public static save_dependency_list(dependency_list: Dependencies): void {
 
     const config = AppConfig.get_app_config();

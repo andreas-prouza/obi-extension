@@ -144,10 +144,12 @@
         {% set failed = status == 'failed' or status == 'error' %}
         {% set cmds_id = 'cmds-' ~ loop.index0 ~ '-' ~ level %}
         {% set ignored = source_item['ignore'] == true %}
-        <tr class="src-row collapsible-content level-{{ level }}{% if failed %} is-failed{% endif %}{% if ignored %} is-ignored{% endif %}">
+        {% set reason = source_item['view_reason'] %}
+        <tr class="src-row collapsible-content level-{{ level }}{% if failed %} is-failed{% endif %}{% if ignored %} is-ignored{% endif %}" data-source="{{ source_item['source'] }}">
           <td class="col-check"><input type="checkbox" class="obi-check build_source" source="{{ source_item['source'] }}" aria-label="{{ source_item['source'] }}" title="{{ global_stuff['get_text']('Build this source') | safe }}" {% if not ignored %}checked{% endif %}></td>
           <td>
             <span class="object"><span class="codicon codicon-file-code"></span><a class="open_file" data-file="{{ source_item['source'] }}"><span class="path-lib">{{ parts.slice(0, -1).join(' / ') }} / </span><b>{{ parts | last }}</b></a></span>
+            {% if reason %}<span class="build-reason reason-{{ reason.kind }}" title="{{ reason.tooltip }}">{% if reason.target %}<button type="button" class="reason-link" data-source="{{ reason.target }}" aria-label="{{ reason.tooltip }}">{{ reason.label }}</button>{% else %}{{ reason.label }}{% endif %}</span>{% endif %}
           </td>
           <td class="col-status"><span class="status-pill {{ status | replace(' ', '_') }}">{{ status }}</span></td>
           <td class="col-cmds">

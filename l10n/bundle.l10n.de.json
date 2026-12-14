@@ -753,5 +753,18 @@
   "Dependencies found in {0} sources": "Abhängigkeiten in {0} Sources gefunden",
   "Pick the changes for dependency.json": "Änderungen für dependency.json auswählen",
   "dependency.json: {0} added, {1} removed.": "dependency.json: {0} hinzugefügt, {1} entfernt.",
-  "Detecting dependencies failed": "Erkennen der Abhängigkeiten fehlgeschlagen"
+  "Detecting dependencies failed": "Erkennen der Abhängigkeiten fehlgeschlagen",
+  "new": "neu",
+  "changed": "geändert",
+  "package": "Paket",
+  "added": "hinzugefügt",
+  "dependent": "abhängig",
+  "copybook": "Copybook",
+  "New source: it was never built": "Neue Source: sie wurde noch nie gebaut",
+  "Changed since its last build": "Seit dem letzten Build geändert",
+  "Source of the build package {0}": "Source des Build-Pakets {0}",
+  "Depends on a new or changed source; dependency.json no longer says which": "Hängt von einer neuen oder geänderten Source ab; dependency.json sagt nicht mehr, von welcher",
+  "Copybook of the built objects: {0}": "Copybook der gebauten Objekte: {0}",
+  "Copybook of the built objects": "Copybook der gebauten Objekte",
+  "Neither new nor changed nor a dependent: added to the build list": "Weder neu noch geändert noch abhängig: zur Build-Liste hinzugefügt"
 }

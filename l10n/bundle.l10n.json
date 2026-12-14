@@ -753,5 +753,18 @@
   "Dependencies found in {0} sources": "Dependencies found in {0} sources",
   "Pick the changes for dependency.json": "Pick the changes for dependency.json",
   "dependency.json: {0} added, {1} removed.": "dependency.json: {0} added, {1} removed.",
-  "Detecting dependencies failed": "Detecting dependencies failed"
+  "Detecting dependencies failed": "Detecting dependencies failed",
+  "new": "new",
+  "changed": "changed",
+  "package": "package",
+  "added": "added",
+  "dependent": "dependent",
+  "copybook": "copybook",
+  "New source: it was never built": "New source: it was never built",
+  "Changed since its last build": "Changed since its last build",
+  "Source of the build package {0}": "Source of the build package {0}",
+  "Depends on a new or changed source; dependency.json no longer says which": "Depends on a new or changed source; dependency.json no longer says which",
+  "Copybook of the built objects: {0}": "Copybook of the built objects: {0}",
+  "Copybook of the built objects": "Copybook of the built objects",
+  "Neither new nor changed nor a dependent: added to the build list": "Neither new nor changed nor a dependent: added to the build list"
 }

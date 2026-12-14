@@ -111,6 +111,28 @@ export class DependencyGraph {
   }
 
 
+  /**
+   * Why each source of a build is in it: source → the source of the build that pulled it in directly. Breadth first
+   * from the roots along the dependents, only through sources of the build (`in_build`), so the first parent found
+   * gives a shortest chain. Roots and sources that no root reaches have no entry.
+   */
+  reasons(roots: string[], in_build: ReadonlySet<string>): Map<string, string> {
+    const parent = new Map<string, string>();
+    const seen = new Set(roots);
+    const queue = [...seen];
+    for (let i = 0; i < queue.length; i++) {
+      for (const dependent of this.dependents.get(queue[i]) ?? []) {
+        if (seen.has(dependent) || !in_build.has(dependent))
+          continue;
+        seen.add(dependent);
+        parent.set(dependent, queue[i]);
+        queue.push(dependent);
+      }
+    }
+    return parent;
+  }
+
+
   /** What the objects (transitively) depend on, e.g. the copybooks of a build; depth first, in dependency.json order */
   dependencies_of(objects: string[]): string[] {
     const seen = new Set<string>();

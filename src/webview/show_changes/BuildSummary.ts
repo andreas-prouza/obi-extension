@@ -35,6 +35,7 @@ import { BranchBuild, BranchBuildRefusal } from '../../extension/obi/BranchBuild
 import { branch_mismatch, build_context_of, is_unknown_branch_argument } from '../../shared/BranchBuild';
 import { has_run, has_succeeded } from '../../shared/CompileListReset';
 import { RefreshCommands } from '../../extension/obi/RefreshCommands';
+import { BuildReason, ChangedLists, build_reasons } from '../../extension/obi/compile_list/modules/build_reasons';
 
 
 
@@ -895,10 +896,15 @@ export class BuildSummary {
     const compile_list = BuildSummary.get_compile_list();
 
     if (compile_list && Array.isArray(compile_list['compiles'])) {
+      // Why each source is in the list (docs/features/build-reason.md)
+      const reasons = BuildSummary.reasons(compile_list);
       for (const level_item of compile_list['compiles']) {
         for (const source of Array.isArray(level_item?.['sources']) ? level_item['sources'] : []) {
-          if (typeof source?.['source'] === 'string')
-            source['file'] = DirTool.get_encoded_source_URI(source['source']);
+          if (typeof source?.['source'] !== 'string')
+            continue;
+          source['file'] = DirTool.get_encoded_source_URI(source['source']);
+          const reason = reasons.get(source['source']);
+          source['view_reason'] = reason ? BuildSummary.reason_view(reason) : undefined;
         }
       }
     }
@@ -989,6 +995,66 @@ export class BuildSummary {
     }
   }
 
+
+
+  /** Reason per source; nothing if it can't be worked out (the page still shows) */
+  private static reasons(compile_list: unknown): Map<string, BuildReason> {
+    try {
+      return build_reasons(compile_list, BuildSummary.changed_lists(), DependencyList.get_dependencies_now());
+    }
+    catch (e: unknown) {
+      logger.warn(`Build summary: reasons not computed: ${e}`);
+      return new Map();
+    }
+  }
+
+
+  /** The lists of the displayed build list (live or of the history entry); undefined without a readable changed-object-list.json */
+  private static changed_lists(): ChangedLists | undefined {
+    const ws = Workspace.get_workspace();
+    const folder = BuildSummary._current_compile_output_folder;
+    const changed_file = BuildSummary.changed_object_list_file();
+    const dependent_file = folder ? path.join(ws, folder, Constants.DEPENDEND_OBJECT_LIST_FILE_NAME) : path.join(ws, Constants.DEPENDEND_OBJECT_LIST);
+    const changed: unknown = DirTool.file_exists(changed_file) ? DirTool.get_json(changed_file, false) : undefined;
+    if (!is_object(changed))
+      return undefined;
+    const dependents: unknown = DirTool.file_exists(dependent_file) ? DirTool.get_json(dependent_file, false) : undefined;
+    const strings = (value: unknown) => Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : [];
+    return { new_objects: strings(changed['new-objects']), changed_sources: strings(changed['changed-sources']), dependents: strings(dependents) };
+  }
+
+
+  /** Label, tooltip and the row a dependent links to, for the template */
+  public static reason_view(reason: BuildReason): { kind: string; label: string; tooltip: string; target?: string } {
+    const name = (source: string) => source.split('/').pop() ?? source;
+    const root_label = (kind: 'new' | 'changed' | 'package' | 'added') => ({
+      new: vscode.l10n.t('new'), changed: vscode.l10n.t('changed'), package: vscode.l10n.t('package'), added: vscode.l10n.t('added'),
+    })[kind];
+    switch (reason.kind) {
+      case 'new':
+        return { kind: 'new', label: vscode.l10n.t('new'), tooltip: vscode.l10n.t('New source: it was never built') };
+      case 'changed':
+        return { kind: 'changed', label: vscode.l10n.t('changed'), tooltip: vscode.l10n.t('Changed since its last build') };
+      case 'package':
+        return { kind: 'package', label: vscode.l10n.t('package'), tooltip: vscode.l10n.t('Source of the build package {0}', reason.package_name) };
+      case 'dependent':
+        return {
+          kind: 'dependent',
+          label: `← ${name(reason.chain[1])}`,
+          tooltip: `${reason.chain.map(name).join(' ← ')} (${root_label(reason.root_kind)})`,
+          target: reason.chain[1],
+        };
+      case 'dependent-unknown':
+        return { kind: 'dependent', label: vscode.l10n.t('dependent'), tooltip: vscode.l10n.t('Depends on a new or changed source; dependency.json no longer says which') };
+      case 'copybook': {
+        const max_shown = 10;
+        const users = reason.users.slice(0, max_shown).map(name).join(', ') + (reason.users.length > max_shown ? ', ' + vscode.l10n.t('… and {0} more', reason.users.length - max_shown) : '');
+        return { kind: 'copybook', label: vscode.l10n.t('copybook'), tooltip: users ? vscode.l10n.t('Copybook of the built objects: {0}', users) : vscode.l10n.t('Copybook of the built objects') };
+      }
+      case 'added':
+        return { kind: 'added', label: vscode.l10n.t('added'), tooltip: vscode.l10n.t('Neither new nor changed nor a dependent: added to the build list') };
+    }
+  }
 
 
   /** changed-object-list.json of the displayed build list (live or of the history entry) */
