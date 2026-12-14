@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | draft (open: questions below) | Suggestion 2026-12-14 | – |
+| Feature | 🟡 | finished | Suggestion 2026-12-14 | – |
 
 Related: [explorer-build-decorations.md](explorer-build-decorations.md) (same data for the last build), [dependency-graph-view.md](dependency-graph-view.md) (target of *Used by*).
 
@@ -38,10 +38,17 @@ $(references) Used by 12 · $(type-hierarchy-sub) Depends on 3 · $(check) Built
 `obi.codeLens.enabled` (boolean, default `true`), in `contributes.configuration` and `package.nls*.json`.
 
 
-# Open questions
+# Decisions (2026-12-14)
 
-* Default on or off? CodeLens takes a line in every source; on is more discoverable, off is less intrusive.
-* For a copybook, *Used by* can be in the hundreds. Show the direct count and the transitive one (`Used by 4 (212)`)?
+* **On by default**: more discoverable; `obi.codeLens.enabled` (and VS Code's `editor.codeLens`) turn it off.
+* **Used by**: the direct count, and in brackets the count with the indirect ones when it is larger (`Used by 4 (212)`). The tooltip names the direct ones (at most 15) and says how many sources a change builds again.
+* **Click on *Used by***: the dependency editor until the dependency graph view exists.
+* **Last build**: the newest build in the history where the source wasn't ignored; besides *Built* and *Failed* also *Not reached* (the build stopped before its commands). The time is relative (`Intl.RelativeTimeFormat` in the display language of VS Code, so no texts per unit). *Not built yet* isn't clickable.
+* **Document selector**: all `file` documents; the provider keeps only files in the source folder with a type of `supported-object-types`, so a change of the configuration needs no new registration.
+* **Cost**: `dependency.json` from the cache of `DependencyList` (the graph is built again only when the file was reloaded), the last builds once per change of the history. No file system access per lens.
+* The provider is in the webview layer (`src/webview/codelens`), because it reads the build history index.
+
+Implementation: [SourceLensModel.ts](../../src/webview/codelens/SourceLensModel.ts) (no `vscode`), [SourceCodeLens.ts](../../src/webview/codelens/SourceCodeLens.ts). Tests: [SourceLens.test.ts](../../src/test/unit/SourceLens.test.ts), [SourceCodeLens.test.ts](../../src/test/suite/SourceCodeLens.test.ts).
 
 
 # Tests

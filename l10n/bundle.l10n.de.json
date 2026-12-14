@@ -769,5 +769,18 @@
   "Neither new nor changed nor a dependent: added to the build list": "Weder neu noch geändert noch abhängig: zur Build-Liste hinzugefügt",
   "OBI: last build failed ({0})": "OBI: letzter Build fehlgeschlagen ({0})",
   "OBI: new, not built yet": "OBI: neu, noch nicht gebaut",
-  "OBI: changed since the last build": "OBI: seit dem letzten Build geändert"
+  "OBI: changed since the last build": "OBI: seit dem letzten Build geändert",
+  "No source depends on this one (dependency.json)": "Keine Source hängt von dieser ab (dependency.json)",
+  "Depend on it directly:": "Hängen direkt davon ab:",
+  "With the indirect ones, a change builds {0} sources again.": "Mit den indirekten baut eine Änderung {0} Sources neu.",
+  "Depends on no other source (dependency.json)": "Hängt von keiner anderen Source ab (dependency.json)",
+  "Used by {0}": "Verwendet von {0}",
+  "Depends on {0}": "Hängt ab von {0}",
+  "Built {0}": "Gebaut {0}",
+  "Failed {0}": "Fehlgeschlagen {0}",
+  "Not reached {0}": "Nicht erreicht {0}",
+  "Last build with this source: {0}. Click to open its build summary.": "Letzter Build mit dieser Source: {0}. Klicken öffnet seine Build-Zusammenfassung.",
+  "Not built yet": "Noch nicht gebaut",
+  "The build history has no build with this source": "Die Build-Historie hat keinen Build mit dieser Source",
+  "Build list for this source and the sources that depend on it": "Build-Liste für diese Source und die Sources, die von ihr abhängen"
 }

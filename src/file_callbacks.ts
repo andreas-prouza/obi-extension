@@ -15,6 +15,7 @@ import { BuildSummary } from "./webview/show_changes/BuildSummary";
 import { DependencyCheck } from "./extension/obi/DependencyCheck";
 import { DependencyDetection } from "./extension/obi/DependencyDetection";
 import { BuildDecorations } from "./webview/decorations/BuildDecorations";
+import { SourceCodeLens } from "./webview/codelens/SourceCodeLens";
 
 
 /**
@@ -25,6 +26,7 @@ async function build_config_changed(): Promise<void> {
   DependencyCheck.schedule();
   DependencyDetection.refresh_open();   // INCDIR
   BuildDecorations.refresh();   // supported-object-types, compiled-object-list
+  SourceCodeLens.refresh();
   await BuildSummary.update();
   RefreshCommands.offer_after_save();
 }
@@ -48,6 +50,7 @@ export const FILE_CALLBACKS: FileCallback[] = [
     await DependencyList.load_dependencies();
     DependencyCheck.schedule();
     DependencyDetection.refresh_open();
+    SourceCodeLens.refresh();
   } },
   // Hashes of the last successful builds: decorations in the Explorer (docs/features/explorer-build-decorations.md)
   { pattern: Constants.COMPILED_OBJECT_LIST, delay: 200, action: () => BuildDecorations.refresh() },

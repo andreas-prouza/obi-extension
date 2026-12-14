@@ -1418,6 +1418,11 @@
           "default": true,
           "description": "%obi.decorations.enabled%"
         },
+        "obi.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%obi.codeLens.enabled%"
+        },
         "obi.log.writeFiles": {
           "type": "boolean",
           "default": true,

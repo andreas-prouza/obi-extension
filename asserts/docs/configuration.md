@@ -381,6 +381,7 @@ These settings are VS Code settings (*File → Preferences → Settings*, search
 | `obi.build.confirmRun` | `true` | Ask before a build runs |
 | `obi.build.refreshCommands` | `ask` | Before a build of a list whose configuration changed: [update its commands](building.md#update-build-commands) (`always`), ask (`ask`) or build it as it is (`never`) |
 | `obi.statusBar.enabled` | `true` | Show the OBI status bar item |
+| `obi.codeLens.enabled` | `true` | Show [dependencies and the last build](sources.md#dependencies-and-last-build-in-the-editor) on the first line of a source |
 | `obi.decorations.enabled` | `true` | Show the [build state of sources](sources.md#build-state-in-the-explorer) in the Explorer and the Source filters (`B`, `!`) |
 | `obi.log.writeFiles` | `true` | Write the log into `.obi/log` (`combined.log`, `error.log`) |
 | `obi.log.maxFileSizeMB` | `5` | Maximum size of a log file; 3 files are kept per log (`combined.log`, `combined1.log`, …) |

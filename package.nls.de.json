@@ -38,6 +38,7 @@
   "obi.status-bar.menu": "OBI: Statusleisten-Menü",
   "obi.statusBar.enabled": "OBI in der Statusleiste anzeigen (Profil, laufende Aktion, letzter Build).",
   "obi.decorations.enabled": "Build-Zustand der Sources im Explorer und in den Source-Filtern anzeigen: B = seit dem letzten Build geändert oder neu, ! = letzter Build fehlgeschlagen.",
+  "obi.codeLens.enabled": "In der ersten Zeile einer Source anzeigen, wie viele Sources von ihr abhängen, wovon sie abhängt und wie ihr letzter Build lief (CodeLens).",
   "obi.decoration.toBuild": "OBI: Farbe von Sources, die seit ihrem letzten Build geändert oder neu sind (Explorer, Source-Filter).",
   "obi.decoration.failed": "OBI: Farbe von Sources, deren letzter Build fehlgeschlagen ist (Explorer, Source-Filter).",
   "obi.log.writeFiles": "OBI Log in .obi/log des Projekts schreiben (combined.log, error.log). Wirkt nach einem Neuladen.",

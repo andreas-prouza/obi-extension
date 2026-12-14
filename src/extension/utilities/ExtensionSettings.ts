@@ -71,6 +71,12 @@ export class ExtensionSettings {
   }
 
 
+  /** Dependencies and last build on line 1 of a source (docs/features/source-codelens.md) */
+  public static code_lens_enabled(): boolean {
+    return vscode.workspace.getConfiguration('obi').get<boolean>('codeLens.enabled', true);
+  }
+
+
   public static status_bar_enabled(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('statusBar.enabled', true);
   }

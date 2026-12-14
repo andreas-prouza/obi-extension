@@ -8,6 +8,7 @@
 - [Quick search](#quick-search)
 - [Source descriptions](#source-descriptions)
 - [Build state in the Explorer](#build-state-in-the-explorer)
+- [Dependencies and last build in the editor](#dependencies-and-last-build-in-the-editor)
 - [Create, rename and delete sources](#create-rename-and-delete-sources)
 - [Source actions](#source-actions)
 
@@ -106,6 +107,24 @@ The Explorer and the **Source filters** view mark sources (of a type in `support
 The state comes from `object-builds.json` (the hashes of the last successful builds) and the [build history](building.md#build-history). OBI hashes only the files the Explorer shows, using the hash cache of *Preview build* where a file is unchanged; nothing is hashed when VS Code starts. A source is updated when it is saved or changed on disk (also by git), after a build, and when the history changes.
 
 Turn it off with the setting `obi.decorations.enabled`. The colours can be changed in a theme or with `workbench.colorCustomizations`: `obi.decoration.toBuild` and `obi.decoration.failed`.
+
+
+## Dependencies and last build in the editor
+
+The first line of a source shows (CodeLens):
+
+```
+Used by 4 (212) · Depends on 3 · Built 2 hours ago · Preview build
+```
+
+| Lens | Shows | Click |
+|---|---|---|
+| **Used by** | Sources that depend on it directly; in brackets, if more, the number with the indirect ones: what a change of this source builds again. The tooltip names the direct ones | Dependency editor |
+| **Depends on** | Its entries in `dependency.json` (named in the tooltip) | Dependency editor |
+| **Built …** / **Failed …** / **Not reached …** / **Not built yet** | Its newest build in the [build history](building.md#build-history) where it wasn't unchecked | Build summary of that build |
+| **Preview build** | | *Preview build* for this source |
+
+The lenses follow `dependency.json` and the build history when they change. Turn them off with the setting `obi.codeLens.enabled` (or all CodeLenses with `editor.codeLens`).
 
 
 ## Create, rename and delete sources

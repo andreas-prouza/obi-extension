@@ -38,6 +38,7 @@
   "obi.status-bar.menu": "OBI: Status bar menu",
   "obi.statusBar.enabled": "Show the OBI status bar item (profile, running operation, last build).",
   "obi.decorations.enabled": "Show the build state of sources in the Explorer and the Source filters: B = changed or new since the last build, ! = the last build failed.",
+  "obi.codeLens.enabled": "Show on the first line of a source how many sources depend on it, what it depends on and how its last build went (CodeLens).",
   "obi.decoration.toBuild": "OBI: colour of sources that are changed or new since their last build (Explorer, Source filters).",
   "obi.decoration.failed": "OBI: colour of sources whose last build failed (Explorer, Source filters).",
   "obi.log.writeFiles": "Write the OBI log into .obi/log of the project (combined.log, error.log). Takes effect after a reload.",
