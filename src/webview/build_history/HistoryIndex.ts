@@ -147,3 +147,20 @@ export function parse_item_id(id: string): { dir: string; path?: string } {
   const at = id.indexOf(':');
   return at < 0 ? { dir: id } : { dir: id.slice(0, at), path: id.slice(at + 1) };
 }
+
+
+/**
+ * Per source its newest build that decided something (all commands succeeded, or one failed), for the decorations
+ * in the Explorer. Builds where the source was ignored or not reached don't count.
+ */
+export function last_results(index: readonly BuildEntry[]): Map<string, { status: 'success' | 'failed'; time: Date }> {
+  const results = new Map<string, { status: 'success' | 'failed'; time: Date }>();
+  for (const entry of newest_first(index)) {
+    for (const [source, result] of entry.sources) {
+      if (results.has(source) || (result.status !== 'success' && result.status !== 'failed'))
+        continue;
+      results.set(source, { status: result.status, time: entry.time });
+    }
+  }
+  return results;
+}

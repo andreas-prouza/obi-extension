@@ -755,6 +755,9 @@ export class SourceListItem extends vscode.TreeItem {
       this.member_path = path.join(DirTool.get_local_source_dir_relative(), this.member_path_obi);
       member_file_path = path.join(this.member_path, this.src_member || '');
       missing = !DirTool.file_exists(path.join(ws, member_file_path));
+      // Decorations of the file (build state, git) on the member
+      if (!missing)
+        this.resourceUri = DirTool.get_file_URI(member_file_path);
     }
 
     // Native icons (product icon theme and theme colours)

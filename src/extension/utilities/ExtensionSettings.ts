@@ -46,7 +46,6 @@ export class ExtensionSettings {
   }
 
 
-  /** git pull of the local OBI backend (local-obi-dir) when VS Code starts */
   /** Before a build of a list whose configuration changed: update its commands (docs/features/build-list-refresh-commands.md) */
   public static build_refresh_commands(): 'ask' | 'always' | 'never' {
     const mode = vscode.workspace.getConfiguration('obi', ExtensionSettings.resource()).get<string>('build.refreshCommands', 'ask');
@@ -54,6 +53,7 @@ export class ExtensionSettings {
   }
 
 
+  /** git pull of the local OBI backend (local-obi-dir) when VS Code starts */
   public static backend_auto_update_local(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('backend.autoUpdateLocal', true);
   }
@@ -62,6 +62,12 @@ export class ExtensionSettings {
   /** git pull of the OBI backend on the IBM i (remote-obi-dir), once per session before its first use */
   public static backend_auto_update_remote(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('backend.autoUpdateRemote', false);
+  }
+
+
+  /** Build state of the sources in the Explorer and the Source filters (docs/features/explorer-build-decorations.md) */
+  public static decorations_enabled(): boolean {
+    return vscode.workspace.getConfiguration('obi').get<boolean>('decorations.enabled', true);
   }
 
 

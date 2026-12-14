@@ -14,6 +14,7 @@ import { RefreshCommands } from "./extension/obi/RefreshCommands";
 import { BuildSummary } from "./webview/show_changes/BuildSummary";
 import { DependencyCheck } from "./extension/obi/DependencyCheck";
 import { DependencyDetection } from "./extension/obi/DependencyDetection";
+import { BuildDecorations } from "./webview/decorations/BuildDecorations";
 
 
 /**
@@ -23,6 +24,7 @@ import { DependencyDetection } from "./extension/obi/DependencyDetection";
 async function build_config_changed(): Promise<void> {
   DependencyCheck.schedule();
   DependencyDetection.refresh_open();   // INCDIR
+  BuildDecorations.refresh();   // supported-object-types, compiled-object-list
   await BuildSummary.update();
   RefreshCommands.offer_after_save();
 }
@@ -47,6 +49,8 @@ export const FILE_CALLBACKS: FileCallback[] = [
     DependencyCheck.schedule();
     DependencyDetection.refresh_open();
   } },
+  // Hashes of the last successful builds: decorations in the Explorer (docs/features/explorer-build-decorations.md)
+  { pattern: Constants.COMPILED_OBJECT_LIST, delay: 200, action: () => BuildDecorations.refresh() },
   // Rejected proposals of the dependency detection
   { pattern: Constants.DEPENDENCY_DETECT_FILE, delay: 200, action: () => DependencyDetection.refresh_open() },
   // The folders themselves too (deleted)

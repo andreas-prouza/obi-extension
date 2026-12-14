@@ -7,6 +7,7 @@
 - [Table view](#table-view)
 - [Quick search](#quick-search)
 - [Source descriptions](#source-descriptions)
+- [Build state in the Explorer](#build-state-in-the-explorer)
 - [Create, rename and delete sources](#create-rename-and-delete-sources)
 - [Source actions](#source-actions)
 
@@ -89,6 +90,22 @@ Descriptions are stored in `.obi/etc/source-infos.json` and shown in the tree, t
 * **Maintain source infos** (view title): edit all descriptions in a table; a description is saved when you leave its field
 
 ![Maintain source descriptions](../img/ext/source-filter-3.png)
+
+
+## Build state in the Explorer
+
+The Explorer and the **Source filters** view mark sources (of a type in `supported-object-types`) that need attention:
+
+| Badge | Colour | Meaning |
+|---|---|---|
+| `B` | like a git change | The source is new, or changed since its last successful build: the next build will build it |
+| `!` | red | The last build of the source failed (the tooltip says when). A later successful build clears it |
+
+`!` wins over `B`. Folders are not coloured, so the git decorations stay readable. Sources that are only built because they depend on a changed source get no badge.
+
+The state comes from `object-builds.json` (the hashes of the last successful builds) and the [build history](building.md#build-history). OBI hashes only the files the Explorer shows, using the hash cache of *Preview build* where a file is unchanged; nothing is hashed when VS Code starts. A source is updated when it is saved or changed on disk (also by git), after a build, and when the history changes.
+
+Turn it off with the setting `obi.decorations.enabled`. The colours can be changed in a theme or with `workbench.colorCustomizations`: `obi.decoration.toBuild` and `obi.decoration.failed`.
 
 
 ## Create, rename and delete sources

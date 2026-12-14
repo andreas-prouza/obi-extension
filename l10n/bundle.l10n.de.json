@@ -766,5 +766,8 @@
   "Depends on a new or changed source; dependency.json no longer says which": "Hängt von einer neuen oder geänderten Source ab; dependency.json sagt nicht mehr, von welcher",
   "Copybook of the built objects: {0}": "Copybook der gebauten Objekte: {0}",
   "Copybook of the built objects": "Copybook der gebauten Objekte",
-  "Neither new nor changed nor a dependent: added to the build list": "Weder neu noch geändert noch abhängig: zur Build-Liste hinzugefügt"
+  "Neither new nor changed nor a dependent: added to the build list": "Weder neu noch geändert noch abhängig: zur Build-Liste hinzugefügt",
+  "OBI: last build failed ({0})": "OBI: letzter Build fehlgeschlagen ({0})",
+  "OBI: new, not built yet": "OBI: neu, noch nicht gebaut",
+  "OBI: changed since the last build": "OBI: seit dem letzten Build geändert"
 }

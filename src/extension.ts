@@ -44,6 +44,7 @@ import { FILE_CALLBACKS } from './file_callbacks';
 import { RefreshCommands } from './extension/obi/RefreshCommands';
 import { DependencyCheck } from './extension/obi/DependencyCheck';
 import { DependencyDetection, DetectedChanges } from './extension/obi/DependencyDetection';
+import { BuildDecorations } from './webview/decorations/BuildDecorations';
 import { BuildPackagesProvider } from './webview/build_packages/BuildPackagesProvider';
 import { BuildPackageCommands } from './webview/build_packages/BuildPackageCommands';
 
@@ -444,6 +445,7 @@ function start_project_services(context: vscode.ExtensionContext): void {
 	CompileDiagnostics.init(context);
 	DependencyCheck.init(context);
 	DependencyDetection.init(context);
+	BuildDecorations.init(context);
 	StatusBar.init(context, () => OBICommands.cancel_running());
 	BuildHistoryProvider.apply_retention().catch((e: unknown) => logger.warn(`Build history retention failed: ${e}`));
 	LocalSourceList.load_source_list();

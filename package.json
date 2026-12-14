@@ -510,6 +510,28 @@
         "icon": "$(package)"
       }
     ],
+    "colors": [
+      {
+        "id": "obi.decoration.toBuild",
+        "description": "%obi.decoration.toBuild%",
+        "defaults": {
+          "dark": "gitDecoration.modifiedResourceForeground",
+          "light": "gitDecoration.modifiedResourceForeground",
+          "highContrast": "gitDecoration.modifiedResourceForeground",
+          "highContrastLight": "gitDecoration.modifiedResourceForeground"
+        }
+      },
+      {
+        "id": "obi.decoration.failed",
+        "description": "%obi.decoration.failed%",
+        "defaults": {
+          "dark": "list.errorForeground",
+          "light": "list.errorForeground",
+          "highContrast": "list.errorForeground",
+          "highContrastLight": "list.errorForeground"
+        }
+      }
+    ],
     "submenus": [
       {
         "id": "obi.source",
@@ -1390,6 +1412,11 @@
           "type": "boolean",
           "default": true,
           "description": "%obi.statusBar.enabled%"
+        },
+        "obi.decorations.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%obi.decorations.enabled%"
         },
         "obi.log.writeFiles": {
           "type": "boolean",

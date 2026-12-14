@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | draft (open: questions below) | Suggestion 2026-12-14 | – |
+| Feature | 🟡 | finished | Suggestion 2026-12-14 | – |
 
 
 # Current situation
@@ -43,10 +43,18 @@ A `FileDecorationProvider` for files in `source-dir` with a type in `supported-o
 `obi.decorations.enabled` (boolean, default `true`), in `contributes.configuration` and `package.nls*.json`. Off: the provider fires a change for all decorated files and returns nothing.
 
 
-# Open questions
+# Decisions (2026-12-14)
 
-* Badge letters: `B` may be unclear and must not look like git's `M`/`U`. Alternatives: `●` or a codicon is not possible (badges are text, at most 2 characters).
-* Should dependents of a changed source (they would be built too) also get a badge? It is useful, but it needs the dependency graph on every change and can mark half the project after a copybook change.
+* **Badges**: `B` and `!` as proposed. Badges are text; letters render the same in every font, unlike symbols such as `●`, and the tooltip (*OBI: …*) says what they mean. `B` isn't one of git's letters.
+* **Dependents** of a changed source get no badge: it would need the dependency graph on every change and can mark half the project after a copybook change. The build summary shows them ([build-reason.md](build-reason.md)).
+* **Lazy instead of "from the hash cache at activation"**: VS Code asks the provider only for the files it shows. The provider hashes such a file unless its size and modification time match its memory or `.obi/cache/source-hashes.json`. So there is no hashing at startup, and files outside the cache are still decorated.
+* **Updates**: a file watcher on the source folder (also changes by git, batched 300 ms), saving, `object-builds.json` (file callback), the history (`BuildIndex.on_changed`), the configuration and the setting.
+* **"Last result"**: the newest build in the history where the source succeeded or failed; builds where it was ignored or not reached (`not-run`) don't count.
+* **Colours** default to the theme colours `gitDecoration.modifiedResourceForeground` and `list.errorForeground` (references, so they follow the theme).
+* **Source filters**: member items get their file as `resourceUri` (only if it exists), so they show the build state and the git decorations.
+* The provider is in the webview layer (`src/webview/decorations`), because it reads the build history index of the history view.
+
+Implementation: [BuildDecoration.ts](../../src/shared/BuildDecoration.ts) (state), `last_results` in [HistoryIndex.ts](../../src/webview/build_history/HistoryIndex.ts), [BuildDecorations.ts](../../src/webview/decorations/BuildDecorations.ts). Tests: [BuildDecoration.test.ts](../../src/test/unit/BuildDecoration.test.ts), [BuildDecorations.test.ts](../../src/test/suite/BuildDecorations.test.ts).
 
 
 # Tests
