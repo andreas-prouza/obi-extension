@@ -13,6 +13,7 @@ import { PACKAGE_LAST_BUILDS_FILE } from "./extension/obi/PackageLastBuilds";
 import { RefreshCommands } from "./extension/obi/RefreshCommands";
 import { BuildSummary } from "./webview/show_changes/BuildSummary";
 import { DependencyCheck } from "./extension/obi/DependencyCheck";
+import { DependencyDetection } from "./extension/obi/DependencyDetection";
 
 
 /**
@@ -21,6 +22,7 @@ import { DependencyCheck } from "./extension/obi/DependencyCheck";
  */
 async function build_config_changed(): Promise<void> {
   DependencyCheck.schedule();
+  DependencyDetection.refresh_open();   // INCDIR
   await BuildSummary.update();
   RefreshCommands.offer_after_save();
 }
@@ -43,7 +45,10 @@ export const FILE_CALLBACKS: FileCallback[] = [
   { pattern: Constants.DEPENDENCY_LIST, delay: 200, action: async () => {
     await DependencyList.load_dependencies();
     DependencyCheck.schedule();
+    DependencyDetection.refresh_open();
   } },
+  // Rejected proposals of the dependency detection
+  { pattern: Constants.DEPENDENCY_DETECT_FILE, delay: 200, action: () => DependencyDetection.refresh_open() },
   // The folders themselves too (deleted)
   { pattern: `${Constants.SOURCE_FILTER_FOLDER_NAME}{,/**}`, delay: 200, action: () => SourceListProvider.get_instance().refresh() },
   // Also changed by git (checkout, pull, merge)

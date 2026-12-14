@@ -43,6 +43,7 @@ import { BackendUpdate } from './extension/obi/BackendUpdate';
 import { FILE_CALLBACKS } from './file_callbacks';
 import { RefreshCommands } from './extension/obi/RefreshCommands';
 import { DependencyCheck } from './extension/obi/DependencyCheck';
+import { DependencyDetection, DetectedChanges } from './extension/obi/DependencyDetection';
 import { BuildPackagesProvider } from './webview/build_packages/BuildPackagesProvider';
 import { BuildPackageCommands } from './webview/build_packages/BuildPackageCommands';
 
@@ -217,6 +218,33 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	register_command(context, 'obi.dependency.check', () => {
 		// Wrong entries of dependency.json in the Problems view (docs/features/dependency-check.md)
 		DependencyCheck.check_command().catch((e: unknown) => show_error(vscode.l10n.t('Checking the dependencies failed'), e));
+	});
+
+	register_command(context, 'obi.dependency.detect', (item?: SourceListItem | vscode.Uri, items?: vscode.Uri[]) => {
+		// Copybooks the sources include that dependency.json lacks (docs/features/dependency-detection.md)
+		let scopes: string[] | undefined;
+		if (item instanceof SourceListItem)
+			scopes = [[item.src_lib, item.src_file, item.src_member].filter(part => part).join('/')];
+		else if (item instanceof vscode.Uri) {
+			// Explorer: one or several files and folders; the source folder itself means all sources
+			const source_dir = path.resolve(DirTool.get_local_source_dir());
+			scopes = (items && items.length > 0 ? items : [item]).flatMap(uri => {
+				if (path.resolve(uri.fsPath) === source_dir)
+					return [''];
+				const source = DirTool.to_obi_source(uri.fsPath);
+				return source ? [source] : [];
+			});
+			if (scopes.length === 0) {
+				vscode.window.showErrorMessage(DirTool.not_in_source_dir_message(item.fsPath));
+				return;
+			}
+		}
+		DependencyDetection.detect_command(scopes).catch((e: unknown) => show_error(vscode.l10n.t('Detecting dependencies failed'), e));
+	});
+
+	register_command(context, 'obi.dependency.apply-detected', (changes: DetectedChanges) => {
+		// Quick fixes of the dependency detection in the editor
+		return DependencyDetection.apply(changes);
 	});
 
 	register_command(context, 'obi.show_changes', () => {
@@ -415,6 +443,7 @@ function start_project_services(context: vscode.ExtensionContext): void {
 	HealthyWatchdog.set_healthy_watchdog(context, FILE_CALLBACKS);
 	CompileDiagnostics.init(context);
 	DependencyCheck.init(context);
+	DependencyDetection.init(context);
 	StatusBar.init(context, () => OBICommands.cancel_running());
 	BuildHistoryProvider.apply_retention().catch((e: unknown) => logger.warn(`Build history retention failed: ${e}`));
 	LocalSourceList.load_source_list();

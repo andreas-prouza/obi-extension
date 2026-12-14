@@ -7,6 +7,7 @@
 - [How dependencies affect the build](#how-dependencies-affect-the-build)
 - [Maintaining dependencies](#maintaining-dependencies)
 - [Checking dependencies](#checking-dependencies)
+- [Detecting dependencies](#detecting-dependencies)
 - [Copybooks](#copybooks)
 
 
@@ -107,6 +108,41 @@ The check runs when VS Code starts, when `dependency.json` changes (also while y
 * **Remove all … sources that don't exist**: when several are missing.
 
 A quick fix changes the open file like an edit (with undo); save it to apply it. The file is written in the same format as the dependency editor writes it.
+
+
+## Detecting dependencies
+
+OBI reads the copybooks that RPG sources include and proposes the entries that `dependency.json` lacks. It looks at `/COPY`, `/INCLUDE` and `EXEC SQL INCLUDE` in `*.rpgle.*` and `*.sqlrpgle.*` sources (fixed form, free form and `**FREE`; comments are skipped). Copybooks that include other copybooks are read too.
+
+How a name is found in the source folder:
+
+| Written as | Looked for |
+|---|---|
+| `LIB/FILE,MBR` | `lib/file/mbr.*` (copybooks `*.cpy` first) |
+| `FILE,MBR` or `MBR` | the library of the source first, then the other libraries; without a file in `qrpglesrc` (for `EXEC SQL INCLUDE`: the file of the source) |
+| a path, e.g. `'qcpysrc/date_h.rpgle.cpy'` | like the compiler: the folder of the source, the folders of `INCDIR_RPGLE` / `INCDIR_SQLRPGLE` inside the source folder, then the source folder |
+
+Upper and lower case don't matter. System copybooks (a library `Q…` such as `QSYSINC`, or an absolute path such as `/QIBM/…`) are left out.
+
+**In the editor**, an RPG source shows an information on a copybook that isn't in its dependencies, with the quick fixes **Add … to dependency.json** and **Don't propose … for this source again**. When the name matches several sources, there is one *Add* per source. A copybook that OBI can't find in the source folder gets a hint (dotted underline), not a problem.
+
+**For many sources**: **OBI: Detect dependencies** in the Command Palette (the current source or all sources), in the context menu of a folder in the Explorer, in the OBI menu of an RPG source, and in the context menu of a library, file or member in the **Source filters** view. OBI reads the sources, then shows a list grouped by source:
+
+* copybooks to add (plus icon); checked if exactly one source matches
+* copybooks in `dependency.json` that the source doesn't include (any more) (minus icon); never checked, because OBI might miss an include that is built by the preprocessor
+
+Pick the changes and press `Enter`. The eye button of an entry rejects it for good.
+
+**Rejected proposals** are kept in `.obi/etc/dependency-detect.toml`. Commit it, so the team shares it. You can also exclude sources from the detection:
+
+```toml
+ignore = [
+  "mylib/qrpglesrc/order.rpgle.pgm -> mylib/qrpglesrc/tmp_h.rpgle.cpy",
+]
+exclude-sources = [ "legacy/**" ]
+```
+
+`exclude-sources` are globs relative to the source folder. OBI rewrites the file when you reject a proposal, so comments in it are lost.
 
 
 ## Copybooks

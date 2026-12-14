@@ -53,6 +53,8 @@ export class Constants {
   public static readonly REMOTE_OBI_PYTHON_PATH: string = "venv/bin/python";
   
   public static readonly DEPENDENCY_LIST: string = ".obi/etc/dependency.json";
+  /** References the dependency detection doesn't propose (docs/features/dependency-detection.md) */
+  public static readonly DEPENDENCY_DETECT_FILE: string = ".obi/etc/dependency-detect.toml";
   public static readonly SOURCE_LIST: string = ".obi/etc/source-list.json";
   public static readonly SOURCE_INFOS: string = ".obi/etc/source-infos.json";
   public static readonly COMPILED_OBJECT_LIST: string = '.obi/etc/object-builds.json';

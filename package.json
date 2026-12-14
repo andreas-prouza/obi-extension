@@ -150,6 +150,15 @@
         "icon": "$(checklist)"
       },
       {
+        "command": "obi.dependency.detect",
+        "title": "%obi.dependency.detect%",
+        "icon": "$(search)"
+      },
+      {
+        "command": "obi.dependency.apply-detected",
+        "title": "%obi.dependency.apply-detected%"
+      },
+      {
         "command": "obi.source.edit-compile-config",
         "title": "%obi.source.edit-compile-config%",
         "category": "OBI",
@@ -672,6 +681,11 @@
           "group": "1_source@3"
         },
         {
+          "command": "obi.dependency.detect",
+          "when": "obi.valid-config && resourceFilename =~ /\\.(sql)?rpgle\\.[^.]+$/i",
+          "group": "1_source@4"
+        },
+        {
           "command": "obi.source.store-hash",
           "when": "obi.valid-config",
           "group": "2_hash@1"
@@ -699,9 +713,19 @@
           "submenu": "obi.source",
           "when": "obi.contains_obi_project && !explorerResourceIsFolder && resourceExtname in obi.supported-object-extensions",
           "group": "7_obi"
+        },
+        {
+          "command": "obi.dependency.detect",
+          "when": "obi.contains_obi_project && obi.valid-config && explorerResourceIsFolder",
+          "group": "7_obi"
         }
       ],
       "view/item/context": [
+        {
+          "command": "obi.dependency.detect",
+          "when": "obi.contains_obi_project && obi.valid-config && view == obi.source-filter && viewItem =~ /^(obi-source|source-lib|source-file)$/",
+          "group": "2_dependencies@1"
+        },
         {
           "command": "obi.source-filter.show-view",
           "when": "obi.contains_obi_project && view == obi.source-filter && viewItem == source-list",
@@ -1146,6 +1170,14 @@
         {
           "command": "obi.dependency.check",
           "when": "obi.contains_obi_project && obi.valid-config"
+        },
+        {
+          "command": "obi.dependency.detect",
+          "when": "obi.contains_obi_project && obi.valid-config"
+        },
+        {
+          "command": "obi.dependency.apply-detected",
+          "when": "false"
         },
         {
           "command": "obi.source.edit-compile-config",

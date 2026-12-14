@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟠 | draft (open: questions below) | Suggestion 2026-12-14 | [dependency-check.md](dependency-check.md) (same Problems view and quick fixes) |
+| Feature | 🟠 | finished (phase 1; phases 2–4 not started) | Suggestion 2026-12-14 | [dependency-check.md](dependency-check.md) (same Problems view and quick fixes) |
 
 
 # Current situation
@@ -68,11 +68,25 @@ exclude-sources = [ "legacy/**" ]
 * The whole project: asynchronous with `max-threads` concurrency, cancellable (operation lock, progress). Results are cached by MD5 in `.obi/cache/dependency-scan.json`; the hashes come from `CurrentSourceHashes` (same cache as *Preview build*).
 
 
-# Open questions
+# Open questions (phases 2–4)
 
-* Name and format of the file for rejected proposals (above), and whether `exclude-sources` is needed.
 * Phase 4 needs an index of exported procedures. Is a binder source (`*.bnd`) the better source of truth where one exists?
 * Should the backend get the same scanner later (for CI, [pr-build-preview.md](pr-build-preview.md))? Then the expected results should be shared test fixtures, like the open step of [json-schemas.md](json-schemas.md).
+
+
+# Decisions for phase 1 (2026-12-14)
+
+* **Rejected proposals**: `.obi/etc/dependency-detect.toml` with `ignore` (`source -> dependency`) and `exclude-sources` (globs relative to the source folder, case-insensitive), as proposed. Written by *Don't propose again* (quick fix and the eye button in the list); rewriting it loses comments, as for the other TOML files.
+* **Also scanned**: `EXEC SQL INCLUDE` (without a file: the file of the source; `SQLCA`/`SQLDA` left out) and copybooks themselves (`*.rpgle.cpy`), so nested copybooks are proposed for the copybook that includes them.
+* **Member names**: `*LIBL`/`*CURLIB` count as no library. Copybooks (`*.cpy`) are preferred; without one, any source with that object name in the folder.
+* **System copybooks**: a library `Q…` or a member `Q…` without library that isn't in the source folder, and absolute paths. Not proposed, no message.
+* **Unresolved** references are a *hint* in the editor (dotted underline, not in the Problems view), so copybooks that live only on the IBM i don't fill the Problems view.
+* **Removals**: only entries of type `cpy` (the kind this phase detects); never checked by default.
+* **No cache** of scan results: phase 1 reads one line pattern per line, the walk of the source folder is reused (`LocalSourceList`). A cache by hash can come with the heavier phases 2–4.
+* **Dependency editor** section *Found in the source*: not done in phase 1; the editor diagnostic and the command cover it.
+* **Writes** go through `DependencyList.save_dependency_list` under the operation lock; the quick fixes in a source call the internal command `obi.dependency.apply-detected` (hidden from the Command Palette, arguments validated).
+
+Implementation: [copybooks.ts](../../src/extension/obi/dependency_scan/copybooks.ts) (scanner, resolution, proposals; no `vscode`), [DependencyDetection.ts](../../src/extension/obi/DependencyDetection.ts). Tests: [CopybookScan.test.ts](../../src/test/unit/CopybookScan.test.ts), [DependencyDetection.test.ts](../../src/test/suite/DependencyDetection.test.ts).
 
 
 # Tests
