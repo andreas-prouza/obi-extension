@@ -44,7 +44,7 @@ suite('Source CodeLens', () => {
   teardown(() => sinon.restore());
 
 
-  test('counts, last build and Preview build; clicks open the dependency editor, the build summary and the preview', async () => {
+  test('counts, last build and Preview build; clicks open the dependency graph, the dependency editor, the build summary and the preview', async () => {
     await fse.outputJson(ws(path.join(Constants.BUILD_HISTORY_DIR, '2026-12-01T10.00.00.000Z', 'compile-list.json')), {
       timestamp: 'x', compiles: [{ level: 1, sources: [{ source: HELLO, cmds: [{ cmd: 'CRTBNDRPG', status: 'failed' }] }] }],
     });
@@ -56,7 +56,8 @@ suite('Source CodeLens', () => {
     const hello = await lenses(HELLO);
     assert.deepStrictEqual(titles(hello).slice(0, 2), ['$(references) Used by 1', '$(type-hierarchy-sub) Depends on 1']);
     assert.match(hello[2].command?.title ?? '', /^\$\(error\) Failed /);
-    assert.strictEqual(hello[0].command?.command, 'obi.source.maintain-source-dependency');
+    assert.strictEqual(hello[0].command?.command, 'obi.dependency.show-graph');
+    assert.strictEqual(hello[1].command?.command, 'obi.source.maintain-source-dependency');
     assert.strictEqual((hello[0].command?.arguments?.[0] as vscode.Uri).fsPath, source_file(HELLO));
     assert.deepStrictEqual(hello[2].command?.arguments, ['.obi/build-history/2026-12-01T10.00.00.000Z']);
     assert.strictEqual(hello[3].command?.command, 'obi.show_single_changes');

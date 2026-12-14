@@ -119,7 +119,7 @@ Used by 4 (212) · Depends on 3 · Built 2 hours ago · Preview build
 
 | Lens | Shows | Click |
 |---|---|---|
-| **Used by** | Sources that depend on it directly; in brackets, if more, the number with the indirect ones: what a change of this source builds again. The tooltip names the direct ones | Dependency editor |
+| **Used by** | Sources that depend on it directly; in brackets, if more, the number with the indirect ones: what a change of this source builds again. The tooltip names the direct ones | [Dependency graph](dependencies.md#dependency-graph) |
 | **Depends on** | Its entries in `dependency.json` (named in the tooltip) | Dependency editor |
 | **Built …** / **Failed …** / **Not reached …** / **Not built yet** | Its newest build in the [build history](building.md#build-history) where it wasn't unchecked | Build summary of that build |
 | **Preview build** | | *Preview build* for this source |

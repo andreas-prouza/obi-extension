@@ -76,11 +76,27 @@ The editor shows both directions. Add or remove entries; each change is saved ri
 * **\<source\> depends on**: sources this source needs
 * **Sources depending on \<source\>**: sources that need this source
 
+**Show graph** opens the [dependency graph](#dependency-graph) of the source.
+
 ![Dependency editor](../img/ext/dependency-2.png)
 
 To see or edit the whole list as JSON, use **Dependency list** in the toolbar of the OBI Build view.
 
 When you rename a source, its dependency entries are updated automatically (see [Sources](sources.md#create-rename-and-delete-sources)).
+
+
+## Dependency graph
+
+**OBI: Show dependency graph** shows one source with everything it needs and everything that needs it. Open it from the OBI menu of a source (Explorer, editor tab), the context menu of a member in the **Source filters**, *Show graph* in the dependency editor, a click on *Used by* above the first line of a source, or the Command Palette (for the source of the active editor).
+
+* The source is in the middle. To the left what it needs, to the right what is built again when it changes, in the order of the build levels. Arrows point from what is needed to what needs it.
+* A node shows library and member (`prouzalib/logger.sqltable.file`); the tooltip has the whole path. Sources that are new or changed since their last build are marked `B`, sources whose last build failed `!`, as in the Explorer.
+* Click a source to open it; double-click it (or `Shift+Enter`) to put it in the middle.
+* **Depth** shows 1, 2 or all steps on each side. **Types** hides sources of a type, e.g. copybooks; arrows that went through hidden sources connect the shown ones directly.
+* Large graphs show at most 300 sources; the rest of a column is a *… more* node. Click it to show all.
+* **Copy as Mermaid** puts the shown graph as Mermaid text in the clipboard, e.g. for a README or a wiki. **Edit dependencies** opens the dependency editor.
+
+The graph follows `dependency.json` and the build history when they change. A view of the whole project isn't offered: it would be too large to read. Cycles are reported by the check below.
 
 
 ## Checking dependencies

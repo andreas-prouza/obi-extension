@@ -14,6 +14,7 @@ import { Dependencies, DependencyList } from '../../extension/obi/Dependency';
 import { SOURCE_DEPENDENCY_REQUESTS } from '../../shared/messages/SourceConfigMessages';
 import { parse_message } from '../../shared/messages/MessageGuard';
 import { render_template } from '../Templates';
+import { DependencyGraphView } from '../dependency_graph/DependencyGraphView';
 
 
 
@@ -171,6 +172,10 @@ export class OBISourceDependency {
 
       case "reload":
         OBISourceDependency.update();
+        break;
+
+      case "show_graph":
+        DependencyGraphView.show(OBISourceDependency._extensionUri, OBISourceDependency.source).catch((e: unknown) => logger.error(`Dependency graph: ${String(e)}`));
         break;
     }
     return;

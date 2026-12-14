@@ -16,6 +16,7 @@
   <header class="cfg-bar">
     <h1>{{ global_stuff['get_text']('Maintain source dependency:') | safe }}</h1>
     <span class="cfg-source"><span class="codicon codicon-file-code"></span><code>{{ source }}</code></span>
+    <button type="button" class="btn secondary small" id="show_graph"><span class="codicon codicon-type-hierarchy"></span>{{ global_stuff['get_text']('Show graph') | safe }}</button>
   </header>
 
   {% include "tools/alertBox.html" %}

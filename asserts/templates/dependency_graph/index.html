@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  {% include "tools/csp.html" %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ global_stuff['styleUri'] }}">
+    <link rel="stylesheet" href="{{ global_stuff['vendor_uri'] }}/codicons/codicon.css">
+    <link rel="stylesheet" href="{{ global_stuff['ui_style_uri'] }}">
+    <script type="module" nonce="{{ global_stuff['nonce'] }}" src="{{ main_java_script }}"></script>
+  </head>
+  <body class="obi-page graph-page">
+    <div class="page-header">
+      <h1>{{ global_stuff['get_text']('Dependency graph') | safe }}</h1>
+      <span class="cfg-source"><span class="codicon codicon-file-code"></span><code>{{ center }}</code></span>
+      <span class="spacer"></span>
+      <div class="page-actions">
+        <button type="button" class="btn secondary" id="open_dependency_editor"><span class="codicon codicon-edit"></span>{{ global_stuff['get_text']('Edit dependencies') | safe }}</button>
+        <button type="button" class="btn secondary" id="copy_mermaid" title="{{ global_stuff['get_text']('Copy the shown graph as Mermaid text, e.g. for documentation') | safe }}"><span class="codicon codicon-copy"></span>{{ global_stuff['get_text']('Copy as Mermaid') | safe }}</button>
+      </div>
+    </div>
+
+    <div class="graph-toolbar">
+      <label class="graph-depth">{{ global_stuff['get_text']('Depth') | safe }}
+        <select id="depth">
+          <option value="1"{% if depth == '1' %} selected{% endif %}>1</option>
+          <option value="2"{% if depth == '2' %} selected{% endif %}>2</option>
+          <option value="all"{% if depth == 'all' %} selected{% endif %}>{{ global_stuff['get_text']('all') | safe }}</option>
+        </select>
+      </label>
+      {% if layout.types | length > 1 or hidden_types | length %}
+      <span class="graph-types" role="group" aria-label="{{ global_stuff['get_text']('Types') | safe }}">
+        {% for type in layout.types %}
+        <label><input type="checkbox" class="graph-type obi-check" value="{{ type }}"{% if type not in hidden_types %} checked{% endif %}>{{ type }}</label>
+        {% endfor %}
+      </span>
+      {% endif %}
+      <span class="spacer"></span>
+      <span class="obi-muted graph-counts">
+        <span class="codicon codicon-arrow-left"></span>{{ global_stuff['get_text']('needs') | safe }} {{ left_count }}
+        · {{ global_stuff['get_text']('needed by') | safe }} {{ right_count }}<span class="codicon codicon-arrow-right"></span>
+      </span>
+    </div>
+
+    {% if layout.nodes | length == 1 %}
+    <p class="page-empty"><span class="codicon codicon-info"></span>{{ global_stuff['get_text']('This source has no dependencies in dependency.json, and no source depends on it.') | safe }}</p>
+    {% endif %}
+
+    <p class="obi-muted graph-help">{{ global_stuff['get_text']('Click a source to open it; double-click or Shift+Enter puts it in the middle.') | safe }}</p>
+
+    <div class="graph-canvas" style="width: {{ layout.width }}px; height: {{ layout.height }}px;">
+      <svg class="graph-edges" width="{{ layout.width }}" height="{{ layout.height }}" aria-hidden="true">
+        <defs>
+          <marker id="graph-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z"></path>
+          </marker>
+        </defs>
+        {% for edge in layout.edges %}
+        <path class="graph-edge" d="{{ edge.path }}" data-from="{{ edge.from }}" data-to="{{ edge.to }}" marker-end="url(#graph-arrow)"></path>
+        {% endfor %}
+      </svg>
+      {% for node in nodes %}
+      <button type="button" class="graph-node{% if node.source == center %} is-center{% endif %}{% if node.state %} state-{{ node.state }}{% endif %}" data-source="{{ node.source }}"
+        style="left: {{ node.x }}px; top: {{ node.y }}px; width: {{ node_width }}px; height: {{ node_height }}px;"
+        title="{{ node.source }}{% if node.state_text %} · {{ node.state_text }}{% endif %}">
+        <span class="codicon codicon-{{ node.icon }}"></span>
+        <span class="graph-node-text">{% if node.library %}<span class="path-lib">{{ node.library }}/</span>{% endif %}{{ node.name }}</span>
+        {% if node.state == 'failed' %}<span class="graph-badge">!</span>{% elif node.state %}<span class="graph-badge">B</span>{% endif %}
+      </button>
+      {% endfor %}
+      {% for more in layout.collapsed %}
+      <button type="button" class="graph-node graph-more" id="show_all_{{ loop.index0 }}" style="left: {{ more.x }}px; top: {{ more.y }}px; width: {{ node_width }}px; height: {{ node_height }}px;" title="{{ global_stuff['get_text']('Show all sources') | safe }}">
+        <span class="codicon codicon-ellipsis"></span>{{ more.count }} {{ global_stuff['get_text']('more') | safe }}
+      </button>
+      {% endfor %}
+    </div>
+  </body>
+</html>

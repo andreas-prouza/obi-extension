@@ -21,6 +21,7 @@ export const SOURCE_DEPENDENCY_REQUESTS = {
   delete_dependency_1: { source: is_source_name },
   delete_dependency_2: { source: is_source_name },
   reload: {},
+  show_graph: {},
 };
 
 export type SourceDependencyRequest = MessageOf<typeof SOURCE_DEPENDENCY_REQUESTS>;

@@ -171,18 +171,29 @@ export class BuildDecorations implements vscode.FileDecorationProvider {
   public async provideFileDecoration(uri: vscode.Uri): Promise<vscode.FileDecoration | undefined> {
     if (!ExtensionSettings.decorations_enabled())
       return undefined;
+    return BuildDecorations.decoration(await this.state(uri));
+  }
+
+
+  /** Build state of a source file; undefined if it isn't a source or nothing is to report */
+  public async state(uri: vscode.Uri): Promise<DecorationState> {
     const source = BuildDecorations.source_of(uri);
     if (!source)
       return undefined;
     try {
       const built = this.built_hashes()[source];
-      const state = decoration_state(await this.current_hash(source, uri.fsPath), typeof built === 'string' ? built : undefined, this.last_results().get(source));
-      return BuildDecorations.decoration(state);
+      return decoration_state(await this.current_hash(source, uri.fsPath), typeof built === 'string' ? built : undefined, this.last_results().get(source));
     }
     catch (e: unknown) {
-      logger.debug(`Build decoration of ${source}: ${e}`);
+      logger.debug(`Build state of ${source}: ${e}`);
       return undefined;
     }
+  }
+
+
+  /** Build state of a source for other views (the dependency graph), with the provider of the Explorer */
+  public static async state_of(uri: vscode.Uri): Promise<DecorationState> {
+    return BuildDecorations.instance?.state(uri);
   }
 
 

@@ -21,6 +21,7 @@ function main() {
 
   document.getElementById("add_dependency_1")?.addEventListener("click", add_dependency_1);
   document.getElementById("add_dependency_2")?.addEventListener("click", add_dependency_2);
+  document.getElementById("show_graph")?.addEventListener("click", () => post({ command: 'show_graph' }));
   
   let delete_buttons = document.getElementsByClassName(`delete_dependency_1`);
   for (let i = 0; i < delete_buttons.length; i++) {

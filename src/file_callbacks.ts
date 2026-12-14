@@ -1,6 +1,7 @@
 import { Constants } from "./shared/Constants";
 import { FileCallback } from "./extension/utilities/HealthyWatchdog";
 import { DependencyList } from "./extension/obi/Dependency";
+import { DependencyGraphView } from "./webview/dependency_graph/DependencyGraphView";
 import { LocalSourceList } from "./extension/utilities/LocalSourceList";
 import { Workspace } from "./extension/utilities/Workspace";
 import { BuildHistoryProvider } from "./webview/build_history/BuildHistoryProvider";
@@ -51,6 +52,7 @@ export const FILE_CALLBACKS: FileCallback[] = [
     DependencyCheck.schedule();
     DependencyDetection.refresh_open();
     SourceCodeLens.refresh();
+    DependencyGraphView.refresh();
   } },
   // Hashes of the last successful builds: decorations in the Explorer (docs/features/explorer-build-decorations.md)
   { pattern: Constants.COMPILED_OBJECT_LIST, delay: 200, action: () => BuildDecorations.refresh() },

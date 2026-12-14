@@ -159,6 +159,11 @@
         "title": "%obi.dependency.apply-detected%"
       },
       {
+        "command": "obi.dependency.show-graph",
+        "title": "%obi.dependency.show-graph%",
+        "icon": "$(type-hierarchy)"
+      },
+      {
         "command": "obi.source.edit-compile-config",
         "title": "%obi.source.edit-compile-config%",
         "category": "OBI",
@@ -708,6 +713,11 @@
           "group": "1_source@4"
         },
         {
+          "command": "obi.dependency.show-graph",
+          "when": "obi.valid-config",
+          "group": "1_source@5"
+        },
+        {
           "command": "obi.source.store-hash",
           "when": "obi.valid-config",
           "group": "2_hash@1"
@@ -747,6 +757,11 @@
           "command": "obi.dependency.detect",
           "when": "obi.contains_obi_project && obi.valid-config && view == obi.source-filter && viewItem =~ /^(obi-source|source-lib|source-file)$/",
           "group": "2_dependencies@1"
+        },
+        {
+          "command": "obi.dependency.show-graph",
+          "when": "obi.contains_obi_project && obi.valid-config && view == obi.source-filter && viewItem == obi-source",
+          "group": "2_dependencies@2"
         },
         {
           "command": "obi.source-filter.show-view",
@@ -1200,6 +1215,10 @@
         {
           "command": "obi.dependency.apply-detected",
           "when": "false"
+        },
+        {
+          "command": "obi.dependency.show-graph",
+          "when": "obi.contains_obi_project && obi.valid-config"
         },
         {
           "command": "obi.source.edit-compile-config",

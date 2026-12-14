@@ -108,6 +108,7 @@ export class SourceCodeLens implements vscode.CodeLensProvider {
   public static lenses(uri: vscode.Uri, lens: SourceLens, now: Date): vscode.CodeLens[] {
     const range = new vscode.Range(0, 0, 0, 0);
     const editor = { title: '', command: 'obi.source.maintain-source-dependency', arguments: [uri] };
+    const graph = { title: '', command: 'obi.dependency.show-graph', arguments: [uri] };
 
     const used_by_tooltip = lens.used_by_direct.length === 0
       ? vscode.l10n.t('No source depends on this one (dependency.json)')
@@ -118,7 +119,7 @@ export class SourceCodeLens implements vscode.CodeLensProvider {
       : SourceCodeLens.names(lens.depends_on);
 
     const lenses = [
-      new vscode.CodeLens(range, { ...editor, title: `$(references) ${vscode.l10n.t('Used by {0}', used_by_count(lens))}`, tooltip: used_by_tooltip }),
+      new vscode.CodeLens(range, { ...graph, title: `$(references) ${vscode.l10n.t('Used by {0}', used_by_count(lens))}`, tooltip: used_by_tooltip }),
       new vscode.CodeLens(range, { ...editor, title: `$(type-hierarchy-sub) ${vscode.l10n.t('Depends on {0}', lens.depends_on.length)}`, tooltip: depends_tooltip }),
     ];
 

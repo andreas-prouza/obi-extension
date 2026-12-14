@@ -24,7 +24,7 @@ $(references) Used by 12 · $(type-hierarchy-sub) Depends on 3 · $(check) Built
 
 | Lens | Value | Click |
 |---|---|---|
-| *Used by n* | Objects that depend on it, transitively (`DependencyGraph.affected_by([source])`); the tooltip names the direct ones | Dependency graph of the source ([dependency-graph-view.md](dependency-graph-view.md)); until it exists: the dependency editor |
+| *Used by n* | Objects that depend on it, transitively (`DependencyGraph.affected_by([source])`); the tooltip names the direct ones | Dependency graph of the source ([dependency-graph-view.md](dependency-graph-view.md)) |
 | *Depends on n* | Its entries in `dependency.json` | Dependency editor |
 | *Built …* / *Failed …* / *Not built yet* | Newest build containing the source ([BuildIndex](../../src/webview/build_history/BuildIndex.ts)) | Build summary of that build |
 | *Preview build* | – | `obi.show_single_changes` for the source |
@@ -42,7 +42,7 @@ $(references) Used by 12 · $(type-hierarchy-sub) Depends on 3 · $(check) Built
 
 * **On by default**: more discoverable; `obi.codeLens.enabled` (and VS Code's `editor.codeLens`) turn it off.
 * **Used by**: the direct count, and in brackets the count with the indirect ones when it is larger (`Used by 4 (212)`). The tooltip names the direct ones (at most 15) and says how many sources a change builds again.
-* **Click on *Used by***: the dependency editor until the dependency graph view exists.
+* **Click on *Used by***: the dependency editor until the dependency graph view existed; since then the graph (`obi.dependency.show-graph`).
 * **Last build**: the newest build in the history where the source wasn't ignored; besides *Built* and *Failed* also *Not reached* (the build stopped before its commands). The time is relative (`Intl.RelativeTimeFormat` in the display language of VS Code, so no texts per unit). *Not built yet* isn't clickable.
 * **Document selector**: all `file` documents; the provider keeps only files in the source folder with a type of `supported-object-types`, so a change of the configuration needs no new registration.
 * **Cost**: `dependency.json` from the cache of `DependencyList` (the graph is built again only when the file was reloaded), the last builds once per change of the history. No file system access per lens.

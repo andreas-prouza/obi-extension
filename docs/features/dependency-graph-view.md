@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | draft (open: questions below) | Suggestion 2026-12-14 | – |
+| Feature | 🟡 | finished | Suggestion 2026-12-14 | – |
 
 Not to be confused with [dependency-graph.md](dependency-graph.md) (the performance work that introduced `DependencyGraph`).
 
@@ -21,7 +21,7 @@ As a user I want to see the dependencies of a source as a graph: what it needs, 
 Command `obi.dependency.show-graph` (*OBI: Show dependency graph*): in the submenu *OBI* (`obi.source`) of the Explorer, the editor tab and the Source filters, from the dependency editor, and from *Used by* of [source-codelens.md](source-codelens.md).
 
 * The source in the middle; to the left what it depends on (by depth), to the right what depends on it (by build level, as in the build list).
-* Nodes: object name, type icon (codicon), library as a small prefix; changed or failed sources marked like in [explorer-build-decorations.md](explorer-build-decorations.md).
+* Nodes: library and member (`prouzalib/logger.sqltable.file`, without the source file), type icon (codicon); changed or failed sources marked like in [explorer-build-decorations.md](explorer-build-decorations.md).
 * Click: open the source. Double click: put that node in the middle.
 * Toolbar: depth (1, 2, all), filter by type, *Copy as Mermaid* (text to the clipboard, for documentation).
 * Large graphs: at most 300 nodes; above that, collapsed nodes *n more* per column.
@@ -33,16 +33,25 @@ Command `obi.dependency.show-graph` (*OBI: Show dependency graph*): in the subme
 * Webview rules: Nunjucks template with `tools/csp.html`, page script in `src/webview/dependency_graph/javascript/`, messages in `src/shared/messages/DependencyGraphMessages.ts` (`open_file`, `recenter`, `copy_mermaid`), checked with `MessageGuard`.
 
 
-# Open questions
+# Decisions
 
-* Own layout or a library (above)? Recommendation: own layout; it can be replaced later without changing the command.
+* **Own layout, no package** ([GraphLayout.ts](../../src/webview/dependency_graph/GraphLayout.ts), pure, unit-tested): HTML buttons for the nodes over one SVG for the edges (cubic curves, arrow marker). It can be replaced later without changing the command or the messages.
+* **Columns**: each side is selected breadth first within the depth, then every source goes to the column of its longest path from the center (Kahn), so all edges point away from the center like the build levels. A source on both sides (a cycle) stays on the right; sources in a cycle keep their breadth-first distance.
+* **Order in a column**: one barycenter pass outward from the center (mean row of the neighbours nearer to the center), ties by name.
+* **Node limit**: 300 by default. Above it every column shows the same number (at least 5), the rest is a *n more* node; clicking it shows all.
+* **Type filter**: the center always stays. Edges through hidden sources connect the shown ones directly (hiding modules keeps a program connected to its service program). The type list offers all types in reach, also hidden ones.
+* **Node labels**: library and member, the whole path in the tooltip (user request during the implementation). The Mermaid text uses the same labels.
+* **Marks**: `BuildDecorations.state_of` (same state and hashing as the Explorer badges `B` / `!`).
+* **Clicks**: single click opens the file after 250 ms (so a double click doesn't open it); double click or `Shift+Enter` recenters. `recenter` only accepts sources of the shown graph; `open_file` only sources inside the source folder that exist (the message guard already refuses paths with `..`).
+* **One panel**: a second call reuses it with the new center. It follows `dependency.json` (file callback) and the build history (`BuildIndex.on_changed`).
+* **Entry points**: OBI submenu, Source filters member context menu, Command Palette (active editor), *Show graph* in the dependency editor (message `show_graph`), *Used by* CodeLens.
 * A view of the whole project (all sources, all cycles) is not part of this spec: it is too large to be readable. The cycles are reported by [dependency-check.md](dependency-check.md).
 
 
 # Tests
 
-* Unit: layout (layers, order, node limit), Mermaid text.
-* Integration: the command opens the page for a source of the golden scenario with the expected nodes; `open_file` opens the file; an unknown message is rejected.
+* Unit ([GraphLayout.test.ts](../../src/test/unit/GraphLayout.test.ts)): columns by longest path, depth, type filter with edges through hidden sources, barycenter order, positions, node limit, cycles and wrong entries, labels, Mermaid text.
+* Integration ([DependencyGraphView.test.ts](../../src/test/suite/DependencyGraphView.test.ts)): page for a source with the expected nodes and labels, panel reuse, `recenter` / depth / types / `open_file` / Mermaid, rejected messages, refresh after a change of `dependency.json`; the command is registered.
 
 
 # Definition of done

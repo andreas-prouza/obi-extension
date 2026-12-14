@@ -46,6 +46,7 @@ import { DependencyCheck } from './extension/obi/DependencyCheck';
 import { DependencyDetection, DetectedChanges } from './extension/obi/DependencyDetection';
 import { BuildDecorations } from './webview/decorations/BuildDecorations';
 import { SourceCodeLens } from './webview/codelens/SourceCodeLens';
+import { DependencyGraphView } from './webview/dependency_graph/DependencyGraphView';
 import { BuildPackagesProvider } from './webview/build_packages/BuildPackagesProvider';
 import { BuildPackageCommands } from './webview/build_packages/BuildPackageCommands';
 
@@ -242,6 +243,26 @@ function register_project_features(context: vscode.ExtensionContext): void {
 			}
 		}
 		DependencyDetection.detect_command(scopes).catch((e: unknown) => show_error(vscode.l10n.t('Detecting dependencies failed'), e));
+	});
+
+	register_command(context, 'obi.dependency.show-graph', (item?: SourceListItem | vscode.Uri) => {
+		// Dependencies and dependents of one source as a graph (docs/features/dependency-graph-view.md)
+		if (item instanceof SourceListItem) {
+			if (item.src_lib && item.src_file && item.src_member)
+				DependencyGraphView.show(context.extensionUri, `${item.src_lib}/${item.src_file}/${item.src_member}`);
+			return;
+		}
+		const uri = item instanceof vscode.Uri ? item : vscode.window.activeTextEditor?.document.uri;
+		if (!uri) {
+			vscode.window.showInformationMessage(vscode.l10n.t('Open a source to show its dependency graph.'));
+			return;
+		}
+		const source = DirTool.to_obi_source(uri.fsPath);
+		if (!source) {
+			vscode.window.showErrorMessage(DirTool.not_in_source_dir_message(uri.fsPath));
+			return;
+		}
+		DependencyGraphView.show(context.extensionUri, source);
 	});
 
 	register_command(context, 'obi.dependency.apply-detected', (changes: DetectedChanges) => {
