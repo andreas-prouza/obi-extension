@@ -6,6 +6,7 @@
 - [Storage](#storage)
 - [How dependencies affect the build](#how-dependencies-affect-the-build)
 - [Maintaining dependencies](#maintaining-dependencies)
+- [Checking dependencies](#checking-dependencies)
 - [Copybooks](#copybooks)
 
 
@@ -79,6 +80,33 @@ The editor shows both directions. Add or remove entries; each change is saved ri
 To see or edit the whole list as JSON, use **Dependency list** in the toolbar of the OBI Build view.
 
 When you rename a source, its dependency entries are updated automatically (see [Sources](sources.md#create-rename-and-delete-sources)).
+
+
+## Checking dependencies
+
+A rename in VS Code keeps `dependency.json` up to date, but a `git mv`, a merge, a delete in a terminal or a typo doesn't. A wrong name means that an object which depends on a changed source isn't built again, while the build list looks fine.
+
+OBI therefore checks every key and every entry of `dependency.json` against the sources in the source folder and shows what's wrong in the **Problems** view, on the line of the entry:
+
+| Problem | Severity |
+|---|---|
+| A source (key) or an entry doesn't exist in the source folder | Error |
+| Upper/lower case differs from the source (the build compares names exactly) | Error |
+| Sources that depend on each other in a cycle (every cycle, the other members as related information) | Error |
+| A source depends on itself | Warning |
+| An entry appears twice in the same list | Warning |
+| The type of a source isn't in `supported-object-types` | Warning |
+
+The check runs when VS Code starts, when `dependency.json` changes (also while you type, before saving), when sources are created, renamed or deleted, and when the configuration changes. **OBI: Check dependencies** (also the checklist button in the toolbar of the OBI Build view) reads the source folder again and opens the Problems view. After **Preview build**, a warning tells you if `dependency.json` has errors; the build itself isn't blocked.
+
+**Quick fixes** (the light bulb, or `Ctrl+.` on the entry):
+
+* **Replace … with …**: for a case difference, and for a missing source if exactly one source with the same file name exists in another folder (e.g. after a `git mv` to another library). The name is replaced everywhere in the file.
+* **Remove … from this list**: for a missing entry, a source that depends on itself, or a duplicate.
+* **Remove … and every reference to it**: for a missing source (key).
+* **Remove all … sources that don't exist**: when several are missing.
+
+A quick fix changes the open file like an edit (with undo); save it to apply it. The file is written in the same format as the dependency editor writes it.
 
 
 ## Copybooks

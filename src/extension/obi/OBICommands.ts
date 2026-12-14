@@ -30,6 +30,8 @@ import { StatusBar } from '../StatusBar';
 import { require_trust } from '../utilities/Trust';
 import { config_without_secrets } from '../../shared/Redact';
 import { strip_cmd_logs } from '../../shared/CompileListLogs';
+import { rebuild_summary, unchecked_of } from '../../shared/CompileListReset';
+import { RefreshCommands } from './RefreshCommands';
 import * as fs from 'fs';
 import { PhaseTimer, result_download_plan } from './ResultDownload';
 import { ExtensionSettings } from '../utilities/ExtensionSettings';
@@ -38,6 +40,7 @@ import { has_extension, md5_file } from './compile_list/modules/source_hashes';
 import { ALL_CHANGES, BuildScope, single_source_scope } from './compile_list/BuildScope';
 import { is_valid_package_name } from '../../shared/BuildPackage';
 import { PackageLastBuilds } from './PackageLastBuilds';
+import { DependencyCheck } from './DependencyCheck';
 
 
 
@@ -53,7 +56,8 @@ export class OBICommands {
   }
 
 
-  public static async run_build_process(sources?: string[], generate_compile_list?: boolean): Promise<string | undefined> {
+  /** `confirmed`: the caller already asked (Rerun build), so `obi.build.confirmRun` doesn't ask again */
+  public static async run_build_process(sources?: string[], generate_compile_list?: boolean, confirmed: boolean = false): Promise<string | undefined> {
 
     const ws = Workspace.get_workspace();
     const config = AppConfig.get_app_config();
@@ -103,7 +107,7 @@ export class OBICommands {
           const host = AppConfig.get_app_config().connection['remote-host'] ?? 'IBM i';
           const build = vscode.l10n.t('Build');
           const question = source_list.length === 1 ? vscode.l10n.t('Build 1 source on {0}?', host) : vscode.l10n.t('Build {0} sources on {1}?', source_list.length, host);
-          if (ExtensionSettings.build_confirm_run() && await ask(question, [build]) !== build)
+          if (!confirmed && ExtensionSettings.build_confirm_run() && await ask(question, [build]) !== build)
             return undefined;
 
           BuildOutput.start(`Run build · ${source_list.length} source${source_list.length > 1 ? 's' : ''} on ${host}`);
@@ -500,30 +504,120 @@ export class OBICommands {
 
 
 
-  /** Build of the current build summary (button in the build summary). */
-  public static async rerun_build(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>) {
+  /**
+   * Build of the current build summary (button in the build summary). `from_start`: every command runs again, also
+   * those that succeeded (docs/features/build-from-start.md); otherwise the build continues where it stopped.
+   */
+  public static async rerun_build(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>, from_start: boolean = false) {
 
-    await OperationLock.run('Run build', () => OBICommands.do_rerun_build(ignore_sources, ignore_sources_cmd));
+    await OperationLock.run('Run build', () => OBICommands.do_rerun_build(ignore_sources, ignore_sources_cmd, from_start));
     OBICommands.views?.run_finished('run_build');
   }
 
 
 
 
-  private static async do_rerun_build(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>) {
+  /** Command *Rerun build*: the shown build list with its unchecked sources and commands */
+  public static async run_build_from_start() {
+
+    await OperationLock.run('Run build', async () => {
+      const shown_list = OBICommands.views?.shown_compile_list() ?? AppConfig.get_app_config().general['compile-list'];
+      const compile_list = OBITools.get_compile_list(Workspace.get_workspace_uri(), shown_list);
+      if (!compile_list || !Array.isArray(compile_list['compiles'])) {
+        vscode.window.showInformationMessage(vscode.l10n.t('There is no build list yet. Create one with Preview build.'));
+        return;
+      }
+      const unchecked = unchecked_of(compile_list);
+      await OBICommands.do_rerun_build(unchecked.ignore_sources, unchecked.ignore_sources_cmd, true);
+    });
+    OBICommands.views?.run_finished('run_build');
+  }
+
+
+
+
+  /**
+   * Asks before a build from the start: it runs commands again that already succeeded, e.g. SQL scripts.
+   * Always asked, whatever `obi.build.confirmRun` says.
+   */
+  private static async confirm_build_from_start(compile_list: unknown, ignore_sources: string[]): Promise<boolean> {
+
+    const summary = rebuild_summary(compile_list);
+    const sources = summary.sources.filter(source => !ignore_sources.includes(source));
+    if (sources.length === 0)
+      return true;   // nothing to build: "No sources to build" follows
+
+    const connection = AppConfig.get_app_config().connection ?? {};
+    const host = connection['remote-host'] || 'IBM i';
+    const target = `${Workspace.get_current_profile() || 'default'} (${connection['ssh-user'] ? `${connection['ssh-user']}@` : ''}${host})`;
+
+    const detail: string[] = [];
+    if (summary.succeeded_cmds > 0)
+      detail.push(summary.runs_sql
+        ? vscode.l10n.t('{0} commands that already succeeded run again, including SQL scripts. They can change data.', summary.succeeded_cmds)
+        : vscode.l10n.t('{0} commands that already succeeded run again.', summary.succeeded_cmds));
+
+    const changed = await OBICommands.changed_since_created(sources, summary.hashes);
+    if (changed > 0)
+      detail.push(vscode.l10n.t('{0} sources changed since this build list was created. They are built with their current content; for a new build list, use Preview build.', changed));
+
+    const build = vscode.l10n.t('Rerun build');
+    const question = sources.length === 1
+      ? vscode.l10n.t('Rerun the build of 1 object on {0}?', target)
+      : vscode.l10n.t('Rerun the build of {0} objects on {1}?', sources.length, target);
+    return await ask(question, [build], true, detail.join('\n\n') || undefined) === build;
+  }
+
+
+  /** True if the build list (relative to the workspace) is not the current one, but one of the build history */
+  private static is_history_list(compile_list_name: string): boolean {
+    const ws = Workspace.get_workspace();
+    return path.resolve(ws, compile_list_name) !== path.resolve(ws, AppConfig.get_app_config().general['compile-list']);
+  }
+
+
+  /** Number of the sources whose file differs from the hash in the build list (missing files aren't counted) */
+  private static async changed_since_created(sources: string[], hashes: Record<string, string>): Promise<number> {
+    const source_dir = DirTool.get_local_source_dir();
+    const changed = await Promise.all(sources.filter(source => hashes[source]).map(async source => {
+      try {
+        return await md5_file(path.join(source_dir, source)) !== hashes[source];
+      }
+      catch {
+        return false;
+      }
+    }));
+    return changed.filter(Boolean).length;
+  }
+
+
+
+
+  private static async do_rerun_build(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>, from_start: boolean = false) {
 
     const shown_list = OBICommands.views?.shown_compile_list() ?? AppConfig.get_app_config().general['compile-list'];
     try {
 
       // Branch build: the list must belong to the current branch, and the OBI on IBM i must create the libraries (spec B7, B5)
-      await BranchBuild.check_run(OBITools.get_compile_list(Workspace.get_workspace_uri(), shown_list));
+      const shown = OBITools.get_compile_list(Workspace.get_workspace_uri(), shown_list);
+      await BranchBuild.check_run(shown);
 
-      OBITools.update_compile_list(ignore_sources, ignore_sources_cmd, shown_list);
+      // The configuration changed since the list was created: update its commands first (setting obi.build.refreshCommands)
+      const compile_list = Array.isArray(shown?.['compiles']) ? await RefreshCommands.before_build(shown, shown_list) : shown;
+      if (compile_list === undefined)
+        return;
+
+      // A build of the history always starts from the beginning
+      const restart = from_start || OBICommands.is_history_list(shown_list);
+      if (restart && !await OBICommands.confirm_build_from_start(compile_list, ignore_sources))
+        return;
+
+      OBITools.update_compile_list(ignore_sources, ignore_sources_cmd, shown_list, restart, compile_list);
 
       const sources: string[] = OBITools.get_sources_2_build_from_compile_list(true);
       let history_dir_name: string | undefined;
       if (sources.length > 0) {
-        history_dir_name = await OBICommands.run_build_process(sources, false);
+        history_dir_name = await OBICommands.run_build_process(sources, false, restart);
       }
       else {
         vscode.window.showInformationMessage(vscode.l10n.t('No sources to build'));
@@ -728,8 +822,12 @@ export class OBICommands {
         OBICommands.record_created_list();
       }
 
+      // Fingerprint of the configuration, to see later whether the commands are out of date
+      RefreshCommands.stamp_current_list();
       OBICommands.views?.show_build_summary();
       is_success = true;
+      // Not awaited: the summary is shown meanwhile
+      DependencyCheck.after_preview().catch((e: unknown) => logger.warn(`Dependency check after Preview build failed: ${e}`));
     }
     catch (error: unknown) {
       show_error(vscode.l10n.t('Preview build failed'), error);

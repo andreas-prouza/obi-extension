@@ -24,6 +24,7 @@ import { migrate_project, replace_with_shipped } from '../obi/ProjectMigration';
 import { write_initial_gitignore } from '../obi/GitignoreCheck';
 import { UserCancelledError, get_error_message } from '../../shared/Errors';
 import { show_error } from './Notify';
+import { reset_for_rebuild } from '../../shared/CompileListReset';
 
 
 
@@ -424,14 +425,25 @@ export class OBITools {
   }
 
 
-  public static update_compile_list(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>, compileListFileName?: string): void {
-    let compile_list: any = OBITools.get_compile_list(Workspace.get_workspace_uri(), compileListFileName) || {};
+  /**
+   * Applies the checkboxes of the build summary to the shown build list and writes it to the default path, which the
+   * build transfers. With `from_start` (and always for a build of the history) every command is reset to `new` first,
+   * without the output of the previous run (docs/features/build-from-start.md). `list`: the shown list as already read
+   * (e.g. with updated commands), instead of reading it again.
+   */
+  public static update_compile_list(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>, compileListFileName?: string, from_start: boolean = false, list?: unknown): void {
+    let compile_list: any = list ?? OBITools.get_compile_list(Workspace.get_workspace_uri(), compileListFileName);
 
     const default_path = path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['compile-list']);
     const current_path = compileListFileName ? path.join(Workspace.get_workspace(), compileListFileName) : default_path;
-    // Rebuilding a build-history snapshot: its commands are already 'success', force them back to
-    // 'new' so the rebuild actually re-executes them instead of being filtered out as already done.
-    const force_rebuild = current_path !== default_path;
+    const from_history = current_path !== default_path;
+
+    // Never write an empty list over the current one
+    if (!Array.isArray(compile_list?.['compiles']))
+      throw new Error(vscode.l10n.t('The build list {0} could not be read.', current_path));
+
+    if (from_start || from_history)
+      compile_list = reset_for_rebuild(compile_list);
 
     for (const level_item of compile_list['compiles']) {
       for (const source of level_item['sources']) {
@@ -439,29 +451,18 @@ export class OBITools {
         if (ignore_sources.includes(source['source'])) {
           source['ignore'] = true;
         }
-        if (force_rebuild) {
-          delete source['status'];
-        }
         for (const cmd of source['cmds']) {
           cmd['ignore'] = false;
           if (ignore_sources_cmd[source['source']] && ignore_sources_cmd[source['source']]?.includes(cmd['cmd'])) {
             cmd['ignore'] = true;
           }
-          if (force_rebuild) {
-            cmd['status'] = 'new';
-          }
         }
       }
     }
 
-    OBITools.write_compile_list(current_path, compile_list);
-
-    // The build pipeline always reads/transfers the default compile-list path, even when the user
-    // currently has a build-history compile-list.json opened in the webview.
-    if (current_path !== default_path) {
-      OBITools.write_compile_list(default_path, compile_list);
-    }
-
+    // The build always transfers the default path. A build of the history stays as it was recorded:
+    // the reset copy only goes to the default path.
+    OBITools.write_compile_list(default_path, compile_list);
   }
 
 

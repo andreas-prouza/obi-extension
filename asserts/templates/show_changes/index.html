@@ -28,11 +28,13 @@
       <span class="spacer"></span>
       {% if compile_list %}
       <div class="page-actions">
-        {% if not is_compile_list_completed %}<button type="button" class="btn" id="run_build"><span class="codicon codicon-run-all"></span>{{ global_stuff['get_text']('Run build') | safe }}</button>{% endif %}
+        {% if not is_history and not is_compile_list_completed %}{% if has_succeeded %}<button type="button" class="btn" id="run_build" title="{{ global_stuff['get_text']('Commands that succeeded are skipped') | safe }}"><span class="codicon codicon-run-all"></span>{{ global_stuff['get_text']('Continue build') | safe }}</button>{% else %}<button type="button" class="btn" id="run_build"><span class="codicon codicon-run-all"></span>{{ global_stuff['get_text']('Run build') | safe }}</button>{% endif %}{% endif %}
+        {% if has_run or is_history %}<button type="button" class="btn{% if not is_history %} secondary{% endif %}" id="rerun_build" title="{{ global_stuff['get_text']('Every command runs again, also those that succeeded') | safe }}"><span class="codicon codicon-debug-restart"></span>{{ global_stuff['get_text']('Rerun build') | safe }}</button>{% endif %}
         {% if i_releaser and is_compile_list_completed %}<button type="button" class="btn" id="start_deployment"><span class="codicon codicon-rocket"></span>{{ global_stuff['get_text']('Start i-Releaser workflow') | safe }}</button>{% endif %}
         {% if i_releaser and i_releaser.deployment and not i_releaser.deployment.watched %}<a class="btn secondary" id="i_releaser_deployment" href="{{ i_releaser.deployment.link }}"><span class="codicon codicon-link-external"></span>{{ global_stuff['get_text']('i-Releaser deployment') | safe }} {{ i_releaser.deployment.id }}</a>{% endif %}
         <button type="button" class="btn secondary" id="add_source"><span class="codicon codicon-add"></span>{{ global_stuff['get_text']('Add source') | safe }}</button>
         <button type="button" class="btn secondary" id="add_to_build_package" title="{{ global_stuff['get_text']('Add all sources of this build to a build package') | safe }}"><span class="codicon codicon-package"></span>{{ global_stuff['get_text']('Add to build package') | safe }}</button>
+        {% if not is_history %}<button type="button" class="icon-btn refresh_cmds" id="refresh_cmds" title="{{ global_stuff['get_text']('Update the build commands from the configuration') | safe }}" aria-label="{{ global_stuff['get_text']('Update the build commands from the configuration') | safe }}"><span class="codicon codicon-sync"></span></button>{% endif %}
         <a class="icon-btn" href='command:vscode.open?{{ compile_file_uri }}' title="{{ global_stuff['get_text']('open JSON file') | safe }}" aria-label="{{ global_stuff['get_text']('open JSON file') | safe }}"><span class="codicon codicon-json"></span></a>
         <a class="icon-btn" href='command:vscode.open?{{ log_file_uri }}' title="{{ global_stuff['get_text']('open OBI log') | safe }}" aria-label="{{ global_stuff['get_text']('open OBI log') | safe }}"><span class="codicon codicon-output"></span></a>
       </div>
@@ -47,6 +49,9 @@
       {% if compile_list['git'] and (compile_list['git']['branch'] or compile_list['git']['commit']) %}<span title="git"><span class="codicon codicon-git-branch"></span>{{ compile_list['git']['branch'] or '' }}{% if compile_list['git']['branch'] and compile_list['git']['commit'] %} · {% endif %}{{ (compile_list['git']['commit'] or '') | truncate(7, true, '') }}</span>{% endif %}
       {% if compile_list['package'] and compile_list['package']['name'] %}<span title="{{ global_stuff['get_text']('Build package') | safe }}{% if compile_list['package']['description'] %}: {{ compile_list['package']['description'] }}{% endif %}"><span class="codicon codicon-package"></span>{{ compile_list['package']['name'] }}</span>{% endif %}
     </div>
+    {% if config_outdated %}
+    <div class="config-outdated" id="config_outdated"><span class="codicon codicon-warning"></span><span>{{ global_stuff['get_text']('The configuration changed since this build list was created.') | safe }}</span><button type="button" class="btn secondary small refresh_cmds">{{ global_stuff['get_text']('Update commands') | safe }}</button></div>
+    {% endif %}
     {% if branch_build %}
     <div class="branch-build" id="branch_build" data-mode="{{ branch_build.mode }}">
       <div class="branch-build-head"><span class="codicon codicon-git-branch"></span>{{ branch_build.title }}</div>

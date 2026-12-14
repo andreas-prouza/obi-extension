@@ -1,10 +1,11 @@
 // Messages of the build summary webview (show_changes.ts → BuildSummary.ts)
-import { MessageOf, is_boolean, is_index, is_number, is_source_name, is_string, is_string_array, is_string_array_record, json_value, matches, one_of } from './MessageGuard';
+import { MessageOf, is_boolean, is_index, is_number, is_source_name, is_string, is_string_array, is_string_array_record, json_value, matches, one_of, optional } from './MessageGuard';
 
 
 export const BUILD_SUMMARY_REQUESTS = {
   show_log: { type: one_of('joblog', 'stdout', 'stderr'), level: is_string, source: is_source_name, cmd_index: is_number },
-  run_build: { ignore_sources: is_string_array, ignore_sources_cmd: is_string_array_record },
+  // from_start: every command runs again (docs/features/build-from-start.md); custom templates may leave it out
+  run_build: { ignore_sources: is_string_array, ignore_sources_cmd: is_string_array_record, from_start: optional(is_boolean) },
   // Checkbox of a source or a command: written to the displayed compile-list.json at once
   ignore_source: { source: is_source_name, ignore: is_boolean },
   ignore_cmd: { level: is_string, source: is_source_name, cmd_index: is_index, ignore: is_boolean },
@@ -15,6 +16,8 @@ export const BUILD_SUMMARY_REQUESTS = {
   edit_cmd: { level: is_string, source: is_source_name, cmd_index: is_number },
   // i-Releaser workflow for the displayed build list: URL, token and workflow are chosen in the extension
   start_deployment: {},
+  // Banner and toolbar: update the commands of the current list from the configuration
+  refresh_cmds: {},
   // Action on a stage of the deployment the summary shows; which deployment, and whether the action is allowed, decides the extension
   deployment_action: { action: one_of('show_log', 'continue', 'run_all'), stage_id: matches(/^[A-Za-z0-9_-]{1,64}$/) },
   // Sent by custom build summary templates (window.vscode.postMessage)

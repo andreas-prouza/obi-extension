@@ -1837,6 +1837,15 @@ textarea.obi-input {
   font-family: var(--obi-mono);
 }
 
+.config-outdated {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.config-outdated .codicon { color: var(--vscode-editorWarning-foreground, #cca700); }
+
 .branch-build-note {
   display: flex;
   align-items: flex-start;

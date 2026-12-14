@@ -156,6 +156,7 @@ export class StatusBar {
     items.push(
       { label: `$(loaded-scripts-view-icon) ${vscode.l10n.t('Preview build')}`, run: command('obi.show_changes') },
       { label: `$(output) ${vscode.l10n.t('Open build summary')}`, run: command('obi.open_build_summary') },
+      { label: `$(debug-restart) ${vscode.l10n.t('Rerun build')}`, run: command('obi.rerun_build') },
       { label: `$(person) ${vscode.l10n.t('Switch profile…')}`, run: () => StatusBar.switch_profile() },
     );
     if (Workspace.get_obi_folders().length > 1)

@@ -47,6 +47,13 @@ export class ExtensionSettings {
 
 
   /** git pull of the local OBI backend (local-obi-dir) when VS Code starts */
+  /** Before a build of a list whose configuration changed: update its commands (docs/features/build-list-refresh-commands.md) */
+  public static build_refresh_commands(): 'ask' | 'always' | 'never' {
+    const mode = vscode.workspace.getConfiguration('obi', ExtensionSettings.resource()).get<string>('build.refreshCommands', 'ask');
+    return mode === 'always' || mode === 'never' ? mode : 'ask';
+  }
+
+
   public static backend_auto_update_local(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('backend.autoUpdateLocal', true);
   }

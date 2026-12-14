@@ -11,6 +11,10 @@
       "type": "string",
       "description": "Creation or last update of the list."
     },
+    "config_stamp": {
+      "type": "string",
+      "description": "Fingerprint of the configuration the commands were generated from (VS Code extension). If it differs from the current one, the commands can be updated."
+    },
     "git": {
       "type": "object",
       "description": "Git state of the project.",

@@ -207,7 +207,27 @@ Steps:
 6. **History**: a snapshot of the build (compile list with git branch/commit, and the configuration without `secret*` variables in `config.json`) is stored in `.obi/build-history` (see [Build history](#build-history)).
 7. **Hashes**: only sources that were built **successfully** get their hash updated in `.obi/etc/object-builds.json`. Failed sources show up again on the next **Preview build**.
 
-Only sources that still have commands that are not `success` are built. So after fixing an error you can simply **Run build** again in the build summary, and only the remaining commands run.
+Only sources that still have commands that are not `success` are built. So after fixing an error you can simply **Continue build** in the build summary (it says **Run build** as long as nothing succeeded), and only the remaining commands run.
+
+### Rerun build
+
+**Rerun build** in the build summary (also *OBI: Rerun build* in the Command Palette and the status bar menu) runs every command of the build list again, also those that succeeded, and also when the list is complete. Use it when objects were deleted or a library was restored on the IBM i, or to build the same list on another system (switch the profile first).
+
+* Every command is reset to `new`, without the output of the previous run. Unchecked sources and commands and edited commands stay as they are. The previous run stays in the [build history](#build-history).
+* It always asks first, also with `obi.build.confirmRun` off, and names the profile and host. The question says how many commands that already succeeded run again, warns when SQL scripts (`RUNSQLSTM`, `RUNSQL`) are among them, and tells you if sources changed since the build list was created: they are built with their current content. For a new build list, use **Preview build**.
+* A link to an i-Releaser deployment of the previous run is removed from the build list.
+
+### Update build commands
+
+The commands of a build list are generated when *Preview build* creates it. When you change the configuration afterwards (compile options, `TGTRLS`, a library, an extended source processing rule, `source-config.toml`, the descriptions in `source-infos.json` or the profile), the list keeps its old commands. **Update commands** generates them again for the sources of the list, without losing what the list contains:
+
+* The build summary shows *The configuration changed since this build list was created.* with **Update commands**; the toolbar of the build summary has the same action (`$(sync)`), and so does *OBI: Update build commands from the configuration* in the Command Palette. When you change the configuration while a build list isn't complete, OBI also offers the update once.
+* Commands whose text stays the same are kept with their status and output. A changed or new command gets `new`, and a source with a changed command is built again, together with the sources in the list that depend on it and were already built. Which sources are in the list doesn't change: that is the job of *Preview build*.
+* Checkboxes stay, except on a command that changes (it is checked again). Commands you edited are only replaced if you choose **Update, also edited commands**. **Show changes** opens a diff of the commands before you decide.
+* Sources that no longer exist, or for which the configuration has no commands any more, keep their commands.
+* The commands come from the same place as for *Preview build*: the local OBI if one is configured (it needs OBI backend version 7; otherwise OBI offers to update it), otherwise the extension. Branch build lists need the local OBI.
+
+**Before a build** (*Run build*, *Continue build*, *Rerun build*) of a list whose configuration changed, the setting `obi.build.refreshCommands` decides: `ask` (default) asks **Update and build** or **Build as it is**, `always` updates without asking, `never` builds the list as it is. Commands you edited are never replaced there. A list from the build history is updated only for the build; its history entry stays as it was. Build lists created before this version have no record of their configuration and never count as changed.
 
 **Live output:** the output of the OBI backend appears in the output panel **OBI Build** while the build runs (also for *Preview build* with a local OBI). The progress notification shows the elapsed time and the latest line. Open it any time with **OBI: Show build output**. The setting `obi.build.revealOutput` decides when the panel opens by itself: `onError` (default), `onStart` or `never`.
 
@@ -314,7 +334,7 @@ The **Build history** view lists all builds stored in `.obi/build-history`.
 * **Filter** (🔍): select one or more sources to see only builds containing them. To remove the filter, confirm the selection with nothing selected.
 * **Filter by build package** (package icon): only the builds of a [build package](#build-packages). *All builds* removes the filter. Both filters can be combined.
 * Click a **build** to open its build summary, including joblogs, spool files and compile errors of that build.
-  **Run build** from a historical build summary builds that list again (all commands are reset to `new`).
+  **Rerun build** in the summary of a build of the history builds that list again (see [Rerun build](#rerun-build)); the build in the history stays as it was recorded.
 * Click a **source** to open it.
 * 🗑 on a **build** deletes that build, 🗑 on a **date** all builds of that date, and **Delete entire build history** in the view title all builds. Each asks first.
 

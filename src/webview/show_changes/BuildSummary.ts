@@ -33,6 +33,8 @@ import { require_trust } from '../../extension/utilities/Trust';
 import { show_error } from '../../extension/utilities/Notify';
 import { BranchBuild, BranchBuildRefusal } from '../../extension/obi/BranchBuild';
 import { branch_mismatch, build_context_of, is_unknown_branch_argument } from '../../shared/BranchBuild';
+import { has_run, has_succeeded } from '../../shared/CompileListReset';
+import { RefreshCommands } from '../../extension/obi/RefreshCommands';
 
 
 
@@ -141,7 +143,7 @@ export class BuildSummary {
         return;
 
       case "run_build":
-        OBICommands.rerun_build(message.ignore_sources, message.ignore_sources_cmd);
+        OBICommands.rerun_build(message.ignore_sources, message.ignore_sources_cmd, message.from_start === true);
         return;
 
       case "ignore_source":
@@ -192,6 +194,10 @@ export class BuildSummary {
 
       case "start_deployment":
         BuildSummary.start_deployment();
+        return;
+
+      case "refresh_cmds":
+        vscode.commands.executeCommand('obi.refresh_build_commands');
         return;
 
       case "deployment_action":
@@ -928,6 +934,12 @@ export class BuildSummary {
       compile_file: path.resolve(ws.fsPath, BuildSummary._current_compile_output_folder ?? Constants.BUILD_OUTPUT_DIR, 'compile-list.json').replace(/\\/g, '/'),
       log_file_uri: DirTool.get_encoded_file_URI(Constants.OBI_LOG_FILE),
       is_compile_list_completed: OBITools.is_compile_list_completed(compile_list),
+      // Buttons Continue build / Rerun build (docs/features/build-from-start.md)
+      is_history: BuildSummary._current_compile_output_folder !== undefined,
+      has_run: has_run(compile_list),
+      has_succeeded: has_succeeded(compile_list),
+      // Banner: the configuration changed since the current list was created (docs/features/build-list-refresh-commands.md)
+      config_outdated: BuildSummary._current_compile_output_folder === undefined && RefreshCommands.is_outdated(compile_list),
       compile_app_config: BuildSummary.build_config() ?? config,
       profile: BuildSummary.build_profile(compile_list),
       app_config: config,

@@ -69,6 +69,18 @@
         "enablement": "!obi.busy"
       },
       {
+        "command": "obi.rerun_build",
+        "title": "%obi.rerun_build%",
+        "icon": "$(debug-restart)",
+        "enablement": "!obi.busy"
+      },
+      {
+        "command": "obi.refresh_build_commands",
+        "title": "%obi.refresh_build_commands%",
+        "icon": "$(sync)",
+        "enablement": "!obi.busy"
+      },
+      {
         "command": "obi.run_single_build",
         "title": "%obi.run_single_build%",
         "icon": "$(run)",
@@ -131,6 +143,11 @@
         "command": "obi.controller.dependency-list",
         "title": "%obi.controller.dependency-list%",
         "icon": "$(outline-view-icon)"
+      },
+      {
+        "command": "obi.dependency.check",
+        "title": "%obi.dependency.check%",
+        "icon": "$(checklist)"
       },
       {
         "command": "obi.source.edit-compile-config",
@@ -542,6 +559,11 @@
         {
           "command": "obi.controller.dependency-list",
           "when": "obi.contains_obi_project && (view == obi.controller || (!obi.valid-config && view == obi-config-invalid))",
+          "group": "navigation@65"
+        },
+        {
+          "command": "obi.dependency.check",
+          "when": "obi.contains_obi_project && obi.valid-config && view == obi.controller",
           "group": "navigation@65"
         },
         {
@@ -1078,6 +1100,14 @@
           "when": "obi.contains_obi_project && obi.valid-config"
         },
         {
+          "command": "obi.rerun_build",
+          "when": "obi.contains_obi_project && obi.valid-config"
+        },
+        {
+          "command": "obi.refresh_build_commands",
+          "when": "obi.contains_obi_project && obi.valid-config"
+        },
+        {
           "command": "obi.run_single_build",
           "when": "obi.contains_obi_project && obi.valid-config"
         },
@@ -1111,6 +1141,10 @@
         },
         {
           "command": "obi.controller.dependency-list",
+          "when": "obi.contains_obi_project && obi.valid-config"
+        },
+        {
+          "command": "obi.dependency.check",
           "when": "obi.contains_obi_project && obi.valid-config"
         },
         {
@@ -1303,6 +1337,22 @@
           "default": true,
           "scope": "resource",
           "description": "%obi.build.confirmRun%"
+        },
+        "obi.build.refreshCommands": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "%obi.build.refreshCommands.ask%",
+            "%obi.build.refreshCommands.always%",
+            "%obi.build.refreshCommands.never%"
+          ],
+          "default": "ask",
+          "scope": "resource",
+          "description": "%obi.build.refreshCommands%"
         },
         "obi.statusBar.enabled": {
           "type": "boolean",

@@ -24,7 +24,15 @@ function main() {
   
   const run_button = document.getElementById('run_build');
   if (run_button)
-    run_button.addEventListener('click', run_build);  
+    run_button.addEventListener('click', () => run_build(false));
+
+  // Banner and toolbar: update the commands from the configuration
+  for (const button of Array.from(document.getElementsByClassName('refresh_cmds')))
+    button.addEventListener('click', () => post({ command: 'refresh_cmds' }));
+
+  const rerun_button = document.getElementById('rerun_build');
+  if (rerun_button)
+    rerun_button.addEventListener('click', () => run_build(true));
   
   const add_source_button = document.getElementById('add_source');
   if (add_source_button)
@@ -200,7 +208,8 @@ function mark_stage_rows() {
 
 
 
-function run_build() {
+/** from_start: every command runs again, also those that succeeded */
+function run_build(from_start: boolean) {
 
   const build_source = document.getElementsByClassName("build_source");
   const build_source_cmd = document.getElementsByClassName("build_source_cmd");
@@ -230,7 +239,8 @@ function run_build() {
   post({
     command: "run_build",
     ignore_sources: ignore_sources,
-    ignore_sources_cmd: ignore_sources_cmd
+    ignore_sources_cmd: ignore_sources_cmd,
+    from_start: from_start
   });
 }
 

@@ -156,6 +156,41 @@ suite('Build summary page', () => {
     const html = render();
     assert.match(html, /<p id="no_compile_list" class="page-empty">/);
     assert.ok(!html.includes('id="run_build"'));
+    assert.ok(!html.includes('id="rerun_build"'));
+  });
+
+
+  test('build buttons: Run build, Continue build and Rerun build (docs/features/build-from-start.md)', () => {
+    const list = (...statuses: string[]) => ({ compiles: [{ level: 1, sources: statuses.map((status, i) => ({ source: `lib/qrpglesrc/s${i}.rpgle.pgm`, cmds: [cmd(status)] })) }] });
+    const stub = sinon.stub(BuildSummary, 'get_compile_list');
+    const run = /<button type="button" class="btn" id="run_build"[^>]*>.*?<\/span>([^<]+)<\/button>/;
+    const from_start = /<button type="button" class="(btn(?: secondary)?)" id="rerun_build"/;
+
+    stub.returns(list('new', 'new'));
+    let html = render();
+    assert.strictEqual(run.exec(html)?.[1], 'Run build', 'nothing ran yet');
+    assert.ok(!from_start.test(html));
+
+    stub.returns(list('success', 'new'));
+    html = render();
+    assert.strictEqual(run.exec(html)?.[1], 'Continue build', 'partly built');
+    assert.match(html, /id="run_build" title="Commands that succeeded are skipped"/);
+    assert.strictEqual(from_start.exec(html)?.[1], 'btn secondary');
+
+    stub.returns(list('success', 'failed'));
+    assert.strictEqual(run.exec(render())?.[1], 'Continue build', 'failed after a success');
+
+    stub.returns(list('success', 'success'));
+    html = render();
+    assert.ok(!html.includes('id="run_build"'), 'complete: nothing to continue');
+    assert.strictEqual(from_start.exec(html)?.[1], 'btn secondary');
+
+    // A build of the history always starts from the beginning: only that button, as the main action
+    BuildSummary['_current_compile_output_folder'] = '.obi/build-history/2026-12-14T10-00-00';
+    stub.returns(list('success', 'failed'));
+    html = render();
+    assert.ok(!html.includes('id="run_build"'));
+    assert.strictEqual(from_start.exec(html)?.[1], 'btn');
   });
 
 

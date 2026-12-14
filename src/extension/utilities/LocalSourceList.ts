@@ -28,6 +28,9 @@ export class LocalSourceList {
     private static inventory: SourceInventory | undefined = undefined;
     /** Increased with every walk: memoized filter results of an older walk are outdated */
     private static inventory_version = 0;
+    private static readonly loaded_emitter = new vscode.EventEmitter<void>();
+    /** After each walk of the source folder (start, sources created or deleted) */
+    public static readonly on_loaded = LocalSourceList.loaded_emitter.event;
     private static readonly filter_results = new Map<string, { stamp: string; version: number; sources: IQualifiedSource[] }>();
 
 
@@ -56,6 +59,7 @@ export class LocalSourceList {
                     LocalSourceList.source_info_list[source] = LocalSourceList.source_info_list[source] || {};
                 }
                 vscode.commands.executeCommand("obi.source-filter.update");
+                LocalSourceList.loaded_emitter.fire();
 
             } catch (error) {
                 logger.error(`Error loading source list: ${error}`);
@@ -128,6 +132,13 @@ export class LocalSourceList {
 
 
 
+
+
+
+  /** All files of the source folder ('lib/file/member.ext'), also of unsupported types */
+  public static async get_source_files(): Promise<ReadonlySet<string>> {
+    return (await LocalSourceList.get_inventory()).files;
+  }
 
 
 

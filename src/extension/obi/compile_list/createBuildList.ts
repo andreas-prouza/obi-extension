@@ -75,7 +75,7 @@ export async function createBuildList(scope: BuildScope = ALL_CHANGES, changed?:
 
 
 /** Warns about $(VARIABLES) that are still in the generated commands (e.g. a typo in a variable name). */
-function report_unresolved_variables(): void {
+export function report_unresolved_variables(): void {
   const report = take_unresolved_report();
   if (report.size == 0)
     return;

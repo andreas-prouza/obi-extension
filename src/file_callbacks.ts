@@ -10,20 +10,40 @@ import { SourceListProvider } from "./webview/source_list/SourceListProvider";
 import { DeploymentsView } from "./webview/deployment/DeploymentsView";
 import { BuildPackagesProvider } from "./webview/build_packages/BuildPackagesProvider";
 import { PACKAGE_LAST_BUILDS_FILE } from "./extension/obi/PackageLastBuilds";
+import { RefreshCommands } from "./extension/obi/RefreshCommands";
+import { BuildSummary } from "./webview/show_changes/BuildSummary";
+import { DependencyCheck } from "./extension/obi/DependencyCheck";
+
+
+/**
+ * A file the build commands are generated from changed: banner in the build summary, offer to update the build list
+ * (docs/features/build-list-refresh-commands.md). The dependency check depends on supported-object-types and dependency-list.
+ */
+async function build_config_changed(): Promise<void> {
+  DependencyCheck.schedule();
+  await BuildSummary.update();
+  RefreshCommands.offer_after_save();
+}
 
 
 /** What happens when files of the project change (see HealthyWatchdog) */
 export const FILE_CALLBACKS: FileCallback[] = [
-  // The config caches check the files themselves; the reset is a second safeguard (e.g. for coarse file times)
-  { pattern: Constants.OBI_APP_CONFIG_FILE, delay: 200, action: () => AppConfig.reset() },
-  { pattern: Constants.OBI_SOURCE_CONFIG_FILE, delay: 200, action: () => AppConfig.reset() },
-  { pattern: `${Constants.OBI_APP_CONFIG_DIR}/${Constants.OBI_APP_CONFIG_USER_PREFIX}*.toml`, delay: 200, action: () => AppConfig.reset() },
-  { pattern: Constants.OBI_WORKSPACE_SETTINGS_FILE, delay: 200, action: () => Workspace.apply_profile_from_settings() },
+  // The config caches check the files themselves; the reset is a second safeguard (e.g. for coarse file times).
+  // The build commands are generated from these files (and the profile): build_config_changed
+  { pattern: Constants.OBI_APP_CONFIG_FILE, delay: 200, action: () => { AppConfig.reset(); return build_config_changed(); } },
+  { pattern: Constants.OBI_SOURCE_CONFIG_FILE, delay: 200, action: () => { AppConfig.reset(); return build_config_changed(); } },
+  { pattern: `${Constants.OBI_APP_CONFIG_DIR}/${Constants.OBI_APP_CONFIG_USER_PREFIX}*.toml`, delay: 200, action: () => { AppConfig.reset(); return build_config_changed(); } },
+  { pattern: `${Constants.OBI_CONFIGS_DIR}/*extended-source-processing-config*.toml`, delay: 200, action: () => build_config_changed() },
+  { pattern: Constants.OBI_WORKSPACE_SETTINGS_FILE, delay: 200, action: () => { Workspace.apply_profile_from_settings(); return build_config_changed(); } },
   { pattern: Constants.SOURCE_INFOS, delay: 200, action: async () => {
     await LocalSourceList.load_source_infos();
     SourceListProvider.get_instance().refresh();
+    await build_config_changed();
   } },
-  { pattern: Constants.DEPENDENCY_LIST, delay: 200, action: () => DependencyList.load_dependencies() },
+  { pattern: Constants.DEPENDENCY_LIST, delay: 200, action: async () => {
+    await DependencyList.load_dependencies();
+    DependencyCheck.schedule();
+  } },
   // The folders themselves too (deleted)
   { pattern: `${Constants.SOURCE_FILTER_FOLDER_NAME}{,/**}`, delay: 200, action: () => SourceListProvider.get_instance().refresh() },
   // Also changed by git (checkout, pull, merge)

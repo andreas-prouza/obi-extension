@@ -379,6 +379,7 @@ These settings are VS Code settings (*File → Preferences → Settings*, search
 |---|---|---|
 | `obi.build.revealOutput` | `onError` | When the output panel **OBI Build** opens by itself: `onStart`, `onError` or `never` |
 | `obi.build.confirmRun` | `true` | Ask before a build runs |
+| `obi.build.refreshCommands` | `ask` | Before a build of a list whose configuration changed: [update its commands](building.md#update-build-commands) (`always`), ask (`ask`) or build it as it is (`never`) |
 | `obi.statusBar.enabled` | `true` | Show the OBI status bar item |
 | `obi.log.writeFiles` | `true` | Write the log into `.obi/log` (`combined.log`, `error.log`) |
 | `obi.log.maxFileSizeMB` | `5` | Maximum size of a log file; 3 files are kept per log (`combined.log`, `combined1.log`, …) |

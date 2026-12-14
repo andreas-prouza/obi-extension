@@ -41,6 +41,8 @@ import { remove_secrets_from_history } from './extension/obi/HistorySecrets';
 import { ProjectState } from './extension/ProjectState';
 import { BackendUpdate } from './extension/obi/BackendUpdate';
 import { FILE_CALLBACKS } from './file_callbacks';
+import { RefreshCommands } from './extension/obi/RefreshCommands';
+import { DependencyCheck } from './extension/obi/DependencyCheck';
 import { BuildPackagesProvider } from './webview/build_packages/BuildPackagesProvider';
 import { BuildPackageCommands } from './webview/build_packages/BuildPackageCommands';
 
@@ -102,6 +104,12 @@ export function activate(context: vscode.ExtensionContext) {
 		shown_compile_list: () => BuildSummary.get_current_compile_list_name(),
 		apply_history_retention: keep => BuildHistoryProvider.apply_retention(keep),
 		reveal_history_build: history_dir_name => BuildHistoryProvider.reveal_build(history_dir_name),
+	});
+	// Updating the build commands from the configuration needs the local OBI calls of OBICommands and the build summary
+	RefreshCommands.init(context, {
+		local_obi_python: () => OBICommands.local_obi_python(),
+		local_obi_args: (config, action, source, extra) => OBICommands.local_obi_args(config, action, source, extra),
+		list_changed: () => BuildSummary.update(),
 	});
 	ProjectState.update().catch((e: unknown) => show_error(vscode.l10n.t('OBI could not be started'), e));
 }
@@ -206,6 +214,11 @@ function register_project_features(context: vscode.ExtensionContext): void {
 		vscode.commands.executeCommand('vscode.open', vscode.Uri.joinPath(ws_uri, Constants.DEPENDENCY_LIST));
 	});
 
+	register_command(context, 'obi.dependency.check', () => {
+		// Wrong entries of dependency.json in the Problems view (docs/features/dependency-check.md)
+		DependencyCheck.check_command().catch((e: unknown) => show_error(vscode.l10n.t('Checking the dependencies failed'), e));
+	});
+
 	register_command(context, 'obi.show_changes', () => {
 		// Only available with workspaces
 		OBICommands.show_changes(context);
@@ -219,6 +232,16 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	register_command(context, 'obi.run_build', () => {
 		// Only available with workspaces
 		OBICommands.run_build(context);
+	});
+
+	register_command(context, 'obi.rerun_build', () => {
+		// The build list the build summary shows, every command again (docs/features/build-from-start.md)
+		OBICommands.run_build_from_start();
+	});
+
+	register_command(context, 'obi.refresh_build_commands', () => {
+		// The current build list gets the commands of the current configuration (docs/features/build-list-refresh-commands.md)
+		RefreshCommands.refresh_command();
 	});
 
 	register_command(context, 'obi.run_single_build', () => {
@@ -391,6 +414,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 function start_project_services(context: vscode.ExtensionContext): void {
 	HealthyWatchdog.set_healthy_watchdog(context, FILE_CALLBACKS);
 	CompileDiagnostics.init(context);
+	DependencyCheck.init(context);
 	StatusBar.init(context, () => OBICommands.cancel_running());
 	BuildHistoryProvider.apply_retention().catch((e: unknown) => logger.warn(`Build history retention failed: ${e}`));
 	LocalSourceList.load_source_list();
