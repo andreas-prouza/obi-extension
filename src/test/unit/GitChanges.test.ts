@@ -3,7 +3,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { detect_base_branch, files_changed_since, is_valid_base_branch } from '../../extension/utilities/GitChanges';
+import { detect_base_branch, files_changed_since, git_toplevel, is_valid_base_branch } from '../../extension/utilities/GitChanges';
 import { git_env, has_git } from '../git_fixture';
 
 
@@ -90,5 +90,17 @@ suite('Files changed on the current branch (git)', () => {
     const no_repo = fs.mkdtempSync(path.join(os.tmpdir(), 'obi-no-git-'));
     created.push(no_repo);
     assert.strictEqual(detect_base_branch(no_repo, repo.env), undefined);
+  });
+
+
+  test('root folder of the repository: from a subfolder, undefined outside a repository', function () {
+    if (!has_git())
+      this.skip();
+    const repo = repository();
+    const real = (p: string) => fs.realpathSync.native(p);
+    assert.strictEqual(real(git_toplevel(path.join(repo.root, 'src', 'lib'), repo.env) ?? ''), real(repo.root));
+    const no_repo = fs.mkdtempSync(path.join(os.tmpdir(), 'obi-no-git-'));
+    created.push(no_repo);
+    assert.strictEqual(git_toplevel(no_repo, repo.env), undefined);
   });
 });

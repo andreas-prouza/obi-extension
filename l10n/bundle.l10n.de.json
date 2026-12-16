@@ -830,5 +830,11 @@
   "Slowest sources": "Langsamste Sourcen",
   "Total": "Gesamt",
   "Upload sources": "Sourcen hochladen",
-  "with failed sources": "mit fehlgeschlagenen Sourcen"
+  "with failed sources": "mit fehlgeschlagenen Sourcen",
+  "The OBI project is not in a git repository.": "Das OBI-Projekt ist in keinem git-Repository.",
+  "The path of the OBI project in the git repository has unsupported characters.": "Der Pfad des OBI-Projekts im git-Repository enthält nicht unterstützte Zeichen.",
+  "Replace": "Ersetzen",
+  "{0} already exists. Replace it?": "{0} existiert bereits. Ersetzen?",
+  "Workflow added. Commit and push it: every pull request then gets a comment with the objects it builds again.": "Workflow hinzugefügt. Committen und pushen: Jeder Pull Request bekommt dann einen Kommentar mit den Objekten, die er neu erstellt.",
+  "The pull request build preview could not be added": "Die Build-Vorschau für Pull Requests konnte nicht hinzugefügt werden"
 }

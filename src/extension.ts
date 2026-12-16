@@ -49,6 +49,7 @@ import { SourceCodeLens } from './webview/codelens/SourceCodeLens';
 import { DependencyGraphView } from './webview/dependency_graph/DependencyGraphView';
 import { BuildStatisticsView } from './webview/build_history/BuildStatisticsView';
 import { LanguageModelTools } from './webview/ai/LanguageModelTools';
+import { PrPreviewWorkflowFile } from './extension/obi/PrPreviewWorkflowFile';
 import { BuildPackagesProvider } from './webview/build_packages/BuildPackagesProvider';
 import { BuildPackageCommands } from './webview/build_packages/BuildPackageCommands';
 
@@ -310,6 +311,11 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	register_command(context, 'obi.build-history.statistics', () => {
 		// Builds over time, most failed and slowest sources, build phases (docs/features/build-statistics.md)
 		BuildStatisticsView.show(context.extensionUri).catch((e: unknown) => show_error(vscode.l10n.t('Build statistics could not be shown'), e));
+	});
+
+	register_command(context, 'obi.add-pr-build-preview', () => {
+		// GitHub Actions workflow that comments the build preview on pull requests (docs/features/pr-build-preview.md)
+		PrPreviewWorkflowFile.add().catch((e: unknown) => show_error(vscode.l10n.t('The pull request build preview could not be added'), e));
 	});
 
 	register_command(context, 'obi.open_build_summary', (summary_file_path?: string) => {

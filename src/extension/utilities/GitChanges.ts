@@ -37,6 +37,12 @@ function git_ok(cwd: string, args: string[], env?: NodeJS.ProcessEnv): string | 
 }
 
 
+/** Root folder of the git repository that contains `cwd` (git rev-parse --show-toplevel), or undefined */
+export function git_toplevel(cwd: string, env?: NodeJS.ProcessEnv): string | undefined {
+  return git_ok(cwd, ['rev-parse', '--show-toplevel'], env) || undefined;
+}
+
+
 /** Base branch: the default branch of origin (origin/HEAD), otherwise main or master (local or origin), or undefined */
 export function detect_base_branch(cwd: string, env?: NodeJS.ProcessEnv): string | undefined {
   const origin_head = git_ok(cwd, ['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD'], env);

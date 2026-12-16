@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | draft (open: where it lives, see below) | Suggestion 2026-12-14 | OBI backend (`main.py -a create --package`) |
+| Feature | 🟡 | finished (manual test on GitHub open) | Suggestion 2026-12-14 | OBI backend (`main.py -a create --package`) |
 
 Related: [dependency-check.md](dependency-check.md) (its findings belong in the comment).
 
@@ -51,17 +51,23 @@ As a reviewer I want a comment on the pull request that lists the objects the ch
 A GitHub Actions workflow (`pull_request`, permissions `contents: read`, `pull-requests: write`, the `GITHUB_TOKEN`), pinned actions, no third-party action for posting (the `gh` CLI).
 
 
-# Open questions
+# Decisions (2026-12-16)
 
-* **Where it lives:** a reusable workflow or action in the backend repository (`../obi`), with an optional workflow file that *Initialize* can add to a new project (`obi-media/`)? Proposal: the backend repository, because the logic is there; the extension only offers the template.
-* The dependency check for the comment needs to be in the backend ([dependency-check.md](dependency-check.md#open-questions)).
-* Other hosts (GitLab, Azure DevOps): not part of this spec. The script that writes the Markdown should be separate from the posting, so they can be added later.
+* **Where it lives**: in the backend repository (`../obi`), because the build list comes from there: [module/pr_preview.py](https://github.com/andreas-prouza/obi/blob/main/module/pr_preview.py) (changed sources, findings, Markdown; pure, unit-tested), the CLI `pr_preview.py` (temporary build package, `main.py -a create --package`, writes the Markdown) and the reusable workflow `.github/workflows/pr-build-preview.yml` (`workflow_call`). The Markdown is written separately from the posting, so other hosts (GitLab, Azure DevOps) only need their own posting step.
+* **Template**: not in `obi-media/` (*Initialize* copies that folder wholesale into every new project, also those not on GitHub, and the project folder isn't always the git root). Instead the command **OBI: Add pull request build preview (GitHub)** (`obi.add-pr-build-preview`) writes `.github/workflows/obi-build-preview.yml` at the root of the git repository (`git rev-parse --show-toplevel`), with `project-dir` when the OBI project is in a subfolder; paths with characters other than letters, digits, `._ /-` are refused. An existing file is only replaced after a confirmation. The YAML comes from [PrPreviewWorkflow.ts](../../src/shared/PrPreviewWorkflow.ts) (pure).
+* **Version**: the template uses `@main` for `uses` and `obi-ref`, with a comment to pin both to a release tag or commit (the reusable workflow is not in a release yet).
+* **Changed sources**: `git diff --relative --name-status -z --find-renames <base>...<head>`. Renamed: old deleted, new added; deleted and added again: changed. Refs are checked before they reach git.
+* **Comment**: one row per object (`| Level | Object |`), `(new)` / `(changed)` for the sources of the pull request; copybooks as level `0 (copybooks)`; more than 100 rows in a `<details>` block with the counts per level. Found and updated by the marker `<!-- obi-build-preview -->`.
+* **Dependency findings**: minimal in the backend (entries that point to missing sources, a source that depends on itself); the full check ([dependency-check.md](dependency-check.md)) stays in the extension.
+* **Security**: pinned actions (commit SHAs), `permissions: contents: read, pull-requests: write`, every `${{ }}` value through `env`, posting with `gh api` (no third-party action). Pull requests from forks: job summary only (their token can't write; no `pull_request_target`). Nothing runs on the IBM i; only source names and levels in the comment.
+* **Errors**: the script always exits 0; an error (e.g. invalid configuration) becomes part of the comment (last 20 lines), so the pull request shows it instead of a red check without explanation.
 
 
 # Tests
 
-* Backend: a fixture repository with a base and a head commit → expected Markdown.
-* Workflow: a test repository with a pull request (manual, once per change of the workflow).
+* Backend (`../obi-unit-tests/tests/test_pr_preview.py`): changed sources from `git diff` (renames, deletions, other folders and types), Markdown (levels, marks, more than 100 rows, findings, error), the script on a temporary repository with a base and a head commit.
+* Extension: unit ([PrPreviewWorkflow.test.ts](../../src/test/unit/PrPreviewWorkflow.test.ts), `git_toplevel` in [GitChanges.test.ts](../../src/test/unit/GitChanges.test.ts)): project folder in the repository, refused paths, YAML; integration ([PrPreviewWorkflow.test.ts](../../src/test/suite/PrPreviewWorkflow.test.ts)): file written and opened, an existing one only replaced when confirmed.
+* Workflow: a test repository with a pull request (manual, once per change of the workflow). **Not done yet.**
 
 
 # Definition of done

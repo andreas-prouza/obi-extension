@@ -309,6 +309,10 @@
         "icon": "$(graph)"
       },
       {
+        "command": "obi.add-pr-build-preview",
+        "title": "%obi.add-pr-build-preview%"
+      },
+      {
         "command": "obi.build-history.search",
         "title": "%obi.build-history.search%",
         "icon": "$(search)"
@@ -1232,6 +1236,10 @@
         },
         {
           "command": "obi.build-history.statistics",
+          "when": "obi.contains_obi_project"
+        },
+        {
+          "command": "obi.add-pr-build-preview",
           "when": "obi.contains_obi_project"
         },
         {

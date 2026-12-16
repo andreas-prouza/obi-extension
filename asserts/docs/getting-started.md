@@ -131,6 +131,19 @@ On the first build, OBI detects that the project is missing on IBM i and offers 
 More about building in [Building](building.md).
 
 
+## Optional: build preview on pull requests (GitHub)
+
+If the project is on GitHub and changes are reviewed as pull requests, **OBI: Add pull request build preview (GitHub)** (Command Palette) writes `.github/workflows/obi-build-preview.yml` at the root of the git repository. Commit and push it: every pull request then gets a comment with the objects it builds again, by level, and the `dependency.json` entries that point to missing sources. The comment is updated on every push.
+
+* It only reads the repository. Nothing runs on the IBM i, and the comment has no commands, variables or configuration values: only source names and levels.
+* The workflow calls the reusable workflow of the OBI backend (`andreas-prouza/obi`). It uses `main`; pin `uses` and `obi-ref` to the same release tag or commit so that OBI changes don't reach your pull requests unnoticed.
+* If the OBI project is in a subfolder of the repository, the workflow gets its path as `project-dir`.
+* Pull requests from forks get the preview in the job summary only (their token can't write comments).
+* An existing workflow file is only replaced after you confirm.
+
+Details in the [OBI backend documentation](https://github.com/andreas-prouza/obi/blob/main/docs/pr-build-preview.md).
+
+
 # Migrating existing sources to OBI
 
 1. **Git** (recommended when working in a team)
