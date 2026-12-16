@@ -50,6 +50,8 @@ export class Constants {
   public static readonly SOURCE_HASH_CACHE_FILE: string = '.obi/cache/source-hashes.json';
   /** Config of a build in its build history folder (without secret* variables) */
   public static readonly BUILD_HISTORY_CONFIG_FILE: string = 'config.json';
+  /** Durations of the build phases, in each history folder (docs/features/build-statistics.md) */
+  public static readonly BUILD_TIMING_FILE: string = 'timing.json';
   public static readonly REMOTE_OBI_PYTHON_PATH: string = "venv/bin/python";
   
   public static readonly DEPENDENCY_LIST: string = ".obi/etc/dependency.json";

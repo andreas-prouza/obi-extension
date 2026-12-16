@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changes
+* **Build statistics** (*OBI: Build statistics*, graph button in the Build history view): builds per day (or month) with the share of builds with failed sources, the sources that failed most often (with a link to their last failed build), the slowest sources (median and maximum) and the duration of the build phases (upload, build list, run, download). Filter by period (7, 30, 90 days, all), build package and branch. Durations of sources need the next OBI backend (it records when each command starts); phase durations are recorded from the next build on (`timing.json` in the history folder)
+
+
 ## [2.4.0]
 
 ### Changes

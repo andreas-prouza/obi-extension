@@ -18,6 +18,8 @@ export interface SourceResult {
   hash?: string;
   /** Commands that count (not ignored) */
   cmds: CmdResult[];
+  /** Run time of its commands that ran (`updated` − `started`); undefined without `started` (older backend) */
+  duration_ms?: number;
 }
 
 export interface BuildEntry {
@@ -35,6 +37,8 @@ export interface BuildEntry {
   package?: string;
   /** Branch build (build_context of the backend): ticket libraries or the main libraries */
   branch_build?: { mode: 'branch' | 'main'; ticket?: string; libs: string[] };
+  /** Git branch the build list was created on */
+  branch?: string;
 }
 
 export interface FolderBuild {
@@ -46,6 +50,27 @@ export interface FolderBuild {
 
 
 const is_object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+
+/**
+ * Sum of `updated` − `started` of the commands that ran (success or failed). Undefined if none ran, or if one of them
+ * has no valid `started` (built by a backend before it wrote `started`): a partial sum would look too fast.
+ */
+export function source_duration_ms(cmds: readonly Record<string, unknown>[]): number | undefined {
+  let total = 0;
+  let ran = 0;
+  for (const cmd of cmds) {
+    if (cmd.ignore || (cmd.status !== 'success' && cmd.status !== 'failed'))
+      continue;
+    const started = typeof cmd.started === 'string' ? Date.parse(cmd.started) : NaN;
+    const updated = typeof cmd.updated === 'string' ? Date.parse(cmd.updated) : NaN;
+    if (Number.isNaN(started) || Number.isNaN(updated) || updated < started)
+      return undefined;
+    total += updated - started;
+    ran++;
+  }
+  return ran > 0 ? total : undefined;
+}
 
 
 /** One history folder; undefined if its name is no timestamp or its compile-list.json has no `compiles` list */
@@ -64,11 +89,13 @@ export function read_build(dir: string, compile_list: unknown): BuildEntry | und
       if (!is_object(source) || typeof source.source !== 'string' || source.source === '')
         continue;
       const status = source_status(source);
-      const cmds = (Array.isArray(source.cmds) ? source.cmds : [])
-        .filter(is_object)
-        .filter(cmd => !cmd.ignore)
-        .map(cmd => ({ cmd: typeof cmd.cmd === 'string' ? cmd.cmd : '', status: typeof cmd.status === 'string' ? cmd.status : '' }));
-      sources.set(source.source, { status, hash: typeof source.hash === 'string' ? source.hash : undefined, cmds });
+      const raw_cmds = (Array.isArray(source.cmds) ? source.cmds : []).filter(is_object).filter(cmd => !cmd.ignore);
+      const cmds = raw_cmds.map(cmd => ({ cmd: typeof cmd.cmd === 'string' ? cmd.cmd : '', status: typeof cmd.status === 'string' ? cmd.status : '' }));
+      const result: SourceResult = { status, hash: typeof source.hash === 'string' ? source.hash : undefined, cmds };
+      const duration_ms = status === 'ignored' ? undefined : source_duration_ms(raw_cmds);
+      if (duration_ms !== undefined)
+        result.duration_ms = duration_ms;
+      sources.set(source.source, result);
       if (status !== 'ignored') {
         total++;
         if (is_failed(status))
@@ -86,6 +113,8 @@ export function read_build(dir: string, compile_list: unknown): BuildEntry | und
   const context = build_context_of(compile_list);
   if (context)
     entry.branch_build = { mode: context.mode, ticket: context.ticket ?? undefined, libs: context.libs };
+  if (is_object(compile_list.git) && typeof compile_list.git.branch === 'string' && compile_list.git.branch !== '')
+    entry.branch = compile_list.git.branch;
   return entry;
 }
 

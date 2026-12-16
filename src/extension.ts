@@ -47,6 +47,7 @@ import { DependencyDetection, DetectedChanges } from './extension/obi/Dependency
 import { BuildDecorations } from './webview/decorations/BuildDecorations';
 import { SourceCodeLens } from './webview/codelens/SourceCodeLens';
 import { DependencyGraphView } from './webview/dependency_graph/DependencyGraphView';
+import { BuildStatisticsView } from './webview/build_history/BuildStatisticsView';
 import { BuildPackagesProvider } from './webview/build_packages/BuildPackagesProvider';
 import { BuildPackageCommands } from './webview/build_packages/BuildPackageCommands';
 
@@ -303,6 +304,11 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	register_command(context, 'obi.add-source-to-build-summary', () => {
 		// Only available with workspaces
 		BuildSummary.add_sources(context.extensionUri, ws_uri);
+	});
+
+	register_command(context, 'obi.build-history.statistics', () => {
+		// Builds over time, most failed and slowest sources, build phases (docs/features/build-statistics.md)
+		BuildStatisticsView.show(context.extensionUri).catch((e: unknown) => show_error(vscode.l10n.t('Build statistics could not be shown'), e));
 	});
 
 	register_command(context, 'obi.open_build_summary', (summary_file_path?: string) => {

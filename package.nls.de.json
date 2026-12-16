@@ -60,6 +60,7 @@
   "obi.clearDiagnostics": "OBI: Diagnosen löschen",
   "obi.build-history.update": "Build-Historie aktualisieren",
   "obi.build-history.search": "Build-Historie nach Source filtern",
+  "obi.build-history.statistics": "OBI: Build-Statistik",
   "obi.build-history.switch-to-source-view": "Zur Ansicht nach Sourcen wechseln",
   "obi.build-history.switch-to-date-view": "Zur Ansicht nach Datum wechseln",
   "obi.build-history.delete-item": "Eintrag der Build-Historie löschen",

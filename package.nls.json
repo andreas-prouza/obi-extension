@@ -60,6 +60,7 @@
   "obi.clearDiagnostics": "OBI: Clear Diagnostics",
   "obi.build-history.update": "Update Build History",
   "obi.build-history.search": "Filter Build History by Source",
+  "obi.build-history.statistics": "OBI: Build statistics",
   "obi.build-history.switch-to-source-view": "Switch to Source-based View",
   "obi.build-history.switch-to-date-view": "Switch to Date-based View",
   "obi.build-history.delete-item": "Delete Build History Item",

@@ -152,6 +152,8 @@ export class OBICommands {
           });
 
           const history = await phases.run('download results', () => OBICommands.get_remote_build_output());
+          if (history)
+            OBICommands.write_build_timing(history, phases);
           // Branch build: no source was built if a branch library couldn't be created (spec C5)
           if (OBICommands.report_branch_lib_error()) {
             BuildOutput.finished('failed', vscode.l10n.t('Branch library not created'));
@@ -366,6 +368,25 @@ export class OBICommands {
    * Stores the build in the build history: compile list (with the user profile of the build, '' = default),
    * config without secret* variables (bugs.md #1) and .obi/tmp
    */
+  /** Durations of the phases of this build into its history folder, for the build statistics */
+  private static write_build_timing(history_dir_name: string, phases: PhaseTimer): void {
+    const durations = phases.durations();
+    const timing = {
+      upload_ms: durations['upload sources'],
+      build_list_ms: durations['build list'],
+      run_ms: durations['remote run'],
+      download_ms: durations['download results'],
+      total_ms: phases.total_ms(),
+    };
+    try {
+      DirTool.write_json(path.join(Workspace.get_workspace(), Constants.BUILD_HISTORY_DIR, history_dir_name, Constants.BUILD_TIMING_FILE), timing);
+    }
+    catch (e: unknown) {
+      logger.warn(`Build timings not saved: ${e}`);
+    }
+  }
+
+
   public static write_build_history(ws: string, compile_list: { timestamp?: string }, config: AppConfig): string {
     const timestamp: string = compile_list.timestamp || new Date().toISOString();
 

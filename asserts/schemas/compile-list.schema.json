@@ -129,6 +129,10 @@
                           "failed"
                         ]
                       },
+                      "started": {
+                        "type": "string",
+                        "description": "When the command started last (OBI backend). With `updated` of a finished command: its duration."
+                      },
                       "updated": {
                         "type": "string",
                         "description": "Time of the last status change."

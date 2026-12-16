@@ -352,6 +352,21 @@ The **Build history** view lists all builds stored in `.obi/build-history`.
 
 History entries are only stored locally. Add `.obi/build-history` to `.gitignore` (see [Configuration](configuration.md#files-in-the-obi-folder)).
 
+### Build statistics
+
+**OBI: Build statistics** (the graph button in the title of the Build history view, or the Command Palette) summarises the build history:
+
+| Section | Shows |
+|---|---|
+| **Builds** | Builds per day (per month for long periods) and how many of them had failed sources (red) |
+| **Most failed** | The 20 sources that failed in the most builds, how often they were built, and their last failure (click to open that build summary). Sources that weren't reached because an earlier level failed don't count |
+| **Slowest sources** | The 20 sources with the longest median build time (all their commands), with the maximum |
+| **Build duration** | Median and maximum of the phases of a build: upload sources, build list, run on IBM i, download results, total |
+
+Filter by period (7, 30 or 90 days, or all builds), [build package](#build-packages) and git branch. The page follows new builds.
+
+Durations come from builds with a current OBI backend, which records when each command starts; older builds are counted, but have no durations. The phase durations are written by the extension to `timing.json` in each history folder, from the first build with this version on.
+
 ### Build history size
 
 The view title shows the number of builds and their size (e.g. `87 builds · 412 MB`).

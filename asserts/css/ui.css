@@ -1991,3 +1991,82 @@ tr.src-row.reason-flash td { animation: reason-flash 1.6s ease-out; }
 .cfg-bar #show_graph {
   margin-left: auto;
 }
+
+/* Build statistics (docs/features/build-statistics.md) */
+.stats-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 4px;
+}
+
+.stats-toolbar label { display: inline-flex; align-items: center; gap: 6px; }
+.stats-section { margin-top: 20px; }
+.stats-section h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.stats-summary { margin: 0 0 8px; }
+.stats-empty { margin-top: 16px; }
+
+.stats-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+  max-width: 900px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--obi-border);
+}
+
+.stats-bar {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-width: 3px;
+}
+
+.stats-bar-total {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 0;
+  background: var(--vscode-charts-blue, #3794ff);
+  border-radius: 2px 2px 0 0;
+}
+
+.stats-bar-failed {
+  width: 100%;
+  background: var(--vscode-charts-red, #f14c4c);
+}
+
+.stats-axis {
+  display: flex;
+  justify-content: space-between;
+  max-width: 900px;
+  font-size: 11px;
+}
+
+.stats-legend { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.stats-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 8px; }
+.stats-swatch.ok { background: var(--vscode-charts-blue, #3794ff); margin-left: 0; }
+.stats-swatch.failed { background: var(--vscode-charts-red, #f14c4c); }
+
+.stats-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.stats-table .stats-total td { font-weight: 600; }
+
+.stats-page .link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--vscode-textLink-foreground, #3794ff);
+  cursor: pointer;
+}
+
+.stats-page .link-btn:hover { text-decoration: underline; }
+
+.stats-page .link-btn:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, #007fd4);
+  outline-offset: 1px;
+}

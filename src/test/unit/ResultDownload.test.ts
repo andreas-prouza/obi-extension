@@ -59,5 +59,8 @@ suite('Build result download', () => {
     await assert.rejects(timer.run('remote run', async () => { now += 151000; throw new Error('x'); }));
     now += 500;
     assert.strictEqual(timer.summary(), 'upload 0:02 · remote run 2:31 · total 2:33');
+    // for timing.json: by name, a phase that ran twice is summed
+    await timer.run('upload', async () => { now += 1000; });
+    assert.deepStrictEqual(timer.durations(), { upload: 3000, 'remote run': 151000 });
   });
 });

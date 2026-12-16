@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  {% include "tools/csp.html" %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ global_stuff['styleUri'] }}">
+    <link rel="stylesheet" href="{{ global_stuff['vendor_uri'] }}/codicons/codicon.css">
+    <link rel="stylesheet" href="{{ global_stuff['ui_style_uri'] }}">
+    <script type="module" nonce="{{ global_stuff['nonce'] }}" src="{{ main_java_script }}"></script>
+  </head>
+  <body class="obi-page stats-page">
+    <div class="page-header">
+      <h1>{{ global_stuff['get_text']('Build statistics') | safe }}</h1>
+      <span class="spacer"></span>
+    </div>
+
+    <div class="stats-toolbar">
+      <label>{{ global_stuff['get_text']('Period') | safe }}
+        <select id="period" class="stats-filter">
+          <option value="7"{% if filter.period == '7' %} selected{% endif %}>{{ global_stuff['get_text']('7 days') | safe }}</option>
+          <option value="30"{% if filter.period == '30' %} selected{% endif %}>{{ global_stuff['get_text']('30 days') | safe }}</option>
+          <option value="90"{% if filter.period == '90' %} selected{% endif %}>{{ global_stuff['get_text']('90 days') | safe }}</option>
+          <option value="all"{% if filter.period == 'all' %} selected{% endif %}>{{ global_stuff['get_text']('All builds') | safe }}</option>
+        </select>
+      </label>
+      {% if statistics.packages | length %}
+      <label>{{ global_stuff['get_text']('Build package') | safe }}
+        <select id="package" class="stats-filter">
+          <option value=""{% if not filter.package %} selected{% endif %}>{{ global_stuff['get_text']('All') | safe }}</option>
+          {% for name in statistics.packages %}
+          <option value="{{ name }}"{% if filter.package == name %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% if statistics.branches | length %}
+      <label>{{ global_stuff['get_text']('Branch') | safe }}
+        <select id="branch" class="stats-filter">
+          <option value=""{% if not filter.branch %} selected{% endif %}>{{ global_stuff['get_text']('All') | safe }}</option>
+          {% for name in statistics.branches %}
+          <option value="{{ name }}"{% if filter.branch == name %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+    </div>
+
+    {% if statistics.builds == 0 %}
+    <p class="obi-muted stats-empty">{{ global_stuff['get_text']('No builds in the build history for this selection.') | safe }}</p>
+    {% else %}
+
+    <section class="stats-section" id="builds">
+      <h2>{{ global_stuff['get_text']('Builds') | safe }}</h2>
+      <p class="stats-summary">{{ summary_text }}</p>
+      <div class="stats-bars{% if statistics.bucket_size == 'month' %} by-month{% endif %}" role="img" aria-label="{{ global_stuff['get_text']('Builds per day') if statistics.bucket_size == 'day' else global_stuff['get_text']('Builds per month') }}">
+        {% for bar in bars %}
+        <div class="stats-bar" title="{{ bar.tooltip }}">
+          <div class="stats-bar-total" style="height: {{ bar.height }}%;">
+            <div class="stats-bar-failed" style="height: {{ bar.failed_share }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="stats-axis obi-muted">
+        <span>{{ bars[0].label }}</span><span>{{ (bars | last).label }}</span>
+      </div>
+      <p class="stats-legend obi-muted"><span class="stats-swatch ok"></span>{{ global_stuff['get_text']('Builds') | safe }} <span class="stats-swatch failed"></span>{{ global_stuff['get_text']('with failed sources') | safe }}</p>
+    </section>
+
+    <section class="stats-section" id="most_failed">
+      <h2>{{ global_stuff['get_text']('Most failed') | safe }}</h2>
+      {% if most_failed | length %}
+      <table class="cfg-table stats-table">
+        <thead><tr>
+          <th>{{ global_stuff['get_text']('Source') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Failed') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Builds') | safe }}</th>
+          <th>{{ global_stuff['get_text']('Last failure') | safe }}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in most_failed %}
+          <tr>
+            <td><button type="button" class="link-btn stats-source" data-source="{{ row.source }}" title="{{ row.source }}">{% if row.folder %}<span class="path-lib">{{ row.folder }}/</span>{% endif %}{{ row.name }}</button></td>
+            <td class="num">{{ row.failed }}</td>
+            <td class="num">{{ row.builds }}</td>
+            <td><button type="button" class="link-btn stats-build" data-dir="{{ row.last_failed.dir }}" title="{{ global_stuff['get_text']('Open build summary') | safe }}">{{ row.last_failed_text }}</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="obi-muted">{{ global_stuff['get_text']('No source failed in this selection.') | safe }}</p>
+      {% endif %}
+    </section>
+
+    <section class="stats-section" id="slowest">
+      <h2>{{ global_stuff['get_text']('Slowest sources') | safe }}</h2>
+      {% if slowest | length %}
+      <table class="cfg-table stats-table">
+        <thead><tr>
+          <th>{{ global_stuff['get_text']('Source') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Median') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Maximum') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Builds') | safe }}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in slowest %}
+          <tr>
+            <td><button type="button" class="link-btn stats-source" data-source="{{ row.source }}" title="{{ row.source }}">{% if row.folder %}<span class="path-lib">{{ row.folder }}/</span>{% endif %}{{ row.name }}</button></td>
+            <td class="num">{{ row.median_text }}</td>
+            <td class="num">{{ row.max_text }}</td>
+            <td class="num">{{ row.builds }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if statistics.builds_with_durations < statistics.builds %}
+      <p class="obi-muted">{{ durations_note }}</p>
+      {% endif %}
+      {% else %}
+      <p class="obi-muted">{{ global_stuff['get_text']('No durations yet: the OBI backend records them from its next update on.') | safe }}</p>
+      {% endif %}
+    </section>
+
+    <section class="stats-section" id="phases">
+      <h2>{{ global_stuff['get_text']('Build duration') | safe }}</h2>
+      {% if phases | length %}
+      <table class="cfg-table stats-table">
+        <thead><tr>
+          <th>{{ global_stuff['get_text']('Phase') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Median') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Maximum') | safe }}</th>
+          <th class="num">{{ global_stuff['get_text']('Builds') | safe }}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in phases %}
+          <tr{% if row.phase == 'total_ms' %} class="stats-total"{% endif %}>
+            <td>{{ row.label }}</td>
+            <td class="num">{{ row.median_text }}</td>
+            <td class="num">{{ row.max_text }}</td>
+            <td class="num">{{ row.builds }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="obi-muted">{{ global_stuff['get_text']('No durations yet: they are recorded from the next build on.') | safe }}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </body>
+</html>

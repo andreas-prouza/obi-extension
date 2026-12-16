@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | draft (open: questions below) | Suggestion 2026-12-14 | OBI backend: start time per command (below) |
+| Feature | 🟡 | finished (step 1; the estimate, step 2, is not started) | Suggestion 2026-12-14 | OBI backend: start time per command (below) |
 
 
 # Current situation
@@ -41,16 +41,24 @@ Command `obi.build-history.statistics` (*OBI: Build statistics*), a button in th
 In the confirmation of *Run build* (`obi.build.confirmRun`) and the build summary: *≈ 6 min*. Per level, the slowest median of its sources (sources of a level run in parallel, up to `max-threads`), summed over the levels, plus the median transfer and download. Only shown if at least 80 % of the sources have a median.
 
 
-# Open questions
+# Decisions (2026-12-16)
 
-* Backend change: agree on the field name `started` with `../obi` and on whether the backend version has to be raised.
-* Is the estimate useful enough to show by default, given that compile times on a shared IBM i vary a lot?
+* **Backend**: field `started`, set together with `updated` when a command starts; `updated` is overwritten at the end as before. Also in the event `cmd_finished`. The backend version stays: `started` is optional for clients, and builds without it just have no durations ([run_cmds.py](../../../obi/module/run_cmds.py), backend CHANGELOG, `docs/files.md`, tests in `../obi-unit-tests/tests/test_run_cmds.py`). `CompileListReset` already removed `started` when a list is reset.
+* **Duration of a source** (`source_duration_ms` in [HistoryIndex.ts](../../src/webview/build_history/HistoryIndex.ts)): sum of `updated − started` of its commands that ran (`success` / `failed`, not ignored). If one of them has no valid `started`, the source has no duration: a partial sum would look too fast.
+* **`timing.json`** (`Constants.BUILD_TIMING_FILE`): `upload_ms`, `build_list_ms`, `run_ms`, `download_ms`, `total_ms` from the `PhaseTimer` of *Run build*, written after the download (a failed build that ends with an error before the download has none). Not committed, like the rest of the history.
+* **Builds**: a build counts as failed if a source failed or wasn't reached (as in the status bar). Per day up to about three months (every day, also without builds), per month above.
+* **Most failed** counts only `failed`, not sources that weren't reached because an earlier level failed: those aren't their fault.
+* **Git branch** of a build from `git.branch` of its build list (`BuildEntry.branch`). The choices of the package and branch filters come from all builds; the page accepts only those.
+* **Links** open only builds of the index and existing sources of the source folder.
+* **Estimate** (step 2): not done. Open: is it useful enough to show by default, given that compile times on a shared IBM i vary a lot? With the durations collected now, it can be judged on real data.
+
+Implementation: [BuildStatistics.ts](../../src/webview/build_history/BuildStatistics.ts) (pure), [BuildStatisticsView.ts](../../src/webview/build_history/BuildStatisticsView.ts), [index.html](../../asserts/templates/build_statistics/index.html), [build_statistics.ts](../../src/webview/build_history/javascript/build_statistics.ts), messages in [BuildStatisticsMessages.ts](../../src/shared/messages/BuildStatisticsMessages.ts).
 
 
 # Tests
 
-* Unit: `duration_ms` with and without `started`, ignored commands not counted; aggregations (top lists, medians, period filter); the estimate per level.
-* Integration: a history with three builds of the test project → page shows the expected top lists; a history without `started` → no *Slowest* section, the rest is shown.
+* Unit ([BuildStatistics.test.ts](../../src/test/unit/BuildStatistics.test.ts)): `duration_ms` with and without `started`, ignored commands not counted; branch; median and format; `timing.json` parsing and phases; filters; buckets per day and month; top lists. `PhaseTimer.durations` in ResultDownload.test.ts. The estimate: with step 2.
+* Integration ([BuildStatistics.test.ts](../../src/test/suite/BuildStatistics.test.ts)): history with a new-backend build and an old one → expected numbers, top lists and phases; filters (unknown choices ignored); a build without `started` → no *Slowest* rows and the hint; links only to known builds and existing sources; rejected messages; empty history; `timing.json` written.
 
 
 # Definition of done

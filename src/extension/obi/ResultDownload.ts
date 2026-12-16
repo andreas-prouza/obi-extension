@@ -109,6 +109,14 @@ export class PhaseTimer {
     return this.now() - this.started;
   }
 
+  /** Duration of each phase that ran, by name (a phase that ran twice: the sum) */
+  public durations(): Record<string, number> {
+    const result: Record<string, number> = {};
+    for (const phase of this.phases)
+      result[phase.name] = (result[phase.name] ?? 0) + phase.ms;
+    return result;
+  }
+
   /** e.g. "upload sources 0:02 · remote run 2:31 · total 2:41" */
   public summary(): string {
     return [...this.phases.map(phase => `${phase.name} ${format_elapsed(phase.ms)}`), `total ${format_elapsed(this.total_ms())}`].join(' · ');

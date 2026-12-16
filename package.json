@@ -304,6 +304,11 @@
         "title": "%obi.build-history.update%"
       },
       {
+        "command": "obi.build-history.statistics",
+        "title": "%obi.build-history.statistics%",
+        "icon": "$(graph)"
+      },
+      {
         "command": "obi.build-history.search",
         "title": "%obi.build-history.search%",
         "icon": "$(search)"
@@ -646,6 +651,11 @@
           "command": "obi.build-history.search",
           "when": "view == obi.build-history",
           "group": "navigation@0"
+        },
+        {
+          "command": "obi.build-history.statistics",
+          "when": "view == obi.build-history",
+          "group": "navigation@1"
         },
         {
           "command": "obi.build-history.delete-all",
@@ -1219,6 +1229,10 @@
         {
           "command": "obi.dependency.show-graph",
           "when": "obi.contains_obi_project && obi.valid-config"
+        },
+        {
+          "command": "obi.build-history.statistics",
+          "when": "obi.contains_obi_project"
         },
         {
           "command": "obi.source.edit-compile-config",
