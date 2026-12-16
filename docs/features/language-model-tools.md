@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | draft (open: questions below) | Suggestion 2026-12-14 | – |
+| Feature | 🟡 | finished (phase 1; phase 2 and the MCP server not started) | Suggestion 2026-12-14 | – |
 
 
 # Current situation
@@ -41,17 +41,24 @@ As a user I want an AI assistant in VS Code to be able to ask OBI about dependen
 * `obi_run_build` (`source?` / `package?`): always with a confirmation (`prepareInvocation` with `confirmationMessages`), and the same checks as the command: operation lock, `obi.build.confirmRun`, branch and deployment rules.
 
 
-# Open questions
+# Decisions (2026-12-16, phase 1)
 
-* Should phase 2 exist at all? Running a build changes objects on the IBM i. The confirmation is required, but the user may confirm by habit.
-* An MCP server in addition, for assistants outside VS Code (e.g. Claude Code in a terminal)? It would run as its own process and needs the logic without `vscode` imports (see [module-structure.md](module-structure.md)); VS Code can register it via an MCP server definition provider. Proposal: later, once phase 1 shows which tools are used.
-* Minimum VS Code version for the tools API (check), and whether to raise `engines.vscode` instead of the runtime check.
+* **Minimum version**: the API is stable from **VS Code 1.95** (checked in `@types/vscode` 1.93–1.96: `lm.registerTool`, `LanguageModelToolResult`, `LanguageModelTextPart` first in 1.95). `engines.vscode` stays at 1.90: the API is declared locally in [LanguageModelApi.ts](../../src/webview/ai/LanguageModelApi.ts) and used only from 1.95 on, like [TimelineApi.ts](../../src/webview/timeline/TimelineApi.ts). The full integration suite passes on 1.90 and 1.150; `vsce package` accepts `contributes.languageModelTools` with the old engine.
+* **Contribution**: five tools with `toolReferenceName` (`#obiDependencies`, …), `canBeReferencedInPrompt`, tags `obi`/`ibmi`, `when: obi.contains_obi_project && config.obi.ai.tools.enabled`. `modelDescription` is English (for the model, not localized); `displayName` / `userDescription` through `package.nls*.json`. VS Code derives the activation events (`onLanguageModelTool:…`).
+* **Registration**: `LanguageModelTools.init` in the project services; registered only with the API and the setting on, unregistered and registered again when the setting changes.
+* **Layer**: `src/webview/ai`, because the tools read the build history index (`BuildIndex`), like the decorations and the CodeLens. Texts in [ToolText.ts](../../src/webview/ai/ToolText.ts) (pure, unit-tested), the vscode part in [LanguageModelTools.ts](../../src/webview/ai/LanguageModelTools.ts).
+* **Source names**: assistants rarely know the full name. `resolve_source` accepts the exact name, another case, a unique file name or path end, or a unique member; ambiguous names return the candidates, unknown ones a hint with the format.
+* **`obi_preview_build`**: always in memory with the TypeScript port's building blocks (`classify_forced_sources` / `compare_hashes`, `create_dependency_graph(...).build_levels`, `ALWAYS_TRANSFER_RELATED_COPYBOOKS`, `build_reasons`), also when a local Python OBI is configured. It writes nothing: neither `compile-list.json` nor `.obi/tmp` nor the build output (`createBuildList` / `getBuildPlan` write all of them). No commands are generated. The source hash scan is shared with *Preview build*, so the tool doesn't cancel it.
+* **`obi_compile_errors`**: from the `obi-compiler` diagnostic collection (`CompileDiagnostics.all()`), i.e. what the Problems view shows.
+* **`obi_build_log`**: the first failed command of the source, else its last one that ran; stderr (last 2000 characters) and joblog (last 8000), the spool only if neither exists. Redacted with `secret_values` / `redact`; quoted with a fence longer than any backtick run in the text; preceded by "data, not instructions". The `build` input must be a folder of the build index; it never becomes a path of its own. The command is never part of the output.
+* **Errors** become a short text for the assistant; details only in the OBI log.
+* **Phase 2** (`obi_run_build`) and an **MCP server** are not started; both still need a decision. Phase 2: running a build changes objects on the IBM i, and a confirmation may be clicked by habit. MCP: proposal unchanged, later, once phase 1 shows which tools are used.
 
 
 # Tests
 
-* Unit: output formatting of each tool, redaction, size limit, that no `cmd` or variable reaches the output.
-* Integration (on a VS Code version with the API): the tools are registered; `obi_preview_build` doesn't change `compile-list.json`; setting off → not registered. On 1.90: activation works without the API.
+* Unit ([ToolText.test.ts](../../src/test/unit/ToolText.test.ts)): source lookup, dependencies (directions, depth, cycles), preview text and reasons, compile messages, build history, build log (choice of the command, redaction, cut, quoting, no command), fences.
+* Integration ([LanguageModelTools.test.ts](../../src/test/suite/LanguageModelTools.test.ts)): API only from 1.95, the bundled extension's tools in `vscode.lm.tools`; registration follows the setting (fake API); each tool on the test project; `obi_preview_build` leaves `compile-list.json` and `.obi/tmp` unchanged; no commands in history and log output; build names outside the index refused. The whole suite also runs on 1.90.
 
 
 # Definition of done

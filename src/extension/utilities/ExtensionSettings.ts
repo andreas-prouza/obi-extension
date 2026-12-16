@@ -77,6 +77,12 @@ export class ExtensionSettings {
   }
 
 
+  /** OBI tools for AI assistants (docs/features/language-model-tools.md) */
+  public static ai_tools_enabled(): boolean {
+    return vscode.workspace.getConfiguration('obi').get<boolean>('ai.tools.enabled', true);
+  }
+
+
   public static status_bar_enabled(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('statusBar.enabled', true);
   }

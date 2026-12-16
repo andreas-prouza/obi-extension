@@ -123,6 +123,7 @@ The detailed walkthrough is in [Getting started](asserts/docs/getting-started.md
 | [Sources](asserts/docs/sources.md) | Folder layout, source filters, quick search, descriptions |
 | [Dependencies](asserts/docs/dependencies.md) | Defining dependencies between sources and how they affect the build order |
 | [Configuration](asserts/docs/configuration.md) | All config files, settings, profiles, build commands, variables, per-source settings |
+| [AI assistants](asserts/docs/ai-assistants.md) | OBI tools for AI assistants in VS Code: dependencies, build preview, compile errors, build history and logs |
 
 Want to work on OBI itself? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

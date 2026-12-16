@@ -136,5 +136,16 @@
   "obi.build-package.add-build-sources": "Sourcen des Builds zum Build-Paket hinzufügen…",
   "obi.test-connection": "OBI: Verbindung testen",
   "obi.switch-project-folder": "OBI: Projektordner wechseln",
-  "obi.branch-libraries": "OBI: Branch-Bibliotheken"
+  "obi.branch-libraries": "OBI: Branch-Bibliotheken",
+  "obi.ai.tools.enabled": "OBI-Werkzeuge für KI-Assistenten in VS Code anbieten (z. B. Copilot Agent-Modus): Abhängigkeiten, Build-Vorschau, Compile-Fehler, Build-Historie und Logs. Nur lesend; benötigt VS Code 1.95.",
+  "lm.obi_dependencies.displayName": "OBI-Abhängigkeiten",
+  "lm.obi_dependencies.userDescription": "Was eine Source braucht oder wer sie braucht (dependency.json)",
+  "lm.obi_preview_build.displayName": "OBI-Build-Vorschau",
+  "lm.obi_preview_build.userDescription": "Welche Sourcen OBI bauen würde, in welcher Reihenfolge und warum (es wird nichts gebaut)",
+  "lm.obi_compile_errors.displayName": "OBI-Compile-Fehler",
+  "lm.obi_compile_errors.userDescription": "Compile-Meldungen des letzten Builds auf der IBM i",
+  "lm.obi_build_history.displayName": "OBI-Build-Historie",
+  "lm.obi_build_history.userDescription": "Letzte Builds und ihre fehlgeschlagenen Sourcen",
+  "lm.obi_build_log.displayName": "OBI-Build-Log",
+  "lm.obi_build_log.userDescription": "Joblog und Fehlerausgabe des Builds einer Source (geheime Werte maskiert)"
 }

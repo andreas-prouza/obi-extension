@@ -136,5 +136,16 @@
   "obi.build-package.add-build-sources": "Add sources of the build to build package…",
   "obi.test-connection": "OBI: Test connection",
   "obi.switch-project-folder": "OBI: Switch project folder",
-  "obi.branch-libraries": "OBI: Branch libraries"
+  "obi.branch-libraries": "OBI: Branch libraries",
+  "obi.ai.tools.enabled": "Offer OBI tools to AI assistants in VS Code (e.g. Copilot agent mode): dependencies, build preview, compile errors, build history and logs. Read-only; requires VS Code 1.95.",
+  "lm.obi_dependencies.displayName": "OBI dependencies",
+  "lm.obi_dependencies.userDescription": "What a source needs, or what needs it (dependency.json)",
+  "lm.obi_preview_build.displayName": "OBI build preview",
+  "lm.obi_preview_build.userDescription": "Which sources OBI would build, in which order and why (nothing is built)",
+  "lm.obi_compile_errors.displayName": "OBI compile errors",
+  "lm.obi_compile_errors.userDescription": "Compile messages of the last build on the IBM i",
+  "lm.obi_build_history.displayName": "OBI build history",
+  "lm.obi_build_history.userDescription": "Recent builds and their failed sources",
+  "lm.obi_build_log.displayName": "OBI build log",
+  "lm.obi_build_log.userDescription": "Joblog and error output of the build of a source (secret values masked)"
 }

@@ -176,6 +176,14 @@ export class CompileDiagnostics {
 
 
   /** Removes all messages; opening a source doesn't bring them back until the next build or build summary */
+  /** All compile messages shown now, per file (for the OBI tools of AI assistants) */
+  public static all(): [vscode.Uri, readonly vscode.Diagnostic[]][] {
+    const result: [vscode.Uri, readonly vscode.Diagnostic[]][] = [];
+    CompileDiagnostics.collection?.forEach((uri, diagnostics) => { result.push([uri, diagnostics]); });
+    return result;
+  }
+
+
   public static clear(): void {
     CompileDiagnostics.collection?.clear();
     CompileDiagnostics.by_source.clear();
