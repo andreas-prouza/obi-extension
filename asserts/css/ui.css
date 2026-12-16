@@ -1978,7 +1978,6 @@ tr.src-row.reason-flash td { animation: reason-flash 1.6s ease-out; }
 .graph-node .path-lib { color: var(--vscode-descriptionForeground, #9d9d9d); font-weight: normal; }
 .graph-badge { font-weight: 700; }
 .graph-node.state-changed .graph-badge,
-.graph-node.state-new .graph-badge { color: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); }
 .graph-node.state-failed { border-color: var(--obi-failed, #f14c4c); }
 .graph-node.state-failed .graph-badge { color: var(--obi-failed, #f14c4c); }
 

@@ -106,8 +106,7 @@ export class DependencyGraphView {
         icon: TYPE_ICONS[type_of(node.source)] ?? 'file-code',
         state: state?.kind,
         state_text: state?.kind === 'failed' ? vscode.l10n.t('Last build failed')
-          : state?.kind === 'changed' ? vscode.l10n.t('Changed since the last build')
-          : state?.kind === 'new' ? vscode.l10n.t('New, not built yet') : undefined,
+          : state?.kind === 'changed' ? vscode.l10n.t('Changed since the last build') : undefined,
         language: source_attr_and_type(node.source).attr ?? '',
       };
     });

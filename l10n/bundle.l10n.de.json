@@ -768,7 +768,6 @@
   "Copybook of the built objects": "Copybook der gebauten Objekte",
   "Neither new nor changed nor a dependent: added to the build list": "Weder neu noch geändert noch abhängig: zur Build-Liste hinzugefügt",
   "OBI: last build failed ({0})": "OBI: letzter Build fehlgeschlagen ({0})",
-  "OBI: new, not built yet": "OBI: neu, noch nicht gebaut",
   "OBI: changed since the last build": "OBI: seit dem letzten Build geändert",
   "No source depends on this one (dependency.json)": "Keine Source hängt von dieser ab (dependency.json)",
   "Depend on it directly:": "Hängen direkt davon ab:",
@@ -798,7 +797,6 @@
   "Show all sources": "Alle Sourcen anzeigen",
   "Last build failed": "Letzter Build fehlgeschlagen",
   "Changed since the last build": "Seit dem letzten Build geändert",
-  "New, not built yet": "Neu, noch nicht gebaut",
   "The graph is in the clipboard as Mermaid text.": "Der Graph ist als Mermaid-Text in der Zwischenablage.",
   "Open a source to show its dependency graph.": "Öffne eine Source, um ihren Abhängigkeitsgraphen anzuzeigen.",
   "Show graph": "Graph anzeigen"

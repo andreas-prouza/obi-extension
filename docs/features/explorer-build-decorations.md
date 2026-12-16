@@ -25,7 +25,7 @@ A `FileDecorationProvider` for files in `source-dir` with a type in `supported-o
 
 | State | Badge | Colour | Tooltip |
 |---|---|---|---|
-| Changed or new since the last successful build | `B` | `obi.decoration.toBuild` (default: like `gitDecoration.modifiedResourceForeground`, but its own colour so themes can change it) | *OBI: changed since the last build* / *OBI: new, not built yet* |
+| Changed since the last successful build | `B` | `obi.decoration.toBuild` (default: like `gitDecoration.modifiedResourceForeground`, but its own colour so themes can change it) | *OBI: changed since the last build* |
 | Last build of this source failed | `!` | `obi.decoration.failed` (default: `list.errorForeground`) | *OBI: last build failed (10:42)* |
 
 * "Failed" wins over "changed". A later successful build of the source clears it.
@@ -46,6 +46,7 @@ A `FileDecorationProvider` for files in `source-dir` with a type in `supported-o
 # Decisions (2026-12-14)
 
 * **Badges**: `B` and `!` as proposed. Badges are text; letters render the same in every font, unlike symbols such as `●`, and the tooltip (*OBI: …*) says what they mean. `B` isn't one of git's letters.
+* **Never built sources get no badge** (changed 2026-12-16, user feedback): after a clone almost every source has no entry in `object-builds.json`, because nobody builds the whole repository; a `B` on all of them hid the ones that really changed. *Preview build* still lists them as new. Such sources aren't hashed for the decoration at all.
 * **Dependents** of a changed source get no badge: it would need the dependency graph on every change and can mark half the project after a copybook change. The build summary shows them ([build-reason.md](build-reason.md)).
 * **Lazy instead of "from the hash cache at activation"**: VS Code asks the provider only for the files it shows. The provider hashes such a file unless its size and modification time match its memory or `.obi/cache/source-hashes.json`. So there is no hashing at startup, and files outside the cache are still decorated.
 * **Updates**: a file watcher on the source folder (also changes by git, batched 300 ms), saving, `object-builds.json` (file callback), the history (`BuildIndex.on_changed`), the configuration and the setting.

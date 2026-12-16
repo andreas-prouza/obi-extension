@@ -49,21 +49,19 @@ suite('Build state in the Explorer', () => {
   teardown(() => sinon.restore());
 
 
-  test('never built: B (new); built with this content: nothing; changed: B (changed)', async () => {
+  test('never built: nothing; built with this content: nothing; changed: B (changed)', async () => {
     await built(undefined);
-    let shown = await decoration();
-    assert.strictEqual(shown?.badge, 'B');
-    assert.ok(shown?.tooltip?.includes('new'), shown?.tooltip);
-    assert.strictEqual(shown?.propagate, false);
-    assert.strictEqual(color_id(shown), 'obi.decoration.toBuild');
+    assert.strictEqual(await decoration(), undefined);
 
     await built(await md5_file(source_uri(HELLO).fsPath));
     assert.strictEqual(await decoration(), undefined);
 
     await fse.appendFile(source_uri(HELLO).fsPath, '\n// changed\n');
-    shown = await decoration();
+    const shown = await decoration();
     assert.strictEqual(shown?.badge, 'B');
     assert.ok(shown?.tooltip?.includes('changed'), shown?.tooltip);
+    assert.strictEqual(shown?.propagate, false);
+    assert.strictEqual(color_id(shown), 'obi.decoration.toBuild');
   });
 
 

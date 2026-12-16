@@ -99,10 +99,10 @@ The Explorer and the **Source filters** view mark sources (of a type in `support
 
 | Badge | Colour | Meaning |
 |---|---|---|
-| `B` | like a git change | The source is new, or changed since its last successful build: the next build will build it |
+| `B` | like a git change | The source changed since its last successful build: the next build will build it |
 | `!` | red | The last build of the source failed (the tooltip says when). A later successful build clears it |
 
-`!` wins over `B`. Folders are not coloured, so the git decorations stay readable. Sources that are only built because they depend on a changed source get no badge.
+`!` wins over `B`. Folders are not coloured, so the git decorations stay readable. Sources that are only built because they depend on a changed source get no badge. Sources that were never built get no badge either: after a clone that is most of them (*Preview build* still lists them as new).
 
 The state comes from `object-builds.json` (the hashes of the last successful builds) and the [build history](building.md#build-history). OBI hashes only the files the Explorer shows, using the hash cache of *Preview build* where a file is unchanged; nothing is hashed when VS Code starts. A source is updated when it is saved or changed on disk (also by git), after a build, and when the history changes.
 

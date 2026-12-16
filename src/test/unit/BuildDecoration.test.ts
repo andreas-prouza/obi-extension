@@ -21,9 +21,9 @@ suite('Build decorations', () => {
     assert.deepStrictEqual(decoration_state('a', 'b', failed), { kind: 'failed', time: T1 });
     assert.deepStrictEqual(decoration_state(undefined, undefined, failed), { kind: 'failed', time: T1 });
     assert.deepStrictEqual(decoration_state('a', 'a', failed), { kind: 'failed', time: T1 });
-    // Never built successfully
-    assert.deepStrictEqual(decoration_state('a', undefined, undefined), { kind: 'new' });
-    assert.deepStrictEqual(decoration_state('a', undefined, success), { kind: 'new' });
+    // Never built successfully: no mark (after a clone most sources were never built)
+    assert.strictEqual(decoration_state('a', undefined, undefined), undefined);
+    assert.strictEqual(decoration_state('a', undefined, success), undefined);
     // Changed since the last successful build
     assert.deepStrictEqual(decoration_state('a', 'b', undefined), { kind: 'changed' });
     assert.deepStrictEqual(decoration_state('a', 'b', success), { kind: 'changed' });

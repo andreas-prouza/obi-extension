@@ -11,7 +11,6 @@ export interface LastResult {
 
 export type DecorationState =
   | { kind: 'failed'; time: Date }
-  | { kind: 'new' }
   | { kind: 'changed' }
   | undefined;
 
@@ -19,14 +18,12 @@ export type DecorationState =
 /**
  * `current_hash`: MD5 of the source now (undefined: unknown); `built_hash`: its hash in object-builds.json
  * (undefined: never built successfully); `last`: its newest decided build. A failed last build wins over a change;
- * a later successful build clears it.
+ * a later successful build clears it. A source that was never built gets no mark: after a clone that is most of them.
  */
 export function decoration_state(current_hash: string | undefined, built_hash: string | undefined, last: LastResult | undefined): DecorationState {
   if (last?.status === 'failed')
     return { kind: 'failed', time: last.time };
-  if (current_hash === undefined)
+  if (current_hash === undefined || built_hash === undefined)
     return undefined;
-  if (built_hash === undefined)
-    return { kind: 'new' };
   return built_hash === current_hash ? undefined : { kind: 'changed' };
 }

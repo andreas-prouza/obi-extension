@@ -182,7 +182,10 @@ export class BuildDecorations implements vscode.FileDecorationProvider {
       return undefined;
     try {
       const built = this.built_hashes()[source];
-      return decoration_state(await this.current_hash(source, uri.fsPath), typeof built === 'string' ? built : undefined, this.last_results().get(source));
+      const built_hash = typeof built === 'string' ? built : undefined;
+      // Never built: no mark, so no need to hash it
+      const current = built_hash === undefined ? undefined : await this.current_hash(source, uri.fsPath);
+      return decoration_state(current, built_hash, this.last_results().get(source));
     }
     catch (e: unknown) {
       logger.debug(`Build state of ${source}: ${e}`);
@@ -204,9 +207,6 @@ export class BuildDecorations implements vscode.FileDecorationProvider {
     switch (state.kind) {
       case 'failed':
         decoration = new vscode.FileDecoration('!', vscode.l10n.t('OBI: last build failed ({0})', state.time.toLocaleString()), new vscode.ThemeColor('obi.decoration.failed'));
-        break;
-      case 'new':
-        decoration = new vscode.FileDecoration('B', vscode.l10n.t('OBI: new, not built yet'), new vscode.ThemeColor('obi.decoration.toBuild'));
         break;
       case 'changed':
         decoration = new vscode.FileDecoration('B', vscode.l10n.t('OBI: changed since the last build'), new vscode.ThemeColor('obi.decoration.toBuild'));
