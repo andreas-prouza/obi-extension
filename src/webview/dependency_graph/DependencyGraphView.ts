@@ -14,6 +14,7 @@ import { render_template } from '../Templates';
 import { BuildDecorations } from '../decorations/BuildDecorations';
 import { BuildIndex } from '../build_history/BuildIndex';
 import { GraphLayout, NODE_HEIGHT, NODE_WIDTH, display_name, layout_graph, mermaid_text, type_of } from './GraphLayout';
+import { with_obi_icon } from '../PanelIcon';
 
 
 export type GraphDepth = '1' | '2' | 'all';
@@ -60,6 +61,7 @@ export class DependencyGraphView {
       localResourceRoots: [vscode.Uri.joinPath(extension_uri, 'out'), vscode.Uri.joinPath(extension_uri, 'asserts')],
       retainContextWhenHidden: true,
     });
+    with_obi_icon(panel);
     DependencyGraphView.current = new DependencyGraphView(panel, extension_uri, source);
     await DependencyGraphView.current.update();
   }

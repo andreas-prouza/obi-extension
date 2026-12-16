@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+  <!-- OBI logo (asserts/img/ext/logo.png) as a single-colour icon: VS Code tints it with the theme colour.
+       The light bands of the logo are the gaps between handle top, head and stem. -->
+  <rect x="10" y="0" width="4" height="2" rx="0.75"/>
+  <rect x="1" y="3" width="22" height="7" rx="1.5"/>
+  <rect x="9" y="11" width="6" height="13" rx="1.5"/>
+</svg>

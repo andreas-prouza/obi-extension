@@ -12,6 +12,7 @@ import { Workspace } from '../../extension/utilities/Workspace';
 import { SOURCE_CONFIG_REQUESTS } from '../../shared/messages/SourceConfigMessages';
 import { parse_message } from '../../shared/messages/MessageGuard';
 import { render_template } from '../Templates';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -246,7 +247,7 @@ export class OBISourceConfiguration {
 
 
   private static createNewPanel(extensionUri : Uri, column: ViewColumn = ViewColumn.One) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'obi_source_config', // Identifies the type of the webview. Used internally
       'OBI source config', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -264,7 +265,7 @@ export class OBISourceConfiguration {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**

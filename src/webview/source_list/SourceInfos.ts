@@ -14,6 +14,7 @@ import { SOURCE_INFOS_REQUESTS } from '../../shared/messages/SourceListMessages'
 import { parse_message } from '../../shared/messages/MessageGuard';
 import { logger } from '../../extension/utilities/Logger';
 import { render_template } from '../Templates';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -168,7 +169,7 @@ export class SourceInfos {
 
 
   private static createNewPanel(extensionUri : Uri, column: ViewColumn = ViewColumn.One) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'obi_source_infos_config', // Identifies the type of the webview. Used internally
       'OBI Source infos', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -186,7 +187,7 @@ export class SourceInfos {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**

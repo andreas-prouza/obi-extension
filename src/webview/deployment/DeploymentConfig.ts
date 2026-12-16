@@ -11,6 +11,7 @@ import { parse_message } from '../../shared/messages/MessageGuard';
 import { logger } from '../../extension/utilities/Logger';
 import { render_template } from '../Templates';
 import { base_url, configured_workflows } from '../../shared/IReleaser';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -272,7 +273,7 @@ export class DeploymentConfig {
 
 
   private static createNewPanel(extensionUri : Uri) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'obi_deployment_config', // Identifies the type of the webview. Used internally
       'i-Releaser config', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -290,7 +291,7 @@ export class DeploymentConfig {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**

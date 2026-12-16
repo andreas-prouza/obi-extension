@@ -7,6 +7,7 @@ import { Constants } from '../../shared/Constants';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { render_template } from '../Templates';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -79,7 +80,7 @@ export class SourceList {
 
 
   private static createNewPanel(extensionUri : Uri) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'source_list', // Identifies the type of the webview. Used internally
       'Source list', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -96,7 +97,7 @@ export class SourceList {
           vscode.Uri.joinPath(extensionUri, "asserts")
         ],
       }
-    );
+    ));
   }
 
   /**

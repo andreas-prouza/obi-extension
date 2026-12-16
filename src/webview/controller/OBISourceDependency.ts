@@ -15,6 +15,7 @@ import { SOURCE_DEPENDENCY_REQUESTS } from '../../shared/messages/SourceConfigMe
 import { parse_message } from '../../shared/messages/MessageGuard';
 import { render_template } from '../Templates';
 import { DependencyGraphView } from '../dependency_graph/DependencyGraphView';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -183,7 +184,7 @@ export class OBISourceDependency {
 
 
   private static createNewPanel(extensionUri : Uri) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'obi_source_dependency', // Identifies the type of the webview. Used internally
       'OBI source dependency', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -201,7 +202,7 @@ export class OBISourceDependency {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**

@@ -156,7 +156,9 @@ suite('Update the build commands from the configuration', () => {
     ask.resetHistory();
     await vscode.workspace.getConfiguration('obi').update('build.refreshCommands', 'never', vscode.ConfigurationTarget.Global);
     assert.strictEqual(await RefreshCommands.before_build(list, CURRENT), list);
-    assert.ok(ask.notCalled);
+    // Only the question of the refresh: the stub catches every warning of the window, also those of background work
+    assert.ok(!ask.getCalls().some(call => /configuration changed since this build list/.test(String(call.args[0]))),
+      ask.getCalls().map(call => String(call.args[0])).join('\n'));
   });
 
 

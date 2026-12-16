@@ -13,6 +13,7 @@ import { SOURCE_FILTER_REQUESTS } from '../../shared/messages/SourceListMessages
 import { parse_message } from '../../shared/messages/MessageGuard';
 import { logger } from '../../extension/utilities/Logger';
 import { render_template } from '../Templates';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -195,7 +196,7 @@ export class SourceListConfig {
 
 
   private static createNewPanel(extensionUri : Uri) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'obi_filter_config', // Identifies the type of the webview. Used internally
       'OBI filter config', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -213,7 +214,7 @@ export class SourceListConfig {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**

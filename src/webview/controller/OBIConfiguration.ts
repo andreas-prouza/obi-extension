@@ -20,6 +20,7 @@ import { delete_paths, set_paths } from '../../shared/DictTools';
 import { ssh_secret_key } from '../../shared/Profile';
 import { CheckResult, test_connection } from '../../extension/utilities/ConnectionTest';
 import { UserCancelledError } from '../../shared/Errors';
+import { with_obi_icon } from '../PanelIcon';
 
 
 /** Tables of app-config.toml whose values the user config can override */
@@ -553,7 +554,7 @@ export class OBIConfiguration {
 
 
   private static createNewPanel(extensionUri : Uri) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'obi_config', // Identifies the type of the webview. Used internally
       'OBI config', // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -571,7 +572,7 @@ export class OBIConfiguration {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**

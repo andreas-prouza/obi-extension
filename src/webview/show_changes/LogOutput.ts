@@ -3,6 +3,7 @@ import { Disposable, WebviewPanel, window, Uri, ViewColumn } from "vscode";
 import { Constants } from '../../shared/Constants';
 import { BuildSummary } from './BuildSummary';
 import { render_template } from '../Templates';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -61,7 +62,7 @@ export class LogOutput {
 
 
   private static createNewPanel(log_type: string, column: ViewColumn = ViewColumn.One) {
-    return window.createWebviewPanel(
+    return with_obi_icon(window.createWebviewPanel(
       'show_log', // Identifies the type of the webview. Used internally
       log_type, // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -71,7 +72,7 @@ export class LogOutput {
         enableFindWidget: true,
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
 

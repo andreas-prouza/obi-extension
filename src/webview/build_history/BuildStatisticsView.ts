@@ -15,6 +15,7 @@ import { render_template } from '../Templates';
 import { BuildIndex } from './BuildIndex';
 import { BuildEntry } from './HistoryIndex';
 import { BuildStatistics, BuildTiming, StatisticsFilter, TimingPhase, build_statistics, format_duration, parse_timing } from './BuildStatistics';
+import { with_obi_icon } from '../PanelIcon';
 
 
 export class BuildStatisticsView {
@@ -48,6 +49,7 @@ export class BuildStatisticsView {
       localResourceRoots: [vscode.Uri.joinPath(extension_uri, 'out'), vscode.Uri.joinPath(extension_uri, 'asserts')],
       retainContextWhenHidden: true,
     });
+    with_obi_icon(panel);
     BuildStatisticsView.current = new BuildStatisticsView(panel, extension_uri);
     await BuildStatisticsView.current.update();
   }

@@ -36,6 +36,7 @@ import { branch_mismatch, build_context_of, is_unknown_branch_argument } from '.
 import { has_run, has_succeeded } from '../../shared/CompileListReset';
 import { RefreshCommands } from '../../extension/obi/RefreshCommands';
 import { BuildReason, ChangedLists, build_reasons } from '../../extension/obi/compile_list/modules/build_reasons';
+import { with_obi_icon } from '../PanelIcon';
 
 
 
@@ -1123,7 +1124,7 @@ export class BuildSummary {
     const templatePath = vscode.Uri.file(path.join(wsUri.fsPath, Constants.VSCODE_CUSTOM_BUILD_LIST_TEMPLATE));
     const templateDir = vscode.Uri.file(path.dirname(templatePath.fsPath));
 
-    return vscode.window.createWebviewPanel(
+    return with_obi_icon(vscode.window.createWebviewPanel(
       'show_changes', // Identifies the type of the webview. Used internally
       vscode.l10n.t('Build summary'), // Title of the panel displayed to the user
       // The editor column the panel should be displayed in
@@ -1142,7 +1143,7 @@ export class BuildSummary {
         ],
         retainContextWhenHidden: true
       }
-    );
+    ));
   }
 
   /**
