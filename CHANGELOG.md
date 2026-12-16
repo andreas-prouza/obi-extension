@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.5.0]
 
 ### Changes
 * **Build preview on pull requests** (GitHub): *OBI: Add pull request build preview (GitHub)* writes a workflow file that comments every pull request with the objects it builds again, by level, and the `dependency.json` entries pointing to missing sources. Read-only, nothing runs on the IBM i; the logic is a reusable workflow of the OBI backend ([docs](asserts/docs/getting-started.md#optional-build-preview-on-pull-requests-github), [spec](docs/features/pr-build-preview.md))
