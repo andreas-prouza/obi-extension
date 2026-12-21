@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟠 | finished | [ToDo.md](../../ToDo.md) ("check that all dependencies exist, in both directions"), suggestion 2026-12-14 | – |
+| Feature | 🟠 | finished | former `ToDo.md` ("check that all dependencies exist, in both directions"), suggestion 2026-12-14 | – |
 
 Related: [dependency-detection.md](dependency-detection.md) (finds references in the sources that are missing in `dependency.json`).
 
@@ -86,4 +86,4 @@ Implementation: [dependency_check.ts](../../src/extension/obi/compile_list/modul
 * Quick fixes as listed
 * `obi.dependency.check` in `package.json`, `package.nls*.json`; texts in `l10n/bundle.l10n*.json`
 * User docs: [dependencies.md](../../asserts/docs/dependencies.md); CHANGELOG entry
-* The item in [ToDo.md](../../ToDo.md) is removed
+* The item in `ToDo.md` is removed (the file was deleted on 2026-12-21)

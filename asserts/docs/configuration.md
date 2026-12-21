@@ -80,6 +80,7 @@ On each build, the project configuration and your active user configuration are 
 | `etc/.user-extended-source-processing-config*.toml` | Extended source processing, user/profile | ❌ local |
 | `etc/dependency.json` | [Dependencies](dependencies.md) | ✅ commit |
 | `etc/source-infos.json` | [Source descriptions](sources.md#source-descriptions) | ✅ commit |
+| `etc/dependency-detect.toml` | Rejected proposals and excluded sources of the [dependency detection](dependencies.md#detecting-dependencies) | ✅ commit |
 | `etc/deployment.toml` | URL, workflows, project and `run-stages` of [i-Releaser](building.md#i-releaser-deployment) (the token is in VS Code's secret storage) | ✅ commit |
 | `etc/object-builds.json` | Hashes of the last successful builds (change detection) | ❌ local, usually (it reflects what *you* built) |
 | `etc/constants.py`, `etc/logger_config.py` | Settings for the OBI backend; do not modify | ✅ commit |
@@ -142,7 +143,7 @@ Section `[general]`. The defaults created by *Initialize* work for most projects
 | `source-dir` | ✅ | `src` | Source directory below the project folder |
 | `remote-obi-dir` | ✅ | | Path of the [OBI backend](https://github.com/andreas-prouza/obi) on IBM i |
 | `local-obi-dir` | | | Optional path of a local OBI backend (with `venv`); used to generate the build list instead of the extension |
-| `supported-object-types` | ✅ | `pgm, file, srvpgm, module, cpy, obj` | Last file extension of sources OBI handles |
+| `supported-object-types` | ✅ | `pgm, file, srvpgm, obj, cpy` | Last file extension of sources OBI handles (add `module` and its build commands to build modules) |
 | `file-system-encoding` | ✅ | `utf-8` | Used by the OBI backend |
 | `console-output-encoding` | ✅ | `utf-8` | Used by the OBI backend |
 | `max-threads` | ✅ | `20` | Parallel threads for hashing sources on your PC |

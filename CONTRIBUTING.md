@@ -58,6 +58,7 @@ The full rules are in [docs/architecture.md](docs/architecture.md). In short:
 * **Texts** shown to users go through `vscode.l10n.t` and need an entry in `l10n/bundle.l10n.json` and `l10n/bundle.l10n.de.json`.
 * **[CHANGELOG.md](CHANGELOG.md):** add every user-visible change under `[Unreleased]`.
 * **User documentation** is in `asserts/docs`. Update it together with the behaviour.
+* **Screenshots** in `asserts/img/ext` are taken by a script with a sample project: `node scripts/screenshots/run.mjs` after `npm run compile` ([how](scripts/screenshots/README.md)).
 
 
 ## Specs

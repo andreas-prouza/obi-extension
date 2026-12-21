@@ -31,7 +31,6 @@ asserts/video/**
 out/asserts/**
 out/obi-media/**
 CLAUDE.md
-ToDo.md
 CONTRIBUTING.md
 coverage/**
 .c8rc.json

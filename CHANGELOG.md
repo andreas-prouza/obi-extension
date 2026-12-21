@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Changes
+* **Documentation**: new screenshots of the current UI (Build view, build summary, preview build, source filters, dependency editor, configuration) and new ones of the dependency graph, the build statistics and the CodeLens with the Explorer badges. The README lists the features added since 2.0 (build packages, branch builds, i-Releaser, dependency graph, check and detection, CodeLens, statistics, pull request preview, AI tools). Corrected: the default *supported object types* (without `module`), deleting a source filter asks first, the first transfer to a new IBM i project doesn't ask; added the missing toolbar buttons and source actions ([README](README.md))
+* **Command titles**: *OBI: Deployment config*, *OBI: Open i-Releaser* and *OBI: Refresh i-Releaser deployments* start with a capital letter like the other commands
+* **Configuration page**: the examples in the empty *Local OBI path* and *Remote OBI path* fields are neutral paths (`/home/myuser/obi`, `/apps/obi`)
+
 ### Bugfixes
 * **i-Releaser: start without an answer**: when i-Releaser closed the connection or didn't answer within 60 seconds after *Start i-Releaser workflow*, the message said it wasn't reachable. Now it says that the deployment may have been created and should be checked in i-Releaser before starting again (with *Open i-Releaser*)
 

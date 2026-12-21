@@ -72,7 +72,7 @@ Already tracked elsewhere: missing confirmations ([bugs.md #2–#5](../bugs.md#s
 * **Where:** [compile-diagnostics.ts:59-112](../../src/extension/source/compile-diagnostics.ts#L59-L112), [BuildSummary.ts:115-124](../../src/webview/show_changes/BuildSummary.ts#L115-L124)
 * **Current:**
   * Diagnostics are created only when a source is opened from the build summary, and they are attached to whatever editor is active.
-  * The file location of each marker is ignored, so copybook errors are shown in the main source (matches [ToDo.md](../../ToDo.md)).
+  * The file location of each marker is ignored, so copybook errors are shown in the main source (matches an item of the former `ToDo.md`).
   * The range is always columns 0–100.
 * **Proposal:**
   * After every build, parse all evfevent files of the built sources and set diagnostics per referenced file. Map the event file's location to the workspace path, including copybooks.

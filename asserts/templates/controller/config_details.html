@@ -66,8 +66,8 @@
 
       <h2>{{ global_stuff['get_text']('External OBI module') | safe }} <a class="cfg-h-link" href="https://github.com/andreas-prouza/obi" title="github.com/andreas-prouza/obi"><span class="codicon codicon-link-external"></span></a></h2>
       <div class="setting-grid">
-        {{ field('general|local-obi-dir', global_stuff['get_text']('Local OBI path (if exist)'), value=(app_general['local-obi-dir'] | replace('"$HOME"', '$HOME')), placeholder='/home/prouza/project/obi', desc=global_stuff['get_text']('Tip: Local OBI path'), mono=true) }}
-        {{ field('general|remote-obi-dir', global_stuff['get_text']('Remote OBI path'), value=(app_general['remote-obi-dir'] | replace('"$HOME"', '$HOME')), placeholder='/home/prouza/project/obi', desc=global_stuff['get_text']('Tip: Remote OBI path'), required=is_project, mono=true) }}
+        {{ field('general|local-obi-dir', global_stuff['get_text']('Local OBI path (if exist)'), value=(app_general['local-obi-dir'] | replace('"$HOME"', '$HOME')), placeholder='/home/myuser/obi', desc=global_stuff['get_text']('Tip: Local OBI path'), mono=true) }}
+        {{ field('general|remote-obi-dir', global_stuff['get_text']('Remote OBI path'), value=(app_general['remote-obi-dir'] | replace('"$HOME"', '$HOME')), placeholder='/apps/obi', desc=global_stuff['get_text']('Tip: Remote OBI path'), required=is_project, mono=true) }}
       </div>
 
       {% if is_project %}

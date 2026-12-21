@@ -127,5 +127,5 @@ Already tracked elsewhere and not repeated here:
 
 ## M13. 🟡 Repository hygiene
 * **Where:** repository root
-* **Current:** [ToDo.md](../../ToDo.md) and [bugs2.md](../bugs2.md) hold loose German notes next to the structured [bugs.md](../bugs.md) and [features/](../features/). There is no `CONTRIBUTING.md` (how to build, test and package, release steps, CHANGELOG rule from [architecture.md](../architecture.md#updates)).
+* **Current:** `ToDo.md` and `docs/bugs2.md` (both deleted on 2026-12-21) held loose German notes next to the structured [bugs.md](../bugs.md) and [features/](../features/). There is no `CONTRIBUTING.md` (how to build, test and package, release steps, CHANGELOG rule from [architecture.md](../architecture.md#updates)).
 * **Proposal:** move the open items into `bugs.md` / `features/`, delete the loose files, and add a short `CONTRIBUTING.md`.

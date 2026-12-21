@@ -9,6 +9,7 @@ VS Code also has a short walkthrough: *Help → Get Started → Get started with
 - [3. Minimum configuration](#3-minimum-configuration)
 - [4. Source layout](#4-source-layout)
 - [5. First build](#5-first-build)
+- [Optional: build preview on pull requests (GitHub)](#optional-build-preview-on-pull-requests-github)
 - [Migrating existing sources to OBI](#migrating-existing-sources-to-obi)
 
 
@@ -108,7 +109,7 @@ src/mylib/qsqlsrc/orders.sqltable.file
 ```
 
 * The **attribute** (`rpgle`, `sqlrpgle`, `clle`, `pf`, `dspf`, `sqltable`, ...) together with the **type** selects the build steps (e.g. `rpgle.pgm`).
-* The **type** must be one of the *supported object types*: `pgm`, `file`, `srvpgm`, `module`, `cpy`, `obj`.
+* The **type** must be one of the *supported object types* (after *Initialize*: `pgm`, `file`, `srvpgm`, `obj`, `cpy`).
 * By default the **library folder** is used as target library (see [target library](configuration.md#target-library)).
 
 See [Sources](sources.md) for working with sources in the extension.

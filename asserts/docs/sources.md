@@ -25,7 +25,7 @@ e.g. `src/mylib/qrpglesrc/order.sqlrpgle.pgm`.
 
 Everywhere in OBI (dependencies, source settings, descriptions, build lists) a source is identified by its path **relative to the source directory**, e.g. `mylib/qrpglesrc/order.sqlrpgle.pgm`.
 
-The type (last extension) must be one of the *supported object types* (default `pgm`, `file`, `srvpgm`, `module`, `cpy`, `obj`).
+The type (last extension) must be one of the *supported object types* (after *Initialize*: `pgm`, `file`, `srvpgm`, `obj`, `cpy`).
 The project initialization adds file associations (`.vscode/settings.json`) so VS Code recognizes these files, e.g. `*.rpgle.pgm` as RPGLE.
 
 
@@ -37,9 +37,9 @@ Each filter is a JSON file in `.obi/source-list/` and can be shared with your te
 ![Source filters](../img/ext/source-filter-1.png)
 
 * ➕ in the view title creates a new filter. It opens the filter configuration.
-* On a filter: show as [table](#table-view), ⚙ edit the filter configuration, 🗑 delete the filter (without confirmation).
+* On a filter: show as [table](#table-view), ⚙ edit the filter configuration, 🗑 delete the filter (after a confirmation).
 * ↻ refreshes the view. New and deleted source files are picked up automatically.
-* When you switch the editor, the active source is revealed in the tree.
+* When you switch the editor, the active source is selected in the tree, if its filter is expanded.
 * Members whose file does not exist are marked with an error icon.
 
 ### Filter configuration
@@ -106,6 +106,8 @@ The Explorer and the **Source filters** view mark sources (of a type in `support
 
 The state comes from `object-builds.json` (the hashes of the last successful builds) and the [build history](building.md#build-history). OBI hashes only the files the Explorer shows, using the hash cache of *Preview build* where a file is unchanged; nothing is hashed when VS Code starts. A source is updated when it is saved or changed on disk (also by git), after a build, and when the history changes.
 
+![Badges in the Explorer and the CodeLens of a changed source](../img/ext/codelens.png)
+
 Turn it off with the setting `obi.decorations.enabled`. The colours can be changed in a theme or with `workbench.colorCustomizations`: `obi.decoration.toBuild` and `obi.decoration.failed`.
 
 
@@ -143,18 +145,22 @@ In the Source filters tree:
 * the dependency list (`dependency.json`)
 * the compiled object list (`object-builds.json`)
 * the descriptions (`source-infos.json`)
+* the [build packages](building.md#build-packages)
 
 This works for renaming single source files. Renaming a library or source file folder does **not** update the configuration.
 
 
 ## Source actions
 
-In the context menu of a member in the tree, of a file in the explorer and of an editor tab, all in the submenu **OBI** (the first three also as icons on a member in the tree; in the Command Palette with the prefix *OBI:*, for the active editor). In the explorer and on an editor tab, the submenu is only shown for files whose last extension is one of the `supported-object-types` (e.g. `order.rpgle.pgm`, see [Configuration](configuration.md)):
+In the context menu of a member in the tree, of a file in the explorer and of an editor tab, all in the submenu **OBI** (*Individual build settings*, *Change source description* and *Maintain source dependencies* also as icons on a member in the tree; in the Command Palette with the prefix *OBI:*, for the active editor). In the explorer and on an editor tab, the submenu is only shown for files whose last extension is one of the `supported-object-types` (e.g. `order.rpgle.pgm`, see [Configuration](configuration.md)):
 
 | Action | Description |
 |---|---|
 | **Individual build settings** | Settings and build steps for this source only. See [Per-source build settings](configuration.md#per-source-build-settings) |
 | **Change source description** | See [Source descriptions](#source-descriptions) |
 | **Maintain source dependencies** | Which sources this source depends on, and which depend on it. See [Dependencies](dependencies.md) |
+| **Detect dependencies** | RPG sources only: copybooks that are missing in `dependency.json`. See [Detecting dependencies](dependencies.md#detecting-dependencies) |
+| **Show dependency graph** | See [Dependency graph](dependencies.md#dependency-graph) |
 | **Mark source as built (store current hash)** | The source counts as built. See [Hash of a single source](building.md#hash-of-a-single-source) |
 | **Mark source as changed (remove hash)** | The source counts as new at the next build. See [Hash of a single source](building.md#hash-of-a-single-source) |
+| **Add to build package…** | See [Build packages](building.md#build-packages) |

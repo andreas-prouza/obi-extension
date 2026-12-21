@@ -172,6 +172,7 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 * Since `createBuildList` deletes `build-output-dir` before regenerating, both should match.
 
 ## 26. 🟡 Misleading hint in source filter configuration
+* **Status:** ✅ fixed: the hint is gone; the page says that several patterns are separated by commas, and *Regex* is a checkbox per row
 * **Where:** [source-filter-config.html](../asserts/templates/source_list/source-filter-config.html), `package.nls.json` ("Search patterns are regex based. So, instead of * please use .*")
 * **Current:** wildcard is the default; regex only applies if the *Regex* checkbox is set.
 
@@ -182,9 +183,11 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 * **Expected:** log missing keys instead.
 
 ## 28. 🟡 Git info is not shown in the build summary
+* **Status:** ✅ fixed: the header of the build summary shows branch and commit
 * `compile-list.json` contains `git.branch` / `git.commit` ([GitInfo.ts](../src/extension/utilities/GitInfo.ts)), but the build summary does not display them. (Feature idea rather than bug.)
 
 ## 29. 🟡 Command ID prefix in `CLAUDE.md`
+* **Status:** ✅ fixed: `CLAUDE.md` says `obi.`
 * `CLAUDE.md` says `obi-`, the code uses `obi.`. Tracked in [command-id-naming-convention.md](features/command-id-naming-convention.md).
 
 
@@ -203,6 +206,7 @@ Moved from `ToDo.md` and `docs/bugs2.md`. These need an example or a decision be
 * **Expected:** needs an example `dependency.json` with the expected and the actual order.
 
 ## 32. 🟡 Dependencies are not checked for existence
+* **Status:** ✅ fixed (2.4.0): **OBI: Check dependencies** and the Problems view, with quick fixes; see [dependencies.md](../asserts/docs/dependencies.md#checking-dependencies)
 * **Note:** "Checken ob alle Abhängigkeiten (in beide Richtungen) existieren"
 * **Current:** entries of `dependency.json` without a source file are skipped silently.
 * **Expected:** report them, in both directions (a source that lists a missing dependency, and a dependency of a missing source).

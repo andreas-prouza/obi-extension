@@ -6,6 +6,7 @@
 - [Storage](#storage)
 - [How dependencies affect the build](#how-dependencies-affect-the-build)
 - [Maintaining dependencies](#maintaining-dependencies)
+- [Dependency graph](#dependency-graph)
 - [Checking dependencies](#checking-dependencies)
 - [Detecting dependencies](#detecting-dependencies)
 - [Copybooks](#copybooks)
@@ -63,13 +64,12 @@ With the example above:
 
 Open the dependency editor for a source:
 
-* In the **Source filters** tree, via the icon on a member
+* In the **Source filters** tree, via the icon on a member (the third one)
 
   ![Dependency in source filter](../img/ext/dependency-1.png)
 
 * Via the context menu of the explorer or the editor tab: **OBI** → **Maintain source dependencies**
-
-  ![Context menu](../img/ext/context-1.png)
+* With a click on *Depends on* above the first line of the source (see [Sources](sources.md#dependencies-and-last-build-in-the-editor))
 
 The editor shows both directions. Add or remove entries; each change is saved right away:
 
@@ -88,6 +88,8 @@ When you rename a source, its dependency entries are updated automatically (see 
 ## Dependency graph
 
 **OBI: Show dependency graph** shows one source with everything it needs and everything that needs it. Open it from the OBI menu of a source (Explorer, editor tab), the context menu of a member in the **Source filters**, *Show graph* in the dependency editor, a click on *Used by* above the first line of a source, or the Command Palette (for the source of the active editor).
+
+![Dependency graph](../img/ext/dependency-graph.png)
 
 * The source is in the middle. To the left what it needs, to the right what is built again when it changes, in the order of the build levels. Arrows point from what is needed to what needs it.
 * A node shows library and member (`prouzalib/logger.sqltable.file`); the tooltip has the whole path. Sources that changed since their last successful build are marked `B`, sources whose last build failed `!`, as in the Explorer.

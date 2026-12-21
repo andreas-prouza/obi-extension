@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | Feature | 🟠 | finished (fixtures from IBM/ibmi-eventf-parser; not yet checked with events of a real OBI build) | [usability.md U8](../improvements/usability.md#u8--compile-errors-only-reach-the-problems-view-for-the-active-editor) | [bugfix/remote-home-directory.md](../bugfix/remote-home-directory.md) (remote path mapping) |
 
-Also fixes [bugs.md #16](../bugs.md#16--compile-diagnostics-ignore-evfevent-output-dir) and the copybook item in [ToDo.md](../../ToDo.md) ("Fehler in Copybook bei eventf berücksichtigen").
+Also fixes [bugs.md #16](../bugs.md#16--compile-diagnostics-ignore-evfevent-output-dir) and the copybook item in the former `ToDo.md` ("Fehler in Copybook bei eventf berücksichtigen").
 
 
 # Current situation

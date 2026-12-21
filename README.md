@@ -39,16 +39,36 @@ Watch the intro (1:38):
   ![Preview build](asserts/img/ext/show-changes.png)
 
 * **Build summary**  
-  See every object, its commands and status. Exclude sources or single commands, add sources, edit a command before running it,
+  See every object, its commands and status, and why it is in the list (changed, or which source it depends on).
+  Exclude sources or single commands, add sources, edit a command before running it,
   and open the **joblog**, **spool file** and **error output** of each command.
+  After a failure, **Continue build** runs only what is still open; **Rerun build** starts the same list from the beginning.
 
   ![Build summary](asserts/img/ext/build-summary.png)
 
 * **Compile errors in the Problems view**  
   Compiler messages (`*EVENTF`) are shown directly in your source.
 
-* **Build history**  
+* **Build state in the Explorer and the editor**  
+  Badges show which sources changed or failed in the last build.
+  Above each source a CodeLens shows how many sources use it, what it depends on and when it was built last.
+
+  ![CodeLens and Explorer badges](asserts/img/ext/codelens.png)
+
+* **Dependency graph, check and detection**  
+  See the dependencies of a source as a graph, check `dependency.json` for errors
+  and detect missing copybook dependencies (`/COPY`, `/INCLUDE`, `EXEC SQL INCLUDE`) in RPG sources.
+
+  ![Dependency graph](asserts/img/ext/dependency-graph.png)
+
+* **Build history and statistics**  
   Every build is kept. Browse by date or by source and filter for specific sources.
+  The build statistics show failures and the slowest sources and build phases; the Timeline view lists the builds of a source.
+
+* **Build packages and branch builds**  
+  Collect sources for a ticket in a build package and build them together.
+  On a branch with a ticket number, builds go into the libraries of that ticket.
+  With [i-Releaser](https://github.com/andreas-prouza/i-releaser), a build package can be deployed from VS Code.
 
 * **Source filters**  
   Individual source trees with descriptions, a sortable/filterable table view and a quick search over names and descriptions.
@@ -62,6 +82,9 @@ Watch the intro (1:38):
   Commands per source type, with variables such as `$(TARGET_LIB)`, `$(OBJ_NAME)` or your own.
 
 * **Git information** (branch and commit) is stored with each build.
+  On GitHub, a workflow can comment the build preview on every pull request.
+
+* **AI assistants** in VS Code can use OBI tools: dependencies, build preview, compile errors and build logs.
 
 * UI available in **English** and **German**.
 
@@ -119,9 +142,9 @@ The detailed walkthrough is in [Getting started](asserts/docs/getting-started.md
 |---|---|
 | [Getting started](asserts/docs/getting-started.md) | IBM i setup, project initialization, minimum configuration, migrating existing sources |
 | [SSH setup](asserts/docs/ssh.md) | SSH daemon, bash, home directory, key authentication |
-| [Building](asserts/docs/building.md) | Preview build, build summary, run build, compile errors, build history |
-| [Sources](asserts/docs/sources.md) | Folder layout, source filters, quick search, descriptions |
-| [Dependencies](asserts/docs/dependencies.md) | Defining dependencies between sources and how they affect the build order |
+| [Building](asserts/docs/building.md) | Preview build, build summary, run build, build packages, branch builds, i-Releaser, compile errors, build history and statistics |
+| [Sources](asserts/docs/sources.md) | Folder layout, source filters, quick search, descriptions, build state in the Explorer and the editor |
+| [Dependencies](asserts/docs/dependencies.md) | Defining, checking and detecting dependencies, dependency graph, how they affect the build order |
 | [Configuration](asserts/docs/configuration.md) | All config files, settings, profiles, build commands, variables, per-source settings |
 | [AI assistants](asserts/docs/ai-assistants.md) | OBI tools for AI assistants in VS Code: dependencies, build preview, compile errors, build history and logs |
 

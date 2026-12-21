@@ -33,8 +33,10 @@ Toolbar buttons (left to right):
 | Button | Action |
 |---|---|
 | Reset compiled object list | Mark all current sources as built (see [below](#reset-compiled-object-list)) |
+| Check dependencies | Check `dependency.json` for missing sources, cycles and duplicates (see [Checking dependencies](dependencies.md#checking-dependencies)) |
 | Dependency list | Open `.obi/etc/dependency.json` |
-| i-Releaser config, Open i-Releaser | Open the [i-Releaser](#i-releaser-deployment) deployment config, or i-Releaser in the browser. Without a URL in `.obi/etc/deployment.toml`, **Open i-Releaser** offers the deployment config |
+| Deployment config, Open i-Releaser | Open the [i-Releaser](#i-releaser-deployment) deployment config, or i-Releaser in the browser. Without a URL in `.obi/etc/deployment.toml`, **Open i-Releaser** offers the deployment config |
+| Branch libraries | Only with [branch builds](#branch-builds) on: the libraries of the ticket branches |
 | Configuration | Open the configuration |
 
 When a source (`.pgm`, `.srvpgm`, `.module`, `.file`) is open in the editor, the editor title bar also offers **Show single change**, **Run single build** and **Clear diagnostics** for that source.
@@ -109,7 +111,7 @@ With **Current source** (`*CURRENT`, or **Show single change** in the editor), o
 
 [i-Releaser](https://github.com/andreas-prouza/i-releaser) (3.1.0 or newer) deploys the objects of a build. To start a deployment from the build summary:
 
-1. Run **OBI: deployment config** from the Command Palette and enter the URL of i-Releaser and an API token. The URL goes into `.obi/etc/deployment.toml`, which is committed with the project:
+1. Run **OBI: Deployment config** from the Command Palette and enter the URL of i-Releaser and an API token. The URL goes into `.obi/etc/deployment.toml`, which is committed with the project:
 
    ```toml
    [i-releaser]
@@ -203,7 +205,7 @@ Steps:
 
 1. **Confirm** the number of sources to build (setting `obi.build.confirmRun` turns the question off).
 2. **Check the remote system**: home directory and `.bashrc` (offers to create them), project folder, configuration and OBI backend.
-   If the project is missing on IBM i, **Transfer all** is offered.
+   If the project is missing on IBM i, OBI transfers the minimum (`.obi/etc` and `.obi/build-output`) without asking; the sources follow in the next step (see [Transfer all](#transfer-all)).
 3. **Upload** the configuration (project config, your active user profile, `constants.py`, `logger_config.py`), the sources to build and the build list (`compile-list.json` and the files directly in `.obi/tmp`, e.g. the lists of changed and dependent objects).
 4. **Run** the OBI backend on IBM i in the remote project folder:
    ```sh
@@ -355,6 +357,8 @@ History entries are only stored locally. Add `.obi/build-history` to `.gitignore
 ### Build statistics
 
 **OBI: Build statistics** (the graph button in the title of the Build history view, or the Command Palette) summarises the build history:
+
+![Build statistics](../img/ext/build-statistics.png)
 
 | Section | Shows |
 |---|---|
