@@ -14,7 +14,10 @@ suite('JSON schemas in the editor', () => {
   });
 
   teardown(async () => {
-    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    // Only the tab of dependency.json: closing all editors changes the editor groups for the following suites
+    const tabs = vscode.window.tabGroups.all.flatMap(group => group.tabs)
+      .filter(tab => tab.input instanceof vscode.TabInputText && path.basename(tab.input.uri.fsPath) === path.basename(Constants.DEPENDENCY_LIST));
+    await vscode.window.tabGroups.close(tabs);
   });
 
 

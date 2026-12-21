@@ -2,9 +2,9 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟠 | ready (phase 1 finished, phase 2 needs a decision) | [reliability.md R4](../improvements/reliability.md#r4--saving-through-the-ui-drops-comments-in-toml-files) | [bugfix/config-overwrite-on-parse-error.md](../bugfix/config-overwrite-on-parse-error.md), [bugfix/swallowed-write-errors.md](../bugfix/swallowed-write-errors.md) |
+| Feature | 🟠 | ready (phase 1 finished, phase 2 needs a decision) | [reliability.md R4](../improvements/reliability.md#r4--saving-through-the-ui-drops-comments-in-toml-files) | [bugfix/config-overwrite-on-parse-error.md](../bugfix/done/config-overwrite-on-parse-error.md), [bugfix/swallowed-write-errors.md](../bugfix/done/swallowed-write-errors.md) |
 
-Related: [bugfix/config-migration-on-fresh-clone.md](../bugfix/config-migration-on-fresh-clone.md) (inserts a key without re-serializing).
+Related: [bugfix/config-migration-on-fresh-clone.md](../bugfix/done/config-migration-on-fresh-clone.md) (inserts a key without re-serializing).
 
 
 # Current situation

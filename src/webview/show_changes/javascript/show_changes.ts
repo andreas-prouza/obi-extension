@@ -146,7 +146,7 @@ function main() {
     });
   });
 
-  // Label of a dependent source: jumps to the source that pulled it in (docs/features/build-reason.md)
+  // Label of a dependent source: jumps to the source that pulled it in (docs/features/done/build-reason.md)
   document.querySelectorAll<HTMLButtonElement>('.reason-link').forEach(link => {
     link.addEventListener('click', () => {
       const row = document.querySelector<HTMLElement>(`tr.src-row[data-source="${CSS.escape(link.dataset.source ?? '')}"]`);

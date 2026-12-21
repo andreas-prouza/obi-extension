@@ -36,7 +36,7 @@ interface HistoryBuildLike {
 const LAST_PACKAGE_KEY = 'obi.build-packages.last';
 
 
-/** Commands of the view "Build packages" and "Add to build package" (docs/features/build-packages.md) */
+/** Commands of the view "Build packages" and "Add to build package" (docs/features/done/build-packages.md) */
 export class BuildPackageCommands {
 
   private constructor(private readonly context: vscode.ExtensionContext, private readonly provider: BuildPackagesProvider) { }

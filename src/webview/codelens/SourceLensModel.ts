@@ -1,4 +1,4 @@
-// What the CodeLens at the top of a source shows (docs/features/source-codelens.md).
+// What the CodeLens at the top of a source shows (docs/features/done/source-codelens.md).
 // No vscode imports: this module is unit-tested in plain Node.
 
 import { DependencyGraph } from '../../extension/obi/compile_list/modules/dependency_graph';

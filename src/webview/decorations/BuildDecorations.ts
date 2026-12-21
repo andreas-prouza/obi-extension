@@ -1,4 +1,4 @@
-// Build state of the sources as file decorations: Explorer and Source filters (docs/features/explorer-build-decorations.md)
+// Build state of the sources as file decorations: Explorer and Source filters (docs/features/done/explorer-build-decorations.md)
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';

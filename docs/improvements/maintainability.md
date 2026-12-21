@@ -6,10 +6,10 @@ Severity: 🔴 high · 🟠 medium · 🟡 low. See [README.md](README.md) for h
 
 Already tracked elsewhere and not repeated here:
 * Strict TypeScript / `any` → [features/strict-typescript.md](../features/strict-typescript.md)
-* `catch (e: any)` → [features/typed-error-handling.md](../features/typed-error-handling.md)
+* `catch (e: any)` → [features/typed-error-handling.md](../features/done/typed-error-handling.md)
 * Large multi-responsibility files → [features/split-god-object-files.md](../features/split-god-object-files.md)
-* Missing tests for dependencies, merging, paths and SSH → [features/test-coverage.md](../features/test-coverage.md)
-* `console.log` → [features/replace-console-log-with-logger.md](../features/replace-console-log-with-logger.md)
+* Missing tests for dependencies, merging, paths and SSH → [features/test-coverage.md](../features/done/test-coverage.md)
+* `console.log` → [features/replace-console-log-with-logger.md](../features/done/replace-console-log-with-logger.md)
 * Command ID prefix → [features/command-id-naming-convention.md](../features/command-id-naming-convention.md)
 
 

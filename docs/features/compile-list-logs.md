@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟠 | draft | Analysis 2026-11-05: long waits after builds because of large `compile-list.json` | OBI backend (`../obi`), [ssh-transfer-optimization.md](ssh-transfer-optimization.md), [compile-list-size.md](compile-list-size.md), [processing-service.md](processing-service.md) |
+| Feature | 🟠 | draft | Analysis 2026-11-05: long waits after builds because of large `compile-list.json` | OBI backend (`../obi`), [ssh-transfer-optimization.md](done/ssh-transfer-optimization.md), [compile-list-size.md](done/compile-list-size.md), [processing-service.md](processing-service.md) |
 
 
 # Current situation

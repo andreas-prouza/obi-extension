@@ -56,6 +56,22 @@ suite('Settings, walkthrough and keybindings', () => {
   }
 
 
+  test('the copybooks of the build list without build steps are uploaded with the sources to build', async () => {
+    sinon.stub(AppConfig, 'get_app_config').returns({ general: { 'remote-base-dir': 'proj', 'remote-obi-dir': '/obi' }, connection: { 'remote-host': 'host' } } as unknown as AppConfig);
+    sinon.stub(OBITools, 'get_remote_obi_python_path').resolves('/obi/venv/bin/python');
+    sinon.stub(OBITools, 'check_remote_pase').resolves(true);
+    sinon.stub(OBITools, 'check_remote').resolves(true);
+    sinon.stub(OBITools, 'get_sources_without_commands_from_compile_list').returns(['lib/qcpysrc/c.rpgle.cpy', 'lib/qrpglesrc/a.rpgle.pgm']);
+    const upload = sinon.stub(SSH_Tasks, 'transferSources').rejects(new Error('stop after the upload'));
+    sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
+    sinon.stub(OperationLock, 'token').get(() => new vscode.CancellationTokenSource().token);
+
+    await OBICommands.run_build_process(['lib/qrpglesrc/a.rpgle.pgm'], false, true).catch(() => undefined);
+
+    assert.deepStrictEqual(upload.firstCall?.args[0], ['lib/qrpglesrc/a.rpgle.pgm', 'lib/qcpysrc/c.rpgle.cpy']);
+  });
+
+
   test('obi.build.confirmRun: the question before a build can be turned off', async () => {
     const asked = await run_until_remote_check();
     assert.ok(asked.calledOnce, 'asks by default');

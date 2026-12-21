@@ -170,4 +170,4 @@ They are transferred when they appear in the build list, e.g. because they chang
 
 If you set `ALWAYS_TRANSFER_RELATED_COPYBOOKS = true` in the [compile settings](configuration.md#compile-settings),
 OBI adds all copybooks the built objects depend on as level `0` to every build. This keeps the copybooks in the IFS in sync even when only a program changed.
-A copybook is only transferred if [build steps](configuration.md#commands-and-steps) are defined for its type. The default configuration has steps for `rpgle.cpy` and `sqlrpgle.cpy`.
+A copybook in the build list is transferred with every build, also when no [build steps](configuration.md#commands-and-steps) are defined for its type (it has nothing to build then). With build steps (the default configuration has them for `rpgle.cpy` and `sqlrpgle.cpy`), it is transferred until its steps succeeded.

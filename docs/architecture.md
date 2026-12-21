@@ -18,7 +18,7 @@ Rules for the OBI extension. [CONTRIBUTING.md](../CONTRIBUTING.md) has the setup
 * `src/extension/` is the logic (config, SSH, build, files), `src/webview/` the pages and views.
 * `src/extension.ts` and `src/file_callbacks.ts` only wire them together.
 * TypeScript strict mode, no new `any`. Logic that doesn't need VS Code goes into a module without a `vscode` import, so it can be unit-tested.
-* `npm run check:repo` counts the modules in import cycles. The baseline may only go down ([module-structure.md](features/module-structure.md)). It also checks the layers: `src/shared` imports nothing from `src/extension` or `src/webview` (and `vscode` only as a type), `src/extension` nothing from `src/webview` ([layer-imports.md](features/layer-imports.md)).
+* `npm run check:repo` counts the modules in import cycles. The baseline may only go down ([module-structure.md](features/module-structure.md)). It also checks the layers: `src/shared` imports nothing from `src/extension` or `src/webview` (and `vscode` only as a type), `src/extension` nothing from `src/webview` ([layer-imports.md](features/done/layer-imports.md)).
 
 
 # NPM
@@ -38,6 +38,8 @@ Front-end libraries of the webviews are installed with npm as well. `scripts/cop
 
 Every package that was checked against the criteria, with the values at the time of the check (GitHub API). Exceptions need the owner's approval.
 
+**`overrides` in package.json**: the development tools (mocha, vsce, c8) still require versions of `glob`, `minimatch`, `diff` and `serialize-javascript` with known advisories. `overrides` gives them the fixed versions; no package is added. Mocha stays at 11: mocha 12 is ESM only, and the extension host of VS Code 1.90 (the minimum version) can't load it. Remove an override once the tool requires a fixed version itself (`npm audit` must stay at 0).
+
 | Package | Repository | Stars | Forks | Checked | Result | Used for |
 |---|---|---|---|---|---|---|
 | `jquery` 3.7.1 | jquery/jquery | 59,909 | 20,527 | 2026-10-23 | ✅ | bootstrap-table (webviews) |
@@ -51,7 +53,7 @@ Every package that was checked against the criteria, with the values at the time
 | `ssh2` (via node-ssh) | mscdex/ssh2 | 5,825 | 737 | 2026-10-24 | ✅ | bundled into the extension |
 | `nunjucks` 3 | mozilla/nunjucks | 9,003 | 663 | 2026-10-24 | ✅ | HTML templates |
 | `smol-toml` 1 | squirrelchat/smol-toml | 317 | 22 | 2026-10-24 | ✅ | reading and writing TOML |
-| `minimatch` 10 | isaacs/minimatch | 3,526 | 390 | 2026-10-24 | ✅ | glob patterns (filters, watchers, transfer) |
+| `minimatch` 11 | isaacs/minimatch | 3,526 | 390 | 2026-10-24 | ✅ | glob patterns (filters, watchers, transfer). 11 since 2026-12-21: 10 had two advisories (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) |
 | `deepmerge` 4 | TehShrike/deepmerge | 2,818 | 225 | 2026-10-24 | ✅ | configuration page |
 | `winston` 3 | winstonjs/winston | 24,527 | 1,853 | 2026-10-24 | ✅ | logger |
 | `winston-transport` 4 | winstonjs/winston-transport | 71 | 39 | 2026-10-24 | ⚠️ below 200 stars | part of winston (a dependency of winston itself), for the transport into the output channel. Exception still needs approval |

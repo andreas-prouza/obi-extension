@@ -1,4 +1,4 @@
-// Wrong entries of dependency.json in the Problems view, with quick fixes (docs/features/dependency-check.md)
+// Wrong entries of dependency.json in the Problems view, with quick fixes (docs/features/done/dependency-check.md)
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';

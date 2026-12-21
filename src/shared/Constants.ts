@@ -20,7 +20,7 @@ export class Constants {
   public static readonly OBI_CONFIGS_DIR: string = ".obi/etc";
   public static readonly OBI_APP_CONFIG_DIR: string = `${Constants.OBI_CONFIGS_DIR}`;
   public static readonly SOURCE_FILTER_FOLDER_NAME: string = '.obi/source-list';
-  /** Build packages (docs/features/build-packages.md), created with the first package */
+  /** Build packages (docs/features/done/build-packages.md), created with the first package */
   public static readonly BUILD_PACKAGE_DIR: string = BUILD_PACKAGE_DIR;
   public static readonly BUILD_OUTPUT_DIR: string = ".obi/build-output";
   public static readonly BUILD_HISTORY_DIR: string = ".obi/build-history";
@@ -50,12 +50,12 @@ export class Constants {
   public static readonly SOURCE_HASH_CACHE_FILE: string = '.obi/cache/source-hashes.json';
   /** Config of a build in its build history folder (without secret* variables) */
   public static readonly BUILD_HISTORY_CONFIG_FILE: string = 'config.json';
-  /** Durations of the build phases, in each history folder (docs/features/build-statistics.md) */
+  /** Durations of the build phases, in each history folder (docs/features/done/build-statistics.md) */
   public static readonly BUILD_TIMING_FILE: string = 'timing.json';
   public static readonly REMOTE_OBI_PYTHON_PATH: string = "venv/bin/python";
   
   public static readonly DEPENDENCY_LIST: string = ".obi/etc/dependency.json";
-  /** References the dependency detection doesn't propose (docs/features/dependency-detection.md) */
+  /** References the dependency detection doesn't propose (docs/features/done/dependency-detection.md) */
   public static readonly DEPENDENCY_DETECT_FILE: string = ".obi/etc/dependency-detect.toml";
   public static readonly SOURCE_LIST: string = ".obi/etc/source-list.json";
   public static readonly SOURCE_INFOS: string = ".obi/etc/source-infos.json";

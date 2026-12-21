@@ -1,4 +1,4 @@
-// Page with the dependency graph of one source (docs/features/dependency-graph-view.md)
+// Page with the dependency graph of one source (docs/features/done/dependency-graph-view.md)
 
 import * as vscode from 'vscode';
 import * as path from 'path';

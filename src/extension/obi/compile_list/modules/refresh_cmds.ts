@@ -1,4 +1,4 @@
-// Updating the commands of a build list from the configuration (docs/features/build-list-refresh-commands.md).
+// Updating the commands of a build list from the configuration (docs/features/done/build-list-refresh-commands.md).
 // No vscode imports: this module is unit-tested in plain Node.
 
 import { createHash } from 'crypto';

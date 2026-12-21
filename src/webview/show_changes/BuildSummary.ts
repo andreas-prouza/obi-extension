@@ -908,7 +908,7 @@ export class BuildSummary {
     const compile_list = BuildSummary.get_compile_list();
 
     if (compile_list && Array.isArray(compile_list['compiles'])) {
-      // Why each source is in the list (docs/features/build-reason.md)
+      // Why each source is in the list (docs/features/done/build-reason.md)
       const reasons = BuildSummary.reasons(compile_list);
       for (const level_item of compile_list['compiles']) {
         for (const source of Array.isArray(level_item?.['sources']) ? level_item['sources'] : []) {
@@ -952,11 +952,11 @@ export class BuildSummary {
       compile_file: path.resolve(ws.fsPath, BuildSummary._current_compile_output_folder ?? Constants.BUILD_OUTPUT_DIR, 'compile-list.json').replace(/\\/g, '/'),
       log_file_uri: DirTool.get_encoded_file_URI(Constants.OBI_LOG_FILE),
       is_compile_list_completed: OBITools.is_compile_list_completed(compile_list),
-      // Buttons Continue build / Rerun build (docs/features/build-from-start.md)
+      // Buttons Continue build / Rerun build (docs/features/done/build-from-start.md)
       is_history: BuildSummary._current_compile_output_folder !== undefined,
       has_run: has_run(compile_list),
       has_succeeded: has_succeeded(compile_list),
-      // Banner: the configuration changed since the current list was created (docs/features/build-list-refresh-commands.md)
+      // Banner: the configuration changed since the current list was created (docs/features/done/build-list-refresh-commands.md)
       config_outdated: BuildSummary._current_compile_output_folder === undefined && RefreshCommands.is_outdated(compile_list),
       compile_app_config: BuildSummary.build_config() ?? config,
       profile: BuildSummary.build_profile(compile_list),

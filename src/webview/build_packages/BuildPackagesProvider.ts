@@ -38,7 +38,7 @@ export function last_build_texts(build: PackageLastBuild): { short: string; sent
 }
 
 
-/** A build package (docs/features/build-packages.md); a file that can't be read is shown with its error */
+/** A build package (docs/features/done/build-packages.md); a file that can't be read is shown with its error */
 export class BuildPackageItem extends vscode.TreeItem {
 
   constructor(public readonly entry: PackageEntry, public readonly last?: ItemLastBuild) {

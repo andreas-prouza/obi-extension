@@ -1,4 +1,4 @@
-// OBI tools for AI assistants in VS Code (docs/features/language-model-tools.md): read-only, plain text.
+// OBI tools for AI assistants in VS Code (docs/features/done/language-model-tools.md): read-only, plain text.
 // In the webview layer because they read the build history index, like the decorations and the CodeLens.
 
 import * as vscode from 'vscode';

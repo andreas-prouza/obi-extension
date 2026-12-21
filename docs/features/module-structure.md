@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | ready (step 1 finished; steps 2–4 open) | [maintainability.md M7](../improvements/maintainability.md#m7--module-structure-global-static-state-and-circular-imports) | [bugfix/test-setup.md](../bugfix/test-setup.md) |
+| Feature | 🟡 | ready (step 1 finished; steps 2–4 open) | [maintainability.md M7](../improvements/maintainability.md#m7--module-structure-global-static-state-and-circular-imports) | [bugfix/test-setup.md](../bugfix/done/test-setup.md) |
 
 Pairs with [split-god-object-files.md](split-god-object-files.md). Pure refactoring, no behaviour change.
 
@@ -54,7 +54,7 @@ Decide and document in [CLAUDE.md](../../CLAUDE.md):
 
 ## 4. `asserts` → `assets` (optional)
 
-Only if it's done together with another change that touches all asset paths ([dependency-hygiene.md](dependency-hygiene.md), [vsix-package-size.md](vsix-package-size.md)). It's pure churn otherwise.
+Only if it's done together with another change that touches all asset paths ([dependency-hygiene.md](dependency-hygiene.md), [vsix-package-size.md](done/vsix-package-size.md)). It's pure churn otherwise.
 
 
 ## Status

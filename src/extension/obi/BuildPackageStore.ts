@@ -1,4 +1,4 @@
-// Build package files in <workspace>/.obi/build-packages (docs/features/build-packages.md).
+// Build package files in <workspace>/.obi/build-packages (docs/features/done/build-packages.md).
 // No vscode imports: this module is unit-tested in plain Node.
 
 import * as fs from 'fs';

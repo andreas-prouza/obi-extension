@@ -160,7 +160,7 @@ suite('Build summary page', () => {
   });
 
 
-  test('build buttons: Run build, Continue build and Rerun build (docs/features/build-from-start.md)', () => {
+  test('build buttons: Run build, Continue build and Rerun build (docs/features/done/build-from-start.md)', () => {
     const list = (...statuses: string[]) => ({ compiles: [{ level: 1, sources: statuses.map((status, i) => ({ source: `lib/qrpglesrc/s${i}.rpgle.pgm`, cmds: [cmd(status)] })) }] });
     const stub = sinon.stub(BuildSummary, 'get_compile_list');
     const run = /<button type="button" class="btn" id="run_build"[^>]*>.*?<\/span>([^<]+)<\/button>/;

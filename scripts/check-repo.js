@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Static repository checks for CI (`npm run check:repo`). Exits with 1 and lists every finding.
-// Further checks are added by their specs (see docs/features/continuous-integration.md).
+// Further checks are added by their specs (see docs/features/done/continuous-integration.md).
 'use strict';
 
 const fs = require('fs');

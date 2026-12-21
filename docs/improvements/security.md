@@ -5,10 +5,10 @@ Findings from a code review of v1.3.3 (2026-10-22). Per [architecture.md](../arc
 Severity: 🔴 high · 🟠 medium · 🟡 low. See [README.md](README.md) for how this list is maintained.
 
 Already tracked elsewhere and not repeated here:
-* Local shell command injection → [features/command-injection-hardening.md](../features/command-injection-hardening.md)
+* Local shell command injection → [features/command-injection-hardening.md](../features/done/command-injection-hardening.md)
 * `secret*` variables in the build history snapshot → [bugs.md #1](../bugs.md#1--secret-variables-are-stored-in-plain-text-in-the-build-history)
 * Destructive actions without confirmation → [bugs.md #2–#5](../bugs.md#security--data-loss)
-* `"latest"` dependency versions → [features/pin-dependency-versions.md](../features/pin-dependency-versions.md)
+* `"latest"` dependency versions → [features/pin-dependency-versions.md](../features/done/pin-dependency-versions.md)
 
 
 ## S1. 🔴 SSH host key is never verified
@@ -33,7 +33,7 @@ Already tracked elsewhere and not repeated here:
   * Add one helper `sh_quote(s) = "'" + s.replace(/'/g, "'\\''") + "'"` and use it for every interpolated value in remote commands (paths, source names, `${workspaceFolderBasename}`).
   * Never pick the remote quote character from `process.platform`.
   * Validate source names against an allow-list of characters valid in IBM i paths before building commands.
-  * Add a regression test (pairs with [command-injection-hardening.md](../features/command-injection-hardening.md), which only covers the local side).
+  * Add a regression test (pairs with [command-injection-hardening.md](../features/done/command-injection-hardening.md), which only covers the local side).
 
 
 ## S3. 🔴 Unquoted, weakly guarded `rm -rf` on the IBM i
@@ -129,7 +129,7 @@ Already tracked elsewhere and not repeated here:
   * `combined.log` / `error.log` in `.obi/log` have no size limit or rotation.
   * Full remote commands and stdout, and on JSON parse errors the full file content, are logged.
   * The logs are also uploaded by "Transfer all" (S9).
-* **Proposal:** add a configurable level (`info` by default), winston `maxsize` / `maxFiles`, and never log file contents. See also [replace-console-log-with-logger.md](../features/replace-console-log-with-logger.md).
+* **Proposal:** add a configurable level (`info` by default), winston `maxsize` / `maxFiles`, and never log file contents. See also [replace-console-log-with-logger.md](../features/done/replace-console-log-with-logger.md).
 
 
 ## S12. 🟡 Profile names allow path traversal

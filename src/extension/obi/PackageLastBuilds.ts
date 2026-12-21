@@ -1,5 +1,5 @@
 // Last build of each build package on this computer: status, time and the build summary in the build history
-// (docs/features/build-packages.md). Local, like the build history: .obi/cache is not committed.
+// (docs/features/done/build-packages.md). Local, like the build history: .obi/cache is not committed.
 // No vscode imports: this module is unit-tested in plain Node.
 
 import * as fs from 'fs';

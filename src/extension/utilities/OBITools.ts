@@ -25,6 +25,7 @@ import { write_initial_gitignore } from '../obi/GitignoreCheck';
 import { UserCancelledError, get_error_message } from '../../shared/Errors';
 import { show_error } from './Notify';
 import { reset_for_rebuild } from '../../shared/CompileListReset';
+import { sources_to_build, sources_without_commands } from '../../shared/BuildStatus';
 
 
 
@@ -428,7 +429,7 @@ export class OBITools {
   /**
    * Applies the checkboxes of the build summary to the shown build list and writes it to the default path, which the
    * build transfers. With `from_start` (and always for a build of the history) every command is reset to `new` first,
-   * without the output of the previous run (docs/features/build-from-start.md). `list`: the shown list as already read
+   * without the output of the previous run (docs/features/done/build-from-start.md). `list`: the shown list as already read
    * (e.g. with updated commands), instead of reading it again.
    */
   public static update_compile_list(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>, compileListFileName?: string, from_start: boolean = false, list?: unknown): void {
@@ -519,35 +520,13 @@ export class OBITools {
 
 
   public static get_sources_2_build_from_compile_list(skip_ignored: boolean=false): string[] {
+    return sources_to_build(OBITools.get_compile_list(Workspace.get_workspace_uri()), skip_ignored);
+  }
 
-    let sources: string[] = [];
-    let need_2_build: boolean = false;
 
-    const compile_list: any | undefined = OBITools.get_compile_list(Workspace.get_workspace_uri());
-
-    if (!compile_list || !('compiles' in compile_list))
-      return sources;
-
-    for (const level_item of (compile_list['compiles'] as any)) {
-      
-      for (const source of level_item['sources']) {
-        
-        if (skip_ignored && source['ignore'])
-          continue;
-
-        need_2_build = false;
-        for (const cmd of source['cmds']) {
-          if (cmd['status'] != 'success') {
-            need_2_build = true;
-            break;
-          }
-        }
-        if (need_2_build)
-          sources.push(source['source']);
-      }
-    }
-
-    return sources;
+  /** Sources of the build list without commands (copybooks without build steps): uploaded with every build */
+  public static get_sources_without_commands_from_compile_list(): string[] {
+    return sources_without_commands(OBITools.get_compile_list(Workspace.get_workspace_uri()), true);
   }
 
 

@@ -1,5 +1,5 @@
 // Build packages: a named, explicit list of sources in .obi/build-packages/<name>.json, committed with the project
-// (docs/features/build-packages.md). The file name is the package name.
+// (docs/features/done/build-packages.md). The file name is the package name.
 // No vscode imports: this module is unit-tested in plain Node.
 
 import { ConfigFileError, json_error_position } from './Errors';

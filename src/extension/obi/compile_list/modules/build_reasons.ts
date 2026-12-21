@@ -1,4 +1,4 @@
-// Why each source is in a build list, for the build summary (docs/features/build-reason.md).
+// Why each source is in a build list, for the build summary (docs/features/done/build-reason.md).
 // Computed when the page is shown, from the list, its changed-object-list.json and dependency.json, so it works for
 // lists of both engines and of the build history. No vscode imports: unit-tested in plain Node.
 

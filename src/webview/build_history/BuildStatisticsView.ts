@@ -1,4 +1,4 @@
-// Page with statistics of the build history (docs/features/build-statistics.md)
+// Page with statistics of the build history (docs/features/done/build-statistics.md)
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';

@@ -277,7 +277,7 @@ A profile is a separate user configuration, e.g. to build into a different libra
 
 * Files: `.obi/etc/.user-app-config.toml` (default profile) and `.obi/etc/.user-app-config-<name>.toml`
 * Select the profile in **Using profile** in the OBI Build view.
-* ➕ copies the current profile into a new one and activates it.
+* ➕ copies the current profile (its user configuration and user extended source processing file) into a new one and activates it. A stored password isn't copied: enter it again when the new profile connects.
 * 🗑 deletes the current profile after a confirmation and switches back to the default one. It deletes the profile's user configuration and user extended source processing file, and removes its stored password and key passphrase. The default profile can't be deleted.
 
 Per profile: all user settings, the stored SSH password and the user's extended source processing rules.

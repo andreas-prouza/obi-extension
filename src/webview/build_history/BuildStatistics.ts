@@ -1,4 +1,4 @@
-// Statistics of the build history (docs/features/build-statistics.md): builds over time, sources that fail most often,
+// Statistics of the build history (docs/features/done/build-statistics.md): builds over time, sources that fail most often,
 // slowest sources, duration of the build phases.
 // No vscode imports: this module is unit-tested in plain Node.
 

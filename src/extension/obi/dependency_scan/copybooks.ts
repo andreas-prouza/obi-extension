@@ -1,4 +1,4 @@
-// Copybook references in RPG sources and the sources they stand for (docs/features/dependency-detection.md, phase 1).
+// Copybook references in RPG sources and the sources they stand for (docs/features/done/dependency-detection.md, phase 1).
 // No vscode imports: this module is unit-tested in plain Node.
 
 import * as path from 'path';

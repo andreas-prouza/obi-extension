@@ -1857,7 +1857,7 @@ textarea.obi-input {
 .branch-build-note.error .codicon { color: var(--obi-failed); }
 
 
-/* Build summary: why a source is in the build list (docs/features/build-reason.md) */
+/* Build summary: why a source is in the build list (docs/features/done/build-reason.md) */
 .build-reason {
   margin-left: 8px;
   font-size: 12px;
@@ -1898,7 +1898,7 @@ tr.src-row.reason-flash td { animation: reason-flash 1.6s ease-out; }
   tr.src-row.reason-flash td { animation: none; outline: 1px solid var(--vscode-focusBorder, #007fd4); }
 }
 
-/* Dependency graph of a source (docs/features/dependency-graph-view.md) */
+/* Dependency graph of a source (docs/features/done/dependency-graph-view.md) */
 .graph-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1992,7 +1992,7 @@ tr.src-row.reason-flash td { animation: reason-flash 1.6s ease-out; }
   margin-left: auto;
 }
 
-/* Build statistics (docs/features/build-statistics.md) */
+/* Build statistics (docs/features/done/build-statistics.md) */
 .stats-toolbar {
   display: flex;
   flex-wrap: wrap;

@@ -8,7 +8,7 @@ import { has_extension } from './modules/source_hashes';
 export type BuildScope =
   /** All new and changed sources (hash compare with the compiled object list) */
   | { kind: 'changes' }
-  /** These sources, whatever their hash; `package`: they are a build package (docs/features/build-packages.md) */
+  /** These sources, whatever their hash; `package`: they are a build package (docs/features/done/build-packages.md) */
   | { kind: 'sources'; sources: string[]; package?: BuildPackageInfo };
 
 

@@ -17,8 +17,9 @@ export function run(): Promise<void> {
         // Find all files ending in .test.js
         glob('**/**.test.js', { cwd: testsRoot })
             .then(files => {
-                // Add files to the mocha instance
-                files.forEach(f => mocha.addFile(path.resolve(testsRoot, f)));
+                // Add files to the mocha instance, in a fixed order: glob returns them in file system order, which
+                // differs between glob versions and machines, and a test may depend on the window state of an earlier one
+                files.sort().forEach(f => mocha.addFile(path.resolve(testsRoot, f)));
 
                 try {
                     // Run the mocha test

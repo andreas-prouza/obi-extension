@@ -1,4 +1,4 @@
-// Updating the commands of a build list from the configuration (docs/features/build-list-refresh-commands.md)
+// Updating the commands of a build list from the configuration (docs/features/done/build-list-refresh-commands.md)
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';

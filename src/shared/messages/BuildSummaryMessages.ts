@@ -4,14 +4,14 @@ import { MessageOf, is_boolean, is_index, is_number, is_source_name, is_string, 
 
 export const BUILD_SUMMARY_REQUESTS = {
   show_log: { type: one_of('joblog', 'stdout', 'stderr'), level: is_string, source: is_source_name, cmd_index: is_number },
-  // from_start: every command runs again (docs/features/build-from-start.md); custom templates may leave it out
+  // from_start: every command runs again (docs/features/done/build-from-start.md); custom templates may leave it out
   run_build: { ignore_sources: is_string_array, ignore_sources_cmd: is_string_array_record, from_start: optional(is_boolean) },
   // Checkbox of a source or a command: written to the displayed compile-list.json at once
   ignore_source: { source: is_source_name, ignore: is_boolean },
   ignore_cmd: { level: is_string, source: is_source_name, cmd_index: is_index, ignore: is_boolean },
   open_file: { source: is_source_name },
   add_source: {},
-  // All sources of the displayed build list to a build package (docs/features/build-packages.md)
+  // All sources of the displayed build list to a build package (docs/features/done/build-packages.md)
   add_to_build_package: {},
   edit_cmd: { level: is_string, source: is_source_name, cmd_index: is_number },
   // i-Releaser workflow for the displayed build list: URL, token and workflow are chosen in the extension

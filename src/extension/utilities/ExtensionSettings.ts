@@ -46,7 +46,7 @@ export class ExtensionSettings {
   }
 
 
-  /** Before a build of a list whose configuration changed: update its commands (docs/features/build-list-refresh-commands.md) */
+  /** Before a build of a list whose configuration changed: update its commands (docs/features/done/build-list-refresh-commands.md) */
   public static build_refresh_commands(): 'ask' | 'always' | 'never' {
     const mode = vscode.workspace.getConfiguration('obi', ExtensionSettings.resource()).get<string>('build.refreshCommands', 'ask');
     return mode === 'always' || mode === 'never' ? mode : 'ask';
@@ -65,19 +65,19 @@ export class ExtensionSettings {
   }
 
 
-  /** Build state of the sources in the Explorer and the Source filters (docs/features/explorer-build-decorations.md) */
+  /** Build state of the sources in the Explorer and the Source filters (docs/features/done/explorer-build-decorations.md) */
   public static decorations_enabled(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('decorations.enabled', true);
   }
 
 
-  /** Dependencies and last build on line 1 of a source (docs/features/source-codelens.md) */
+  /** Dependencies and last build on line 1 of a source (docs/features/done/source-codelens.md) */
   public static code_lens_enabled(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('codeLens.enabled', true);
   }
 
 
-  /** OBI tools for AI assistants (docs/features/language-model-tools.md) */
+  /** OBI tools for AI assistants (docs/features/done/language-model-tools.md) */
   public static ai_tools_enabled(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('ai.tools.enabled', true);
   }

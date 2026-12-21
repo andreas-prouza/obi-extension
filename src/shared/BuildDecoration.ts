@@ -1,4 +1,4 @@
-// Build state of a source for the Explorer and the Source filters (docs/features/explorer-build-decorations.md).
+// Build state of a source for the Explorer and the Source filters (docs/features/done/explorer-build-decorations.md).
 // No vscode imports: this module is unit-tested in plain Node.
 
 

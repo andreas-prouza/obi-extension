@@ -1,5 +1,5 @@
 // Command "Add pull request build preview": writes the GitHub Actions workflow that comments the build preview
-// on every pull request (docs/features/pr-build-preview.md). The workflow itself lives in the OBI backend.
+// on every pull request (docs/features/done/pr-build-preview.md). The workflow itself lives in the OBI backend.
 
 import * as fs from 'fs';
 import * as path from 'path';

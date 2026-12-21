@@ -21,7 +21,7 @@ import { SourceCodeLens } from "./webview/codelens/SourceCodeLens";
 
 /**
  * A file the build commands are generated from changed: banner in the build summary, offer to update the build list
- * (docs/features/build-list-refresh-commands.md). The dependency check depends on supported-object-types and dependency-list.
+ * (docs/features/done/build-list-refresh-commands.md). The dependency check depends on supported-object-types and dependency-list.
  */
 async function build_config_changed(): Promise<void> {
   DependencyCheck.schedule();
@@ -54,7 +54,7 @@ export const FILE_CALLBACKS: FileCallback[] = [
     SourceCodeLens.refresh();
     DependencyGraphView.refresh();
   } },
-  // Hashes of the last successful builds: decorations in the Explorer (docs/features/explorer-build-decorations.md)
+  // Hashes of the last successful builds: decorations in the Explorer (docs/features/done/explorer-build-decorations.md)
   { pattern: Constants.COMPILED_OBJECT_LIST, delay: 200, action: () => BuildDecorations.refresh() },
   // Rejected proposals of the dependency detection
   { pattern: Constants.DEPENDENCY_DETECT_FILE, delay: 200, action: () => DependencyDetection.refresh_open() },

@@ -1,4 +1,4 @@
-// Layout of the dependency graph of one source (docs/features/dependency-graph-view.md): columns by depth,
+// Layout of the dependency graph of one source (docs/features/done/dependency-graph-view.md): columns by depth,
 // order within a column by one barycenter pass, at most `max_nodes` nodes.
 // No vscode imports: this module is unit-tested in plain Node.
 

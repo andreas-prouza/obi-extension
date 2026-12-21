@@ -33,3 +33,38 @@ export function source_status(source: StatusSourceLike): SourceStatus {
 export function is_failed(status: SourceStatus): boolean {
   return status === 'failed' || status === 'not-run';
 }
+
+
+export interface CompileListLike { compiles?: unknown }
+
+
+/** The sources of a compile list, without ignored ones with skip_ignored */
+function list_sources(list: CompileListLike | undefined, skip_ignored: boolean): (StatusSourceLike & { source: string })[] {
+  const found: (StatusSourceLike & { source: string })[] = [];
+  for (const level of Array.isArray(list?.compiles) ? list.compiles : []) {
+    const sources: unknown = (level as { sources?: unknown } | null)?.sources;
+    for (const source of Array.isArray(sources) ? sources : []) {
+      const item = source as StatusSourceLike & { source?: unknown };
+      if (typeof item?.source === 'string' && !(skip_ignored && item.ignore))
+        found.push(item as StatusSourceLike & { source: string });
+    }
+  }
+  return found;
+}
+
+const commands_of = (source: StatusSourceLike): StatusCmdLike[] => Array.isArray(source.cmds) ? source.cmds as StatusCmdLike[] : [];
+
+
+/** Sources with a command that didn't succeed (also an ignored command): what a build still has to do */
+export function sources_to_build(list: CompileListLike | undefined, skip_ignored: boolean = false): string[] {
+  return list_sources(list, skip_ignored).filter(source => commands_of(source).some(cmd => cmd?.status !== 'success')).map(source => source.source);
+}
+
+
+/**
+ * Sources without commands, e.g. copybooks without build steps (the changed ones, and the related copybooks on level 0):
+ * nothing to build, but the objects of the build include them, so they are uploaded with every build.
+ */
+export function sources_without_commands(list: CompileListLike | undefined, skip_ignored: boolean = false): string[] {
+  return list_sources(list, skip_ignored).filter(source => commands_of(source).length === 0).map(source => source.source);
+}

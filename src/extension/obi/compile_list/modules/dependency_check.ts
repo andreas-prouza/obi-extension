@@ -1,4 +1,4 @@
-// Checks dependency.json against the sources in the source folder (docs/features/dependency-check.md).
+// Checks dependency.json against the sources in the source folder (docs/features/done/dependency-check.md).
 // No vscode imports: this module is unit-tested in plain Node.
 
 

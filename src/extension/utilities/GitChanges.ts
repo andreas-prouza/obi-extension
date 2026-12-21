@@ -1,5 +1,5 @@
 // Files changed on the current git branch: for "Add sources changed on this branch" of build packages
-// (docs/features/build-packages.md). git is called without a shell; branch names are checked first.
+// (docs/features/done/build-packages.md). git is called without a shell; branch names are checked first.
 // No vscode imports: this module is unit-tested in plain Node.
 
 import { execFileSync } from 'child_process';

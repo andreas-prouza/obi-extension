@@ -42,7 +42,7 @@ Severity: 🔴 high · 🟠 medium · 🟡 low. See [README.md](README.md) for h
   * Build a reverse adjacency map once (`Map<source, Set<dependent>>`) and collect dependents with BFS.
   * Compute build levels with a topological sort (Kahn / longest path), O(V+E).
   * Detect cycles exactly and report the cycle path in the error.
-  * Cover it with tests first ([test-coverage.md](../features/test-coverage.md)).
+  * Cover it with tests first ([test-coverage.md](../features/done/test-coverage.md)).
 
 
 ## P4. 🟠 The extension activates in every VS Code window

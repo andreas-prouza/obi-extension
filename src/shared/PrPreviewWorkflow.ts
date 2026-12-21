@@ -1,4 +1,4 @@
-// Workflow file for the build preview on pull requests (docs/features/pr-build-preview.md).
+// Workflow file for the build preview on pull requests (docs/features/done/pr-build-preview.md).
 // The logic lives in the OBI backend (reusable workflow .github/workflows/pr-build-preview.yml);
 // this only writes the small workflow that calls it. Pure: unit-tested in plain Node.
 

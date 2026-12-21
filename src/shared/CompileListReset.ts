@@ -1,4 +1,4 @@
-// Running a build list again from the start (docs/features/build-from-start.md).
+// Running a build list again from the start (docs/features/done/build-from-start.md).
 // No vscode imports: this module is unit-tested in plain Node.
 
 import { CMD_LOG_FIELDS } from './CompileListLogs';

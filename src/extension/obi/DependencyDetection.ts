@@ -1,4 +1,4 @@
-// Copybooks a source includes that dependency.json lacks (docs/features/dependency-detection.md, phase 1)
+// Copybooks a source includes that dependency.json lacks (docs/features/done/dependency-detection.md, phase 1)
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';

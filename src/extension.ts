@@ -1,4 +1,5 @@
 import * as path from 'path';
+import * as fs from 'fs';
 import * as vscode from 'vscode';
 import { BuildSummary } from './webview/show_changes/BuildSummary';
 import { OBIController } from './webview/controller/OBIController';
@@ -33,6 +34,7 @@ import { HostKeyStore } from './extension/utilities/HostKeyStore';
 import { BuildOutput } from './extension/utilities/BuildOutput';
 import { add_log_files, register_output_channel, set_secret_values } from './extension/utilities/Logger';
 import { secret_values } from './shared/Redact';
+import { renamed_sources } from './shared/SourceRename';
 import { show_error } from './extension/utilities/Notify';
 import { show_connection_test } from './extension/utilities/ConnectionTest';
 import { restore_project_folder, switch_project_folder } from './extension/utilities/ProjectFolderSwitch';
@@ -222,12 +224,12 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	});
 
 	register_command(context, 'obi.dependency.check', () => {
-		// Wrong entries of dependency.json in the Problems view (docs/features/dependency-check.md)
+		// Wrong entries of dependency.json in the Problems view (docs/features/done/dependency-check.md)
 		DependencyCheck.check_command().catch((e: unknown) => show_error(vscode.l10n.t('Checking the dependencies failed'), e));
 	});
 
 	register_command(context, 'obi.dependency.detect', (item?: SourceListItem | vscode.Uri, items?: vscode.Uri[]) => {
-		// Copybooks the sources include that dependency.json lacks (docs/features/dependency-detection.md)
+		// Copybooks the sources include that dependency.json lacks (docs/features/done/dependency-detection.md)
 		let scopes: string[] | undefined;
 		if (item instanceof SourceListItem)
 			scopes = [[item.src_lib, item.src_file, item.src_member].filter(part => part).join('/')];
@@ -249,7 +251,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	});
 
 	register_command(context, 'obi.dependency.show-graph', (item?: SourceListItem | vscode.Uri) => {
-		// Dependencies and dependents of one source as a graph (docs/features/dependency-graph-view.md)
+		// Dependencies and dependents of one source as a graph (docs/features/done/dependency-graph-view.md)
 		if (item instanceof SourceListItem) {
 			if (item.src_lib && item.src_file && item.src_member)
 				DependencyGraphView.show(context.extensionUri, `${item.src_lib}/${item.src_file}/${item.src_member}`);
@@ -289,12 +291,12 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	});
 
 	register_command(context, 'obi.rerun_build', () => {
-		// The build list the build summary shows, every command again (docs/features/build-from-start.md)
+		// The build list the build summary shows, every command again (docs/features/done/build-from-start.md)
 		OBICommands.run_build_from_start();
 	});
 
 	register_command(context, 'obi.refresh_build_commands', () => {
-		// The current build list gets the commands of the current configuration (docs/features/build-list-refresh-commands.md)
+		// The current build list gets the commands of the current configuration (docs/features/done/build-list-refresh-commands.md)
 		RefreshCommands.refresh_command();
 	});
 
@@ -309,12 +311,12 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	});
 
 	register_command(context, 'obi.build-history.statistics', () => {
-		// Builds over time, most failed and slowest sources, build phases (docs/features/build-statistics.md)
+		// Builds over time, most failed and slowest sources, build phases (docs/features/done/build-statistics.md)
 		BuildStatisticsView.show(context.extensionUri).catch((e: unknown) => show_error(vscode.l10n.t('Build statistics could not be shown'), e));
 	});
 
 	register_command(context, 'obi.add-pr-build-preview', () => {
-		// GitHub Actions workflow that comments the build preview on pull requests (docs/features/pr-build-preview.md)
+		// GitHub Actions workflow that comments the build preview on pull requests (docs/features/done/pr-build-preview.md)
 		PrPreviewWorkflowFile.add().catch((e: unknown) => show_error(vscode.l10n.t('The pull request build preview could not be added'), e));
 	});
 
@@ -450,18 +452,19 @@ function register_project_features(context: vscode.ExtensionContext): void {
 				continue;
 			}
 
-			const old_ext = path.extname(old_source).replace('.', '').toLowerCase();
-			const new_ext = path.extname(new_source).replace('.', '').toLowerCase();
+			// A renamed library or source file folder renames every source in it
+			const new_path = renamedFile.newUri.fsPath;
+			const files_in_folder = fs.statSync(new_path, { throwIfNoEntry: false })?.isDirectory()
+				? (fs.readdirSync(new_path, { recursive: true }) as string[]).filter(file => fs.statSync(path.join(new_path, file)).isFile())
+				: undefined;
 
-			if (!app_config.general['supported-object-types'].includes(old_ext) || !app_config.general['supported-object-types'].includes(new_ext)) {
-				continue;
-			}
-
-			try {
-				await SourceListProvider.sync_renamed_source_member(old_source, new_source);
-			}
-			catch (e) {
-				DirTool.show_save_error(e);
+			for (const [from, to] of renamed_sources(old_source, new_source, files_in_folder, app_config.general['supported-object-types'] ?? [])) {
+				try {
+					await SourceListProvider.sync_renamed_source_member(from, to);
+				}
+				catch (e) {
+					DirTool.show_save_error(e);
+				}
 			}
 		}
 

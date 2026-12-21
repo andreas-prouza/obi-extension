@@ -1,4 +1,4 @@
-// Page script of the build statistics (docs/features/build-statistics.md)
+// Page script of the build statistics (docs/features/done/build-statistics.md)
 import { typed_post } from "../../tools/javascript/post";
 import type { BuildStatisticsRequest } from "../../../shared/messages/BuildStatisticsMessages";
 

@@ -130,10 +130,12 @@ export class OBICommands {
           }
           check_cancelled();
 
+          // With the copybooks of the list that have no build steps: the objects include them
+          const upload = [...new Set([...source_list, ...(generate_compile_list === false ? OBITools.get_sources_without_commands_from_compile_list() : [])])];
           progress.report({
-            message: vscode.l10n.t('Transfer {0} sources', source_list.length)
+            message: vscode.l10n.t('Transfer {0} sources', upload.length)
           });
-          await phases.run('upload sources', () => SSH_Tasks.transferSources(source_list));
+          await phases.run('upload sources', () => SSH_Tasks.transferSources(upload));
           check_cancelled();
 
           await phases.run('build list', () => generate_compile_list === false
@@ -527,7 +529,7 @@ export class OBICommands {
 
   /**
    * Build of the current build summary (button in the build summary). `from_start`: every command runs again, also
-   * those that succeeded (docs/features/build-from-start.md); otherwise the build continues where it stopped.
+   * those that succeeded (docs/features/done/build-from-start.md); otherwise the build continues where it stopped.
    */
   public static async rerun_build(ignore_sources: string[], ignore_sources_cmd: Record<string, string[]>, from_start: boolean = false) {
 

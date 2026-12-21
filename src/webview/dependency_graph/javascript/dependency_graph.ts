@@ -1,4 +1,4 @@
-// Page script of the dependency graph (docs/features/dependency-graph-view.md)
+// Page script of the dependency graph (docs/features/done/dependency-graph-view.md)
 import { typed_post } from "../../tools/javascript/post";
 import type { DependencyGraphRequest } from "../../../shared/messages/DependencyGraphMessages";
 

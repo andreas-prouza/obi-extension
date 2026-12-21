@@ -18,6 +18,7 @@ import { BackendUpdate } from '../../extension/obi/BackendUpdate';
 import { render_template } from '../Templates';
 import { annotate_build_list } from '../../shared/BuildListView';
 import { delete_current_profile } from '../../extension/config/ProfileDelete';
+import { copy_profile_files } from '../../extension/config/ProfileCopy';
 import { show_error } from '../../extension/utilities/Notify';
 
 
@@ -319,7 +320,6 @@ export class OBIController implements vscode.WebviewViewProvider {
   public static async copy_current_profile(): Promise<void> {
 
     const ws = Workspace.get_workspace();
-    const current_profile_config_file = path.join(ws, AppConfig.get_current_profile_app_config_file());
     const current_profile = Workspace.get_workspace_settings().current_profile;
     const profile_list = AppConfig.get_profile_app_config_list();
 
@@ -332,9 +332,8 @@ export class OBIController implements vscode.WebviewViewProvider {
     if (!new_profile)
       return;   // cancelled
 
-    let new_profile_config_file = AppConfig.convert_profile_alias_to_file(new_profile);
-    new_profile_config_file = path.join(ws, Constants.OBI_CONFIGS_DIR, new_profile_config_file);
-    DirTool.copy_file(current_profile_config_file, new_profile_config_file, true);
+    const written = copy_profile_files(ws, current_profile ?? '', new_profile);
+    logger.info(`Profile ${current_profile || 'default'} copied to ${new_profile}: ${written.join(', ')}`);
 
     Workspace.change_profile(new_profile);
 

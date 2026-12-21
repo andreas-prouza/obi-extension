@@ -4,14 +4,14 @@
 |---|---|---|---|---|
 | Feature | 🟠 | draft | OBI backend: processing service (2026-11-04), decision: status view in the extension instead of a Web GUI | OBI backend version 4 (`../obi/docs/processing-service.md`), tested on an IBM i |
 
-Related: [remote-build-output-and-cancel.md](remote-build-output-and-cancel.md) (OBI Build output, cancel), [status-bar.md](status-bar.md), [compile-diagnostics.md](compile-diagnostics.md), [backend-auto-update.md](backend-auto-update.md).
+Related: [remote-build-output-and-cancel.md](done/remote-build-output-and-cancel.md) (OBI Build output, cancel), [status-bar.md](done/status-bar.md), [compile-diagnostics.md](done/compile-diagnostics.md), [backend-auto-update.md](done/backend-auto-update.md).
 
 
 # Current situation
 
 * *Run build* runs `main.py -a run` on the IBM i through `SSH_Tasks.execute_streaming` ([OBICommands.ts `execute_remote_build`](../../src/extension/obi/OBICommands.ts)). The build is bound to that SSH session.
 * If the session ends (network, VS Code closed or reloaded, laptop goes to sleep), the extension loses the build: no progress, no download of the results, no way to reconnect. The build may be stopped with the session.
-* Progress is the elapsed time and the last output line. Per-source progress was left as follow-up in [remote-build-output-and-cancel.md §3](remote-build-output-and-cancel.md#3-per-source-progress-needs-the-python-obi), because the backend had no machine-readable progress.
+* Progress is the elapsed time and the last output line. Per-source progress was left as follow-up in [remote-build-output-and-cancel.md §3](done/remote-build-output-and-cancel.md#3-per-source-progress-needs-the-python-obi), because the backend had no machine-readable progress.
 * Compile messages (Problems view), joblogs and spool output only arrive after the whole build.
 * Cancel sends `kill -TERM <pid>` to the Python process. Commands that are still running are not stopped reliably, and nothing is downloaded after a cancel.
 * Before each remote action, `get_remote_obi_cmd` deletes `log/*` and `.obi/log/*` in the remote project folder.

@@ -8,6 +8,13 @@ import { LogOutput } from '../../webview/show_changes/LogOutput';
 import { reset_workspace } from './workspace_fixture';
 
 
+/** Waits until the panel shows in the editor group (moving a panel takes VS Code a moment, longer on a busy machine) */
+async function in_column(panel: vscode.WebviewPanel, column: vscode.ViewColumn): Promise<void> {
+  for (let waited = 0; panel.viewColumn !== column && waited < 5000; waited += 50)
+    await new Promise(resolve => setTimeout(resolve, 50));
+}
+
+
 suite('Webview panels keep their place', () => {
 
   setup(async () => {
@@ -26,7 +33,7 @@ suite('Webview panels keep their place', () => {
     BuildSummary.render(extension_uri, Workspace.get_workspace_uri());
     const panel = BuildSummary.currentPanel!['_panel'];
     panel.reveal(vscode.ViewColumn.Two);
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await in_column(panel, vscode.ViewColumn.Two);
 
     const create = sinon.spy(vscode.window, 'createWebviewPanel');
     BuildSummary.render(extension_uri, Workspace.get_workspace_uri());
@@ -42,7 +49,7 @@ suite('Webview panels keep their place', () => {
     sinon.stub(BuildSummary, 'get_compile_list').returns({ compiles: [{ level: 1, sources: [{ source: 'a', cmds: [{ joblog: 'LOG' }] }] }] });
     LogOutput.render(Workspace.get_workspace_uri(), 'joblog', 1, 'a', 0);
     LogOutput.currentPanel!['_panel'].reveal(vscode.ViewColumn.Two);
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await in_column(LogOutput.currentPanel!['_panel'], vscode.ViewColumn.Two);
 
     LogOutput.render(Workspace.get_workspace_uri(), 'joblog', 1, 'a', 0);
     assert.strictEqual(LogOutput.currentPanel!['_panel'].viewColumn, vscode.ViewColumn.Two);

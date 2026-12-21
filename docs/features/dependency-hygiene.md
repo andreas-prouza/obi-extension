@@ -2,9 +2,9 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟠 | ready (finished except step 4: the toolkit replacement is evaluated and documented, the migration is still open) | [security.md S15](../improvements/security.md#s15--vendored-front-end-libraries-are-outside-dependency-auditing), [maintainability.md M5](../improvements/maintainability.md#m5--unused-undeclared-and-deprecated-dependencies) | [bugfix/test-setup.md](../bugfix/test-setup.md) |
+| Feature | 🟠 | ready (finished except step 4: the toolkit replacement is evaluated and documented, the migration is still open) | [security.md S15](../improvements/security.md#s15--vendored-front-end-libraries-are-outside-dependency-auditing), [maintainability.md M5](../improvements/maintainability.md#m5--unused-undeclared-and-deprecated-dependencies) | [bugfix/test-setup.md](../bugfix/done/test-setup.md) |
 
-Related: [pin-dependency-versions.md](pin-dependency-versions.md) (`"latest"` versions), [vsix-package-size.md](vsix-package-size.md). Every new or replacement package must meet the [package criteria](../architecture.md#npm); if none does, ask before continuing.
+Related: [pin-dependency-versions.md](done/pin-dependency-versions.md) (`"latest"` versions), [vsix-package-size.md](done/vsix-package-size.md). Every new or replacement package must meet the [package criteria](../architecture.md#npm); if none does, ask before continuing.
 
 
 # Current situation
@@ -20,7 +20,7 @@ Related: [pin-dependency-versions.md](pin-dependency-versions.md) (`"latest"` ve
 | `@vscode/webview-ui-toolkit` 1.4.0 | deprecated upstream (archived) |
 | `chai` (dev) | unused |
 | `deepmerge` | used in [config.ts](../../src/webview/controller/javascript/config.ts) only |
-| `wildcard-match`, `winston`, `winston-transport`, `@typescript-eslint/*` | `"latest"`, see [pin-dependency-versions.md](pin-dependency-versions.md) |
+| `wildcard-match`, `winston`, `winston-transport`, `@typescript-eslint/*` | `"latest"`, see [pin-dependency-versions.md](done/pin-dependency-versions.md) |
 
 ## Vendored front-end files (not seen by `npm audit` / Dependabot)
 
@@ -46,7 +46,7 @@ Related: [pin-dependency-versions.md](pin-dependency-versions.md) (`"latest"` ve
 ## 2. Declare what is used
 
 * Add `minimatch` to `dependencies` (current major, pinned range).
-* `mocha` / `@types/mocha` are added by [test-setup.md](../bugfix/test-setup.md).
+* `mocha` / `@types/mocha` are added by [test-setup.md](../bugfix/done/test-setup.md).
 
 ## 3. Front-end libraries from npm
 
@@ -63,14 +63,14 @@ Related: [pin-dependency-versions.md](pin-dependency-versions.md) (`"latest"` ve
 * If no candidate meets the criteria: **ask** before continuing. The fallback is plain HTML elements styled with the VS Code theme CSS variables (`--vscode-button-background`, …).
 * Migrate panel by panel; keep the element ids so the scripts stay unchanged as far as possible.
   **Progress (2026-11-15):** plain HTML elements with `asserts/css/ui.css` instead of toolkit components, without a new package:
-  * done: build summary and OBI Build view ([ui-refresh-build-pages.md](ui-refresh-build-pages.md)), welcome views (VS Code's welcome content, [native-welcome-views.md](native-welcome-views.md)), configuration page ([ui-refresh-config-page.md](ui-refresh-config-page.md));
-  * done as well: all other pages ([ui-refresh-other-pages.md](ui-refresh-other-pages.md)). No page template uses a toolkit component any more (unit test).
+  * done: build summary and OBI Build view ([ui-refresh-build-pages.md](done/ui-refresh-build-pages.md)), welcome views (VS Code's welcome content, [native-welcome-views.md](done/native-welcome-views.md)), configuration page ([ui-refresh-config-page.md](done/ui-refresh-config-page.md));
+  * done as well: all other pages ([ui-refresh-other-pages.md](done/ui-refresh-other-pages.md)). No page template uses a toolkit component any more (unit test).
   * done (Unreleased): the toolkit is a page script of its own (`custom_toolkit.js`); the build summary loads it only if the custom template contains a `<vscode-…>` component, and the docs and CHANGELOG mark these components as deprecated.
   * open: remove `@vscode/webview-ui-toolkit` in a later version. That breaks custom templates that still use its components.
 
 ## 5. Keep it clean
 
-* `npm audit --omit=dev --audit-level=high` in CI ([continuous-integration.md](continuous-integration.md)).
+* `npm audit --omit=dev --audit-level=high` in CI ([continuous-integration.md](done/continuous-integration.md)).
 * `.github/dependabot.yml` for `npm` and `github-actions`, weekly.
 * Optional: [`depcheck`](https://github.com/depcheck/depcheck) (if it meets the criteria) in CI to detect unused or undeclared packages.
 

@@ -26,7 +26,7 @@ export class BuildHistoryProvider implements vscode.TreeDataProvider<BuildHistor
   private workspaceRoot: string = '';
   private view_mode: 'date' | 'source' = 'date';
   private source_filter: Set<string> | undefined;
-  /** Only builds of this build package (docs/features/build-packages.md) */
+  /** Only builds of this build package (docs/features/done/build-packages.md) */
   private package_filter: string | undefined;
   private _onDidChangeTreeData: vscode.EventEmitter<BuildHistoryItem | undefined | null | void> = new vscode.EventEmitter<BuildHistoryItem | undefined | null | void>();
   readonly onDidChangeTreeData: vscode.Event<BuildHistoryItem | undefined | null | void> = this._onDidChangeTreeData.event;

@@ -147,7 +147,7 @@ In the Source filters tree:
 * the descriptions (`source-infos.json`)
 * the [build packages](building.md#build-packages)
 
-This works for renaming single source files. Renaming a library or source file folder does **not** update the configuration.
+This also works for a renamed library or source file folder (in the VS Code Explorer): every source in it is updated. A rename outside VS Code (terminal, `git mv`) updates nothing; **OBI: Check dependencies** then shows the stale entries in `dependency.json`.
 
 
 ## Source actions

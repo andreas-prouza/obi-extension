@@ -1,4 +1,4 @@
-// Output of the OBI tools for AI assistants (docs/features/language-model-tools.md): plain text, no commands, no
+// Output of the OBI tools for AI assistants (docs/features/done/language-model-tools.md): plain text, no commands, no
 // variables, no configuration values. Text from the IBM i is redacted, cut and quoted as data.
 // No vscode imports: this module is unit-tested in plain Node.
 

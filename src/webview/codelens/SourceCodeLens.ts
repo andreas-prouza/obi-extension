@@ -1,4 +1,4 @@
-// Dependencies and last build on line 1 of a source (docs/features/source-codelens.md)
+// Dependencies and last build on line 1 of a source (docs/features/done/source-codelens.md)
 
 import * as vscode from 'vscode';
 import * as path from 'path';
