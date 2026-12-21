@@ -23,7 +23,7 @@ import { SystemCmdExecution } from '../../extension/utilities/SystemCmdExecution
 import { OperationLock } from '../../extension/utilities/OperationLock';
 import { render_template } from '../Templates';
 import { DeploymentConfig } from '../deployment/DeploymentConfig';
-import { CUSTOM_DATA_KEY, DeploymentRecord, IReleaserError, deployment_data, is_object, deployment_of, get_workflows, show_details_url, start_workflow, workflow_choices } from '../../shared/IReleaser';
+import { CUSTOM_DATA_KEY, DeploymentRecord, IReleaserNoAnswer, deployment_data, is_object, deployment_of, get_workflows, show_details_url, start_workflow, workflow_choices } from '../../shared/IReleaser';
 import { StageActions, StatusKind, deployment_overview, is_waiting, status_kind } from '../../shared/IReleaserDeployments';
 import { annotate_build_list } from '../../shared/BuildListView';
 import { DeploymentWatcher } from '../deployment/DeploymentWatcher';
@@ -289,6 +289,8 @@ export class BuildSummary {
       return;
     }
 
+    // Set when the start request is sent: only then may a missing answer mean a created deployment
+    let starting = false;
     try {
       const workflows = await BuildSummary.with_progress(vscode.l10n.t('Loading the workflows of i-Releaser…'), lock_token,
         signal => get_workflows(base, auth_token, signal));
@@ -316,6 +318,7 @@ export class BuildSummary {
       if (!picked)
         return;
 
+      starting = true;
       const record = await BuildSummary.with_progress(vscode.l10n.t('Starting i-Releaser workflow {0}…', picked.label), lock_token,
         signal => start_workflow(base, auth_token, picked.label, deployment_data(compile_list), signal));
 
@@ -331,6 +334,14 @@ export class BuildSummary {
         });
     }
     catch (e: unknown) {
+      if (starting && e instanceof IReleaserNoAnswer) {
+        // i-Releaser got the request (connection closed or timeout): the deployment may exist, so a second start could create it twice
+        logger.error(`Starting the i-Releaser workflow failed: ${e.message}`);
+        show_error(vscode.l10n.t("i-Releaser didn't answer. The deployment may have been created: check i-Releaser before you start the workflow again."), undefined, [
+          { title: vscode.l10n.t('Open i-Releaser'), run: () => vscode.env.openExternal(vscode.Uri.parse(base)) }
+        ]);
+        return;
+      }
       show_error(vscode.l10n.t('Starting the i-Releaser workflow failed'), e);
     }
   }
@@ -381,7 +392,7 @@ export class BuildSummary {
       }
       catch (e: unknown) {
         if (timed_out)
-          throw new IReleaserError(vscode.l10n.t('No answer within 60 seconds'));
+          throw new IReleaserNoAnswer(vscode.l10n.t('No answer within 60 seconds'));
         if (controller.signal.aborted)
           throw new UserCancelledError();
         throw e;

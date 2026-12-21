@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Bugfixes
+* **i-Releaser: start without an answer**: when i-Releaser closed the connection or didn't answer within 60 seconds after *Start i-Releaser workflow*, the message said it wasn't reachable. Now it says that the deployment may have been created and should be checked in i-Releaser before starting again (with *Open i-Releaser*)
+
+
 ## [2.5.1]
 
 ### Changes

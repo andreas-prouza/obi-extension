@@ -6,6 +6,15 @@ import { strip_cmd_logs } from './CompileListLogs';
 /** Failed request. The message is for the user and never contains the token. */
 export class IReleaserError extends Error {}
 
+/**
+ * The request reached i-Releaser, but no answer came: it closed the connection (e.g. a worker that crashed or was
+ * restarted) or didn't answer in time. A POST may have been carried out anyway.
+ */
+export class IReleaserNoAnswer extends IReleaserError {}
+
+// Error codes of fetch (undici) and Node when the other side closes the connection before the answer
+const CONNECTION_CLOSED_CODES = ['UND_ERR_SOCKET', 'UND_ERR_CLOSED', 'ECONNRESET'];
+
 
 /** Deployment started for a build list, stored as custom_data['i-releaser'] in compile-list.json */
 export interface DeploymentRecord {
@@ -75,6 +84,9 @@ async function send(base: string, token: string, method: 'GET' | 'POST', api_pat
     if (signal?.aborted)
       throw e;
     const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : String(e);
+    const code = e instanceof Error && e.cause instanceof Error ? (e.cause as { code?: unknown }).code : undefined;
+    if (typeof code === 'string' && CONNECTION_CLOSED_CODES.includes(code))
+      throw new IReleaserNoAnswer(`${base} closed the connection without an answer (${cause})`);
     throw new IReleaserError(`${base} is not reachable (${cause})`);
   }
 }

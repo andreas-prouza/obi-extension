@@ -837,5 +837,7 @@
   "Workflow added. Commit and push it: every pull request then gets a comment with the objects it builds again.": "Workflow hinzugefügt. Committen und pushen: Jeder Pull Request bekommt dann einen Kommentar mit den Objekten, die er neu erstellt.",
   "The pull request build preview could not be added": "Die Build-Vorschau für Pull Requests konnte nicht hinzugefügt werden",
   "No OBI project on the IBM i yet: the configuration is transferred first.": "Noch kein OBI-Projekt auf der IBM i: Zuerst wird die Konfiguration übertragen.",
-  "Branch build: enter a ticket pattern and a library name to turn it on.": "Branch-Build: Für das Einschalten ein Ticket-Muster und einen Bibliotheksnamen eingeben."
+  "Branch build: enter a ticket pattern and a library name to turn it on.": "Branch-Build: Für das Einschalten ein Ticket-Muster und einen Bibliotheksnamen eingeben.",
+  "i-Releaser didn't answer. The deployment may have been created: check i-Releaser before you start the workflow again.": "i-Releaser hat nicht geantwortet. Das Deployment wurde möglicherweise angelegt: Vor einem neuen Start in i-Releaser prüfen.",
+  "Open i-Releaser": "i-Releaser öffnen"
 }

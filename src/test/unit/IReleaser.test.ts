@@ -1,7 +1,7 @@
 import assert from 'assert';
 import * as http from 'http';
 import { AddressInfo } from 'net';
-import { DeploymentState, IReleaserError, SseParser, base_url, configured_workflows, deployment_data, deployment_of, get_deployment, get_workflows, is_final, parse_deployment, show_details_url, start_workflow, state_changes, watch_state, workflow_choices } from '../../shared/IReleaser';
+import { DeploymentState, IReleaserError, IReleaserNoAnswer, SseParser, base_url, configured_workflows, deployment_data, deployment_of, get_deployment, get_workflows, is_final, parse_deployment, show_details_url, start_workflow, state_changes, watch_state, workflow_choices } from '../../shared/IReleaser';
 
 
 interface Received { method?: string; url?: string; headers: http.IncomingHttpHeaders; body: string }
@@ -105,11 +105,22 @@ suite('i-Releaser client', () => {
   });
 
 
-  test('errors: server not reachable, cancelled request', async () => {
+  test('errors: server not reachable, connection closed without an answer, cancelled request', async () => {
     const ir = await server(() => json(200, []));
     const base = ir.base;
     await ir.close();
-    await assert.rejects(get_workflows(base, 'TOKEN-123'), (e: unknown) => e instanceof IReleaserError && e.message.startsWith(`${base} is not reachable`) && !e.message.includes('TOKEN-123'));
+    await assert.rejects(get_workflows(base, 'TOKEN-123'), (e: unknown) => e instanceof IReleaserError && !(e instanceof IReleaserNoAnswer) && e.message.startsWith(`${base} is not reachable`) && !e.message.includes('TOKEN-123'));
+
+    // Reachable, but the connection is closed without an answer: the request may have been carried out
+    const srv = http.createServer(req => req.socket.destroy());
+    await new Promise<void>(resolve => srv.listen(0, '127.0.0.1', resolve));
+    const closing = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+    try {
+      await assert.rejects(start_workflow(closing, 'TOKEN-123', 'wf', {}), (e: unknown) => e instanceof IReleaserNoAnswer && e.message.startsWith(`${closing} closed the connection without an answer`) && !e.message.includes('TOKEN-123'));
+    }
+    finally {
+      await new Promise(resolve => srv.close(resolve));
+    }
 
     const controller = new AbortController();
     controller.abort();

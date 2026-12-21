@@ -37,14 +37,18 @@ async function deployment_toml(text: string): Promise<void> {
 
 interface Received { method?: string; url?: string; authorization?: string; body: string }
 
-/** Local i-Releaser with two workflows; start_workflow creates deployment 123 */
-async function i_releaser(): Promise<{ url: string; received: Received[]; close: () => Promise<void> }> {
+/** Local i-Releaser with two workflows; start_workflow creates deployment 123. `drop`: requests whose URL starts with it get no answer, the connection is closed */
+async function i_releaser(drop?: string): Promise<{ url: string; received: Received[]; close: () => Promise<void> }> {
   const received: Received[] = [];
   const srv = http.createServer((req, res) => {
     let body = '';
     req.on('data', chunk => body += chunk);
     req.on('end', () => {
       received.push({ method: req.method, url: req.url, authorization: req.headers['authorization'], body: body });
+      if (drop && req.url?.startsWith(drop)) {
+        req.socket.destroy();
+        return;
+      }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       if (req.url === '/api/get_workflows')
         res.end(JSON.stringify([{ name: 'Deploy OBI Build Test' }, { name: 'Deploy OBI Build' }]));
@@ -218,6 +222,36 @@ suite('i-Releaser deployment from the build summary', () => {
     }
     finally {
       await ir.close();
+    }
+  });
+
+
+  test('start: i-Releaser closes the connection without an answer: it may have created the deployment, nothing is stored', async () => {
+    for (const [drop, expected] of [
+      ['/api/start_workflow/', /^i-Releaser didn't answer\. The deployment may have been created: check i-Releaser before you start the workflow again\.$/],
+      ['/api/get_workflows', /^Starting the i-Releaser workflow failed: .* closed the connection without an answer/],
+    ] as const) {
+      const ir = await i_releaser(drop);
+      try {
+        await deployment_toml(`[i-releaser]\nurl = "${ir.url}"\n`);
+        await DeploymentConfig.store_auth_token(ir.url, 'TOKEN-1');
+        sinon.stub(BuildSummary, 'get_compile_list').callsFake(() => completed_list());
+        sinon.stub(vscode.window, 'showQuickPick').callsFake(async items => (items as vscode.QuickPickItem[])[0]);
+        const write = sinon.stub(DirTool, 'write_json');
+        const watch = sinon.stub(DeploymentWatcher, 'watch');
+        const error = sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
+
+        await BuildSummary.start_deployment();
+
+        assert.match(String(error.firstCall?.args[0]), expected, drop);
+        assert.ok(!String(error.firstCall.args[0]).includes('TOKEN-1'));
+        assert.ok(write.notCalled && watch.notCalled, drop);
+      }
+      finally {
+        sinon.restore();
+        sinon.stub(AppConfig, 'attributes_missing').returns(false);
+        await ir.close();
+      }
     }
   });
 
