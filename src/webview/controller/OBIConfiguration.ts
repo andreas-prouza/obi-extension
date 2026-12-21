@@ -503,7 +503,8 @@ export class OBIConfiguration {
     const steps = Array.isArray(section?.['no-lib-steps']) ? section['no-lib-steps'] as unknown[] : [];
     return {
       configured: section !== undefined,
-      enabled: section === undefined || section['enabled'] !== false,
+      // Without the section the feature is off (backend rule): the checkbox must not show it as on
+      enabled: section !== undefined && section['enabled'] !== false,
       ticket_pattern: typeof section?.['ticket-pattern'] === 'string' ? section['ticket-pattern'] : '',
       lib_name: typeof section?.['lib-name'] === 'string' ? section['lib-name'] : '',
       env: Object.entries(env).map(([lib, name]) => `${lib} = ${String(name)}`).join('\n'),
@@ -514,14 +515,18 @@ export class OBIConfiguration {
 
   /**
    * The Branch build fields into the project config. Without a section and without values nothing is written (the
-   * checkbox alone doesn't create one). The edited keys are replaced (a cleared field removes its key), the others
+   * checkbox alone doesn't create one; checked, it gets a warning). The edited keys are replaced (a cleared field removes its key), the others
    * stay. `enabled` is only written as false (true is the default). Spec U1, U2.
    */
   public static merge_branch_build(config: Record<string, unknown>, form: Record<string, unknown>): void {
     const existing = is_plain_object(config['branch-build']) ? config['branch-build'] as Record<string, unknown> : undefined;
     const has_values = OBIConfiguration.BRANCH_BUILD_FIELDS.some(key => form[key] !== undefined);
-    if (!existing && !has_values)
+    if (!existing && !has_values) {
+      // The checkbox alone can't turn the feature on: without ticket pattern and library name builds would stop
+      if (form['enabled'] === true)
+        vscode.window.showWarningMessage(vscode.l10n.t('Branch build: enter a ticket pattern and a library name to turn it on.'));
       return;
+    }
 
     const section: Record<string, unknown> = { ...(existing ?? {}) };
     for (const key of OBIConfiguration.BRANCH_BUILD_FIELDS) {

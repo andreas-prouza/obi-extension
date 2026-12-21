@@ -1,3 +1,12 @@
+## [2.5.1]
+
+### Changes
+* **First transfer without a question**: when a build finds no OBI project on the IBM i, OBI now transfers only the minimum (`.obi/etc`, `.obi/build-output`) without asking and deletes nothing on the IBM i. Before, it asked *Only minimum* / *Transfer all* and deleted the remote folder first. *OBI: Transfer all to remote* still asks ([docs](asserts/docs/getting-started.md#5-first-build))
+
+### Bugfixes
+* **Config page: *Branch build on* couldn't be unchecked**: without a `[branch-build]` section in `app-config.toml` the checkbox showed the feature as on (it is off then), and unchecking it changed nothing. Now it shows the real state; checking it without ticket pattern and library name shows what is missing
+
+
 ## [2.5.0]
 
 ### Changes

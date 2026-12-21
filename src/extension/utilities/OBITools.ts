@@ -226,9 +226,9 @@ export class OBITools {
   public static async check_remote(): Promise<boolean> {
 
     if (! await OBITools.check_remote_basics()) {
-      vscode.window.showWarningMessage(vscode.l10n.t('Missing OBI project on remote system.'));
+      // First transfer: never asks, only the minimum (sources follow with each build), nothing is deleted.
       // Without a successful transfer the build can't run on the IBM i
-      return await OBITools.do_transfer_project_folder(false);
+      return await OBITools.transfer_minimum_first();
     }
 
     return true;
@@ -743,6 +743,33 @@ export class OBITools {
     return false;
   }
 
+
+
+
+  /**
+   * First transfer during a build (no OBI project on the IBM i): uploads `.obi/etc` and the build output folder,
+   * without a question and without deleting the remote folder. Returns true if it worked.
+   */
+  public static async transfer_minimum_first(): Promise<boolean> {
+    try {
+      const config = AppConfig.get_app_config();
+      if (!config.general['remote-base-dir'])
+        throw Error(`Config attribute 'config.general.remote_base_dir' missing`);
+      const local_dir = Workspace.get_workspace();
+      const remote_dir = config.general['remote-base-dir'];
+
+      vscode.window.showInformationMessage(vscode.l10n.t('No OBI project on the IBM i yet: the configuration is transferred first.'));
+      logger.info(`First transfer of ${local_dir}/.obi/etc and ${Constants.BUILD_OUTPUT_DIR} to ${remote_dir}`);
+      await SSH_Tasks.transfer_dir(`${local_dir}/.obi/etc`, `${remote_dir}/.obi/etc`);
+      if (DirTool.dir_exists(path.join(local_dir, Constants.BUILD_OUTPUT_DIR)))
+        await SSH_Tasks.transfer_dir(`${local_dir}/${Constants.BUILD_OUTPUT_DIR}`, `${remote_dir}/${Constants.BUILD_OUTPUT_DIR}`);
+      return true;
+    }
+    catch (e: unknown) {
+      show_error(vscode.l10n.t('Transfer to the IBM i failed'), e);
+      return false;
+    }
+  }
 
 
 

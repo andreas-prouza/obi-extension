@@ -120,12 +120,14 @@ See [Sources](sources.md) for working with sources in the extension.
 2. Select **All changes** and click **Preview build**. The build summary lists all new and changed sources.
 3. Click **Run build** and confirm.
 
-On the first build, OBI detects that the project is missing on IBM i and offers **Transfer all** (also available in the Command Palette as **OBI: Transfer all to remote**):
+On the first build, OBI detects that the project is missing on IBM i and transfers only the minimum, without asking: `.obi/etc` and `.obi/build-output`. Sources are transferred with each build anyway. Nothing on the IBM i is deleted.
 
-* **Only minimum**: transfers only `.obi/etc` and `.obi/build-output`. Sources are transferred with each build anyway.
-* **Transfer all**: transfers the whole project folder (without `.git`, `.vscode` and similar).
+To copy the whole project folder (without `.git`, `.vscode` and similar), run **OBI: Transfer all to remote** from the Command Palette:
 
-> ⚠️ **Both options delete the remote project folder first.**
+* **Only minimum**: transfers only `.obi/etc` and `.obi/build-output`.
+* **Transfer all**: transfers the whole project folder.
+
+> ⚠️ **Both options of this command delete the remote project folder first.**
 > You get a second confirmation showing the absolute folder on the IBM i. OBI refuses to delete system folders, your home directory (or a folder containing it) and folders directly below `/`, and asks again if the folder doesn't contain an OBI project (`.obi/etc/app-config.toml`).
 
 More about building in [Building](building.md).

@@ -141,7 +141,6 @@
   "Missing deployment config": "Missing deployment config",
   "Missing home directory {0}. Create it?": "Missing home directory {0}. Create it?",
   "Missing HTTP auth token for i-Releaser. Please check the configuration.": "Missing HTTP auth token for i-Releaser. Please check the configuration.",
-  "Missing OBI project on remote system.": "Missing OBI project on remote system.",
   "Missing source dependencies": "Missing source dependencies",
   "Missing {0}. Create it with the PATH to the open source packages (/QOpenSys/pkgs/bin)?": "Missing {0}. Create it with the PATH to the open source packages (/QOpenSys/pkgs/bin)?",
   "Name of source filter": "Name of source filter",
@@ -836,5 +835,7 @@
   "Replace": "Replace",
   "{0} already exists. Replace it?": "{0} already exists. Replace it?",
   "Workflow added. Commit and push it: every pull request then gets a comment with the objects it builds again.": "Workflow added. Commit and push it: every pull request then gets a comment with the objects it builds again.",
-  "The pull request build preview could not be added": "The pull request build preview could not be added"
+  "The pull request build preview could not be added": "The pull request build preview could not be added",
+  "No OBI project on the IBM i yet: the configuration is transferred first.": "No OBI project on the IBM i yet: the configuration is transferred first.",
+  "Branch build: enter a ticket pattern and a library name to turn it on.": "Branch build: enter a ticket pattern and a library name to turn it on."
 }

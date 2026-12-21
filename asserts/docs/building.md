@@ -414,12 +414,14 @@ Other entries of the file are kept. If the file is not valid JSON, nothing is wr
 
 ### Transfer all
 
-Command Palette: **OBI: Transfer all to remote**. It is also offered when a build finds no project on IBM i. Copies the project to the IFS folder configured as *remote ifs path*:
+Command Palette: **OBI: Transfer all to remote**. Copies the project to the IFS folder configured as *remote ifs path*:
 
 * **Only minimum**: `.obi/etc` and `.obi/build-output`
-* **Yes**: the whole project folder (without `.git`, `.vscode`, `.gitignore`, `*.pyc`, ...)
+* **Transfer all**: the whole project folder (without `.git`, `.vscode`, `.gitignore`, `*.pyc`, ...)
 
 > ⚠️ Both options **delete the remote project folder first**. A second dialog shows the folder and asks for confirmation.
+
+When a build finds no project on IBM i, OBI transfers only the minimum (`.obi/etc` and `.obi/build-output`) without asking and without deleting anything; the sources follow with the build.
 
 ### Get last build results from IBM i
 

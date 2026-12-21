@@ -352,9 +352,14 @@ suite('Branch build', () => {
     const section = () => DirTool.read_toml_strict<Record<string, Record<string, unknown>>>(project_file())?.['branch-build'];
     const save = (form: Record<string, unknown>) => OBIConfiguration.save_config(false, Workspace.get_workspace_uri(), { 'branch-build': form });
 
-    // Only the checkbox (always sent): no section is created
+    // Only the checkbox (always sent): no section is created; checked, a warning says what is missing
+    save({ enabled: false });
+    assert.strictEqual(section(), undefined);
+    assert.ok(warning.notCalled);
     save({ enabled: true });
     assert.strictEqual(section(), undefined);
+    assert.match(String(warning.firstCall.args[0]), /enter a ticket pattern/);
+    warning.resetHistory();
 
     save({ enabled: true, 'ticket-pattern': '(?i)\\bproj[-_](\\d+)', 'lib-name': '#$(ENV)_$(TICKET)', env: { aaobj: 'AA', aadta: 'AA' }, 'no-lib-steps': ['global.cmds.skip'] });
     let saved = section();
@@ -382,9 +387,28 @@ suite('Branch build', () => {
     on();
     const context = { secrets: { get: async () => undefined }, workspaceState: { get: () => undefined } } as unknown as vscode.ExtensionContext;
     const html: string = await OBIConfiguration['generate_html'](context, vscode.Uri.file(Constants.EXTENSION_ROOT), fake_webview);
+    assert.match(html, /id="project\|branch-build\|enabled" checked/, 'on with the section');
     // The backslash as &#92;: the browser shows it as \\
     assert.match(html, /id="project\|branch-build\|ticket-pattern" type="text" value="\(\?i\)&#92;bproj\[-_\]\(&#92;d\+\)"/);
     assert.match(html, /<textarea [^>]*id="project\|branch-build\|env"[^>]*>prouzalib = PZ<\/textarea>/);
     assert.ok(!html.includes('user|branch-build|'), 'not in the user tab');
+  });
+
+
+  test('U1: the checkbox shows the feature as off without the section and with enabled = false, and can be unchecked', async () => {
+    assert.strictEqual(OBIConfiguration.branch_build_fields({}).enabled, false, 'no section: off');
+    assert.strictEqual(OBIConfiguration.branch_build_fields({ 'branch-build': { 'ticket-pattern': 'x(\\d+)' } }).enabled, true);
+    assert.strictEqual(OBIConfiguration.branch_build_fields({ 'branch-build': { enabled: false } }).enabled, false);
+
+    on();
+    sinon.stub(ProjectState, 'update').resolves();
+    sinon.stub(OBITools, 'check_local_obi');
+    sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
+    sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
+    const fields = OBIConfiguration.branch_build_fields(AppConfig.get_project_app_config(Workspace.get_workspace_uri()) as unknown as Record<string, unknown>);
+    assert.strictEqual(fields.enabled, true);
+    OBIConfiguration.save_config(false, Workspace.get_workspace_uri(), { 'branch-build': { enabled: false, 'ticket-pattern': fields.ticket_pattern, 'lib-name': fields.lib_name } });
+    assert.strictEqual(OBIConfiguration.branch_build_fields(AppConfig.get_project_app_config(Workspace.get_workspace_uri()) as unknown as Record<string, unknown>).enabled, false);
+    assert.strictEqual(BranchBuild.is_active(), false);
   });
 });
