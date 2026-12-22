@@ -51,6 +51,13 @@
     </svg>`;
 
 
+  /** The icon of OBI in VS Code (asserts/icons/obi.svg): activity bar and the tabs of its pages */
+  const OBI_ICON = `
+    <svg class="obi-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="10" y="0" width="4" height="2" rx="0.75"/><rect x="1" y="3" width="22" height="7" rx="1.5"/><rect x="9" y="11" width="6" height="13" rx="1.5"/>
+    </svg>`;
+
+
   // ---------------------------------------------------------------- animation presets
 
   const fx = {
@@ -198,13 +205,13 @@
   /** file: source file (folder), name: member, text: description, level: build level (0 = not part of the build) */
   const SOURCES = [
     { key: 'logger', file: 'qrpglesrc', name: 'logger.sqlrpgle.srvpgm', text: 'Logger service', level: 1, cmds: 5 },
-    { key: 'testlog', file: 'qrpglesrc', name: 'testlog.rpgle.pgm', text: 'Test for logger', level: 2, cmds: 3 },
+    { key: 'testlog', file: 'qrpglesrc', name: 'testlog.rpgle.pgm', text: 'Test for logger', level: 2, cmds: 2 },
     { key: 'testmod', file: 'qrpglesrc', name: 'testmod.rpgle.srvpgm', text: 'Test module', level: 2, cmds: 5 },
     { key: 'errhdlsql', file: 'qrpglesrc', name: 'errhdlsql.sqlrpgle.srvpgm', text: 'SQL error handler', level: 2, cmds: 5 },
     { key: 'date', file: 'qrpglesrc', name: 'date.sqlrpgle.srvpgm', text: 'Date functions', level: 2, cmds: 5 },
-    { key: 'testlog2', file: 'qrpglesrc', name: 'testlog2.sqlrpgle.pgm', text: 'Test for logger (SQL)', level: 3, cmds: 3 },
-    { key: 'testsqlerr', file: 'qrpglesrc', name: 'testsqlerr.sqlrpgle.pgm', text: 'Test SQL errors', level: 3, cmds: 3 },
-    { key: 'errhdlsqlp', file: 'qrpglesrc', name: 'errhdlsqlp.sqlrpgle.pgm', text: 'Test for SQL error handler', level: 3, cmds: 3 },
+    { key: 'testlog2', file: 'qrpglesrc', name: 'testlog2.sqlrpgle.pgm', text: 'Test for logger (SQL)', level: 3, cmds: 2 },
+    { key: 'testsqlerr', file: 'qrpglesrc', name: 'testsqlerr.sqlrpgle.pgm', text: 'Test SQL errors', level: 3, cmds: 2 },
+    { key: 'errhdlsqlp', file: 'qrpglesrc', name: 'errhdlsqlp.sqlrpgle.pgm', text: 'Test for SQL error handler', level: 3, cmds: 2 },
     { key: 'hello', file: 'qrpglesrc', name: 'hello.rpgle.pgm', text: 'Hello world', level: 0 },
     { key: 'cpysrc2ifs', file: 'qrpglesrc', name: 'cpysrc2ifs.sqlrpgle.pgm', text: 'Copy source members to the IFS', level: 0 },
     { key: 'testcl', file: 'qcllesrc', name: 'testcl.clle.pgm', text: 'Test CL program', level: 0 },
@@ -228,11 +235,12 @@
 
   // ---------------------------------------------------------------- VS Code: window
 
-  const ACTIVITY = ['files', 'search', 'source-control', 'debug-alt', 'extensions', 'code'];
+  const ACTIVITY = ['files', 'search', 'source-control', 'debug-alt', 'extensions', 'obi'];
 
   /**
    * A VS Code window. Sizes are those of VS Code (13px font); `zoom` enlarges it for the video.
-   * panes: HTML of the side bar views; tabs: [{ label, icon?, active?, id? }]; editor: HTML; overlays: HTML above everything.
+   * panes: HTML of the side bar views; tabs: [{ label, icon? ('obi': the OBI icon), deco? (decorations, e.g. 'M, B'), active?, id? }];
+   * editor: HTML; overlays: HTML above everything.
    */
   function vscode_window({ zoom = 1.35, width, height, side = 280, panes = '', tabs = [], editor = '', panel = '', overlays = '', status = '' }) {
     return html(`
@@ -244,7 +252,7 @@
         </div>
         <div class="vsc-body">
           <div class="vsc-activity">
-            ${ACTIVITY.map(name => `<span class="${name === 'code' ? 'active' : ''}">${icon(name)}</span>`).join('')}
+            ${ACTIVITY.map(name => (name === 'obi' ? `<span class="active">${OBI_ICON}</span>` : `<span>${icon(name)}</span>`)).join('')}
             <span class="spacer"></span><span>${icon('account')}</span><span>${icon('settings-gear')}</span>
           </div>
           <div class="vsc-side"><div class="vsc-side-inner">
@@ -263,13 +271,15 @@
   }
 
   function tab_html(tab) {
-    return `<span class="vsc-tab ${tab.active ? 'active' : ''}" ${tab.id ? `data-tab="${tab.id}"` : ''}>${tab.icon ? icon(tab.icon, 'tab-icon') : ''}<span>${esc(tab.label)}</span>${icon('close', 'tab-close')}</span>`;
+    const glyph = tab.icon === 'obi' ? `<span class="tab-icon tab-obi">${OBI_ICON}</span>` : tab.icon ? icon(tab.icon, 'tab-icon') : '';
+    // Decorations (git M, OBI B = build needed) colour the label like in the explorer
+    return `<span class="vsc-tab ${tab.active ? 'active' : ''} ${tab.deco ? 'decorated' : ''}" ${tab.id ? `data-tab="${tab.id}"` : ''}>${glyph}<span>${esc(tab.label)}</span>${tab.deco ? `<span class="tab-deco">${esc(tab.deco)}</span>` : ''}${icon('close', 'tab-close')}</span>`;
   }
 
   /** The status bar item of OBI in all the states the video shows; `data-state` picks one (see states). */
   const OBI_STATUS = `
     <span data-s="idle">${icon('server-environment')}default</span>
-    <span data-s="changes">${icon('sync', 'spin')}Show changes…</span>
+    <span data-s="changes">${icon('sync', 'spin')}Preview build…</span>
     <span data-s="build">${icon('sync', 'spin')}Run build…</span>
     <span data-s="failed">${icon('server-environment')}default&nbsp;&nbsp;${icon('error')}1 failed</span>
     <span data-s="ok">${icon('server-environment')}default&nbsp;&nbsp;${icon('check')}10:40</span>`;
@@ -328,36 +338,36 @@
   }
 
   /**
-   * The OBI Build view (asserts/templates/controller/index.html): what to build, Run build / Show changes, while
+   * The OBI Build view (asserts/templates/controller/index.html): what to build, Run build / Preview build, while
    * something runs its name, time and Cancel (class `is-running` on .view-body, see run_clock), the profile, the last build.
-   * last: { kind: 'failed' | 'success', text }
+   * last: { kind: 'failed' | 'success' | 'open', text }
    */
   function controller_pane({ run_all = true, profile = 'Default User Config', current = 'logger.sqlrpgle.srvpgm', last = null } = {}) {
     const option = (value, glyph, label) =>
       `<span class="seg-option" data-value="${value}" aria-checked="${(value === 'all') === run_all}">${icon(glyph)}${label}</span>`;
     return pane({
-      id: 'controller', name: 'OBI Build', actions: ['extensions', 'symbol-class', 'rocket', 'globe', 'settings-gear'],
+      id: 'controller', name: 'OBI Build', actions: ['extensions', 'checklist', 'symbol-class', 'rocket', 'globe', 'settings-gear'],
       body: `
         <div class="view-body">
           <div class="seg" data-value="${run_all ? 'all' : 'single'}">${option('single', 'file', 'Current source')}${option('all', 'files', 'All changes')}</div>
           <div class="current-source">${icon('file-code')}<span>${esc(current)}</span></div>
           <div class="view-actions">
             <span class="btn full" data-btn="run">${icon('run-all')}Run build</span>
-            <span class="btn secondary full" data-btn="list">${icon('checklist')}Show changes</span>
+            <span class="btn secondary full" data-btn="list">${icon('checklist')}Preview build</span>
           </div>
           <div class="run-box">
-            <div class="run-line">${icon('sync', 'spin')}<span class="run-label">Show changes</span><span class="spacer"></span><span class="obi-muted run-time">0:00</span></div>
+            <div class="run-line">${icon('sync', 'spin')}<span class="run-label">Preview build</span><span class="spacer"></span><span class="obi-muted run-time">0:00</span></div>
             <div class="run-bar"><i></i></div>
             <span class="btn secondary full">${icon('debug-stop')}Cancel</span>
           </div>
-          <div class="view-caption">Use profile</div>
+          <div class="view-caption">Using profile</div>
           <div class="profile-row">
             <span class="obi-select dropdown" data-btn="profile"><span class="dropdown-value">${esc(profile)}</span>${icon('chevron-down')}</span>
             <span class="icon-btn">${icon('add')}</span>
-            <span class="icon-btn">${icon('trash')}</span>
+            <span class="icon-btn ${profile === 'Default User Config' ? 'is-disabled' : ''}">${icon('trash')}</span>
           </div>
           <div class="last-build" ${last ? '' : 'hidden'}>
-            ${icon(last?.kind === 'failed' ? 'error' : 'pass', last?.kind === 'failed' ? 'obi-failed' : 'obi-passed')}
+            ${{ failed: icon('error', 'obi-failed'), success: icon('pass', 'obi-passed'), open: icon('circle-large-outline', 'obi-muted') }[last?.kind ?? 'success']}
             <span class="last-text">${esc(last?.text ?? '')}</span><span class="spacer"></span><a>Open</a>
           </div>
         </div>`,
@@ -391,8 +401,14 @@
     });
   }
 
+  function packages_pane({ collapsed = true, body = '' } = {}) {
+    return pane({ id: 'packages', name: 'Build packages', collapsed, actions: ['add', 'filter', 'archive', 'refresh'], body });
+  }
+
+  const HISTORY_ACTIONS = ['search', 'package', 'references', 'graph', 'clear-all'];
+
   function history_pane({ collapsed = true, body = '' } = {}) {
-    return pane({ id: 'history', name: 'Build history', collapsed, actions: ['search', 'references', 'clear-all'], body });
+    return pane({ id: 'history', name: 'Build history', collapsed, actions: HISTORY_ACTIONS, body });
   }
 
   function releaser_pane({ collapsed = true, body = '' } = {}) {
@@ -403,9 +419,10 @@
   // ---------------------------------------------------------------- VS Code: editor contents
 
   /** A source in the editor. lines: HTML per line (use the spans k = keyword, s = string, c = comment, v = variable, n = number). */
-  function code_editor(lines, { changed = [] } = {}) {
+  function code_editor(lines, { changed = [], lens = '' } = {}) {
     return `
       <div class="code">
+        ${lens ? `<div class="code-lens">${lens}</div>` : ''}
         ${lines.map((line, index) => `
           <div class="code-line ${changed.includes(index + 1) ? 'changed' : ''}"><span class="code-no">${index + 1}</span><span class="code-text">${line || '&nbsp;'}</span></div>`).join('')}
       </div>`;
@@ -429,6 +446,14 @@
     '<span class="k">end-proc</span>;',
   ];
 
+  /** The CodeLens of OBI above a source (src/webview/codelens/SourceCodeLens.ts) */
+  function source_lens({ used_by, depends_on, built }) {
+    return [
+      `${icon('references')}Used by ${used_by}`, `${icon('type-hierarchy-sub')}Depends on ${depends_on}`,
+      `${icon('check')}Built ${built}`, `${icon('run')}Preview build`,
+    ].map(part => `<span>${part}</span>`).join('<i class="lens-sep">|</i>');
+  }
+
   /** A status pill of the build summary; `key` names it for the scenes (data-st) */
   const status_pill = (status, key = '') => `<span class="status-pill ${status.replace(' ', '_')}" ${key ? `data-st="${key}"` : ''}>${status}</span>`;
 
@@ -449,8 +474,9 @@
 
   /**
    * The build summary (asserts/templates/show_changes/index.html).
-   * Before the build all sources are "new"; class `built` on .summary shows the counts after it (the scene changes the pills).
-   * done: all succeeded; the page then offers the i-Releaser workflow instead of "Run build" and has the deployment card
+   * Before the build all sources are "new"; class `built` on .summary shows the counts after it (the scene changes the pills)
+   * and the buttons after a build with a failure: "Continue build" (skips what succeeded) and "Rerun build".
+   * done: all succeeded; the page then offers "Rerun build" and the i-Releaser workflow and has the deployment card
    * (shown with class `deployed`, see ir_card).
    */
   function summary_page({ done = false, created = '11/13/2026, 9:40:12 AM' } = {}) {
@@ -460,6 +486,10 @@
       success: list.filter(item => result_of(item, done) === 'success').length,
     });
     const tile_item = item => `<li>${icon('file-code')}<a><span class="path-lib">${LIB}/${item.file}/</span>${item.name}</a></li>`;
+    // Why a source is in the build list (BuildSummary.reason_view): the changed one, the others because of it
+    const reason = item => (item.key === 'logger'
+      ? '<span class="build-reason reason-changed">changed</span>'
+      : `<span class="build-reason reason-dependent"><button type="button" class="reason-link">← ${source('logger').name}</button></span>`);
     const changed = items.filter(item => item.key === 'logger');
     const dependent = items.filter(item => item.key !== 'logger');
     const tile = (id, glyph, label, list) => `
@@ -484,7 +514,7 @@
         ${sources.map(item => `
           <tr class="src-row" data-src="${item.key}">
             <td class="col-check"><input type="checkbox" class="obi-check" checked></td>
-            <td><span class="object">${icon('file-code')}<a><span class="path-lib">${LIB} / ${item.file} / </span><b>${item.name}</b></a></span></td>
+            <td><span class="object">${icon('file-code')}<a><span class="path-lib">${LIB} / ${item.file} / </span><b>${item.name}</b></a></span>${reason(item)}</td>
             <td class="col-status">${status_pill(done ? 'success' : 'new', item.key)}</td>
             <td class="col-cmds"><span class="cmds-toggle">${item.cmds} commands${icon('chevron-right')}</span></td>
           </tr>
@@ -501,9 +531,13 @@
             <span class="spacer"></span>
             <div class="page-actions">
               ${done
-                ? `<span class="btn" data-btn="start-workflow">${icon('rocket')}Start i-Releaser workflow</span>`
-                : `<span class="btn" data-btn="run-build">${icon('run-all')}Run build</span>`}
+                ? `<span class="btn secondary">${icon('debug-restart')}Rerun build</span><span class="btn" data-btn="start-workflow">${icon('rocket')}Start i-Releaser workflow</span>`
+                : `<span class="btn before" data-btn="run-build">${icon('run-all')}Run build</span>
+                   <span class="btn after" title="Commands that succeeded are skipped">${icon('run-all')}Continue build</span>
+                   <span class="btn secondary after">${icon('debug-restart')}Rerun build</span>`}
               <span class="btn secondary">${icon('add')}Add source</span>
+              <span class="btn secondary">${icon('package')}Add to build package</span>
+              <span class="icon-btn">${icon('sync')}</span>
               <span class="icon-btn">${icon('json')}</span>
               <span class="icon-btn">${icon('output')}</span>
             </div>
@@ -511,16 +545,23 @@
           <div class="page-meta">
             <span>${icon('history')}${created}</span>
             <span>${icon('remote')}${PROJECT.user}@${PROJECT.host}</span>
+            <span class="status-pill profile">${icon('person')}default</span>
             <span>${icon('folder')}${PROJECT.remote_dir}</span>
             <span>${icon('git-branch')}main · ${done ? '7c41e0b' : '3f9c2a1'}</span>
           </div>
           ${done ? ir_card() : ''}
-          <div class="tiles">
-            ${tile('new', 'diff-added', 'New sources', [])}
-            ${tile('changed', 'diff-modified', 'Changed sources', changed)}
-            ${tile('dependent', 'references', 'Dependent objects', dependent)}
-          </div>
-          <div class="section-head"><h2>Build list</h2><span class="obi-muted">${plural(items.length, 'object')} · 3 levels</span></div>
+          <details class="section-details" open>
+            <summary class="section-head">
+              ${icon('chevron-right', 'section-chevron')}<h2>Sources</h2>
+              <span class="section-counts obi-muted"><span>${icon('diff-added')}0</span><span>${icon('diff-modified')}${changed.length}</span><span>${icon('references')}${dependent.length}</span></span>
+            </summary>
+            <div class="tiles">
+              ${tile('new', 'diff-added', 'New sources', [])}
+              ${tile('changed', 'diff-modified', 'Changed sources', changed)}
+              ${tile('dependent', 'references', 'Dependent objects', dependent)}
+            </div>
+          </details>
+          <div class="section-head" data-head="build-list"><h2>Build list</h2><span class="obi-muted">${plural(items.length, 'object')} · 3 levels</span></div>
           <table class="build-list">
             <thead><tr><th class="col-check"></th><th>object</th><th class="col-status">status</th><th class="col-cmds">commands</th></tr></thead>
             <tbody>${levels}</tbody>
@@ -545,9 +586,8 @@
     return `
       <tr class="cmds-row is-failed" data-cmds="testsqlerr"><td colspan="4">
         ${cmd('09:41:26.358', 'success', "CHGATR OBJ('src/prouzalib/qrpglesrc/testsqlerr.sqlrpgle.pgm') ATR(*CCSID) VALUE(1208)", ['Joblog'])}
-        ${cmd('09:41:27.698', 'failed', 'liblist -a prouzat1 ; CRTSQLRPGI OBJ(PROUZAT1/TESTSQLERR) SRCSTMF(...)', ['Joblog', 'Spool', 'Error'],
-          "liblist -a prouzat1\nCRTSQLRPGI OBJ(PROUZAT1/TESTSQLERR) SRCSTMF('src/prouzalib/qrpglesrc/testsqlerr.sqlrpgle.pgm') OBJTYPE(*PGM)")}
-        ${cmd('not run', 'new', 'liblist -a prouzat1 ; CRTPGM PGM(PROUZAT1/TESTSQLERR)', [])}
+        ${cmd('09:41:27.698', 'failed', "liblist -a 'prouzalib' ; liblist -a 'QGPL' ; CRTSQLRPGI OBJ(prouzalib/testsqlerr) SRCSTMF(...)", ['Joblog', 'Spool', 'Error'],
+          "liblist -a 'prouzalib' 2> /dev/null\nliblist -a 'QGPL' 2> /dev/null\ncl -v \"CRTSQLRPGI OBJ(prouzalib/testsqlerr) SRCSTMF('src/prouzalib/qrpglesrc/testsqlerr.sqlrpgle.pgm')\"")}
       </td></tr>`;
   }
 
@@ -647,8 +687,9 @@
   window.UI = {
     html, esc, icon, rect, fx, head, show_head, hide_head, Cursor, callout, show_callout, hide_callout, background, chapters,
     LOGO, LIB, SOURCES, PROJECT, source, built,
-    vscode_window, status_bar, states, spin, pane, row, controller_pane, run_clock, filters_pane, history_pane, releaser_pane,
-    code_editor, LOGGER_SOURCE, status_pill, summary_page, ir_stage, problems_panel, quick_pick, toast,
+    OBI_ICON, HISTORY_ACTIONS,
+    vscode_window, status_bar, states, spin, pane, row, controller_pane, run_clock, filters_pane, packages_pane, history_pane, releaser_pane,
+    code_editor, source_lens, LOGGER_SOURCE, status_pill, summary_page, ir_stage, problems_panel, quick_pick, toast,
   };
 
 })();

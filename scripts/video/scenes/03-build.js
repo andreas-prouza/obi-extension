@@ -1,5 +1,5 @@
 'use strict';
-// In VS Code: the build list (Show changes), then the build and its results in the build summary and the Problems view.
+// In VS Code: the build list (Preview build), then the build and its results in the build summary and the Problems view.
 
 window.SCENES.push({
   id: 'build',
@@ -12,16 +12,16 @@ window.SCENES.push({
     const ZOOM = 1.35, SIDE = 264;
 
     const heads = [
-      head({ eyebrow: 'In VS Code', title: 'See what will be built — before you build.', sub: '<em>Show changes</em> lists what changed, what depends on it, and the order of the build.' }),
+      head({ eyebrow: 'In VS Code', title: 'See what will be built — before you build.', sub: '<em>Preview build</em> lists what changed, what depends on it, and the order of the build.' }),
       head({ eyebrow: 'Build summary', title: 'Every result comes back to you.', sub: 'Status, commands, joblogs, spool files and compile errors — for every object, right in VS Code.' }),
     ];
     scene.append(...heads);
 
     const win = UI.vscode_window({
       zoom: ZOOM, width: 1640, height: 768, side: SIDE,
-      panes: UI.controller_pane() + UI.filters_pane({ selected: 'logger' }) + UI.history_pane() + UI.releaser_pane(),
-      tabs: [{ label: 'logger.sqlrpgle.srvpgm', icon: 'file-code', id: 'source' }, { label: 'Build summary', id: 'summary' }],
-      editor: UI.code_editor(UI.LOGGER_SOURCE, { changed: [8, 12, 13] }) + UI.summary_page(),
+      panes: UI.controller_pane() + UI.filters_pane({ selected: 'logger' }) + UI.packages_pane() + UI.history_pane() + UI.releaser_pane(),
+      tabs: [{ label: 'logger.sqlrpgle.srvpgm', icon: 'file-code', deco: 'M, B', id: 'source' }, { label: 'Build summary', icon: 'obi', id: 'summary' }],
+      editor: UI.code_editor(UI.LOGGER_SOURCE, { changed: [8, 12, 13], lens: UI.source_lens({ used_by: 7, depends_on: 2, built: '2 days ago' }) }) + UI.summary_page(),
       panel: UI.problems_panel(),
       status: UI.status_bar(),
     });
@@ -44,7 +44,7 @@ window.SCENES.push({
     const changed_line = rect(win.querySelectorAll('.code-line')[12].querySelector('.code-text'));
     const changed_box = rect(q('[data-tile=changed] .tile-list a'));
     const dependent_box = rect(q('[data-tile=dependent] .tile-count'));
-    const scroll_details = (rect(q('.section-head')).y - editor_top - 12) / ZOOM;
+    const scroll_details = (rect(q('[data-head=build-list]')).y - editor_top - 12) / ZOOM;
 
     scroller.style.transform = `translateY(${-scroll_details}px)`;
     const levels = rect(q('tr.level-row[data-level="2"] .level-head .obi-muted'));
@@ -70,7 +70,7 @@ window.SCENES.push({
       one: callout(scene, { x: changed_box.cx, y: changed_box.b + 6, text: '1 changed source', side: 'down', color: 'amber', length: 40 }),
       seven: callout(scene, { x: dependent_box.x + 30, y: dependent_box.cy, text: '+ 7 objects that depend on it', side: 'right', length: 40 }),
       order: callout(scene, { x: levels.r + 16, y: levels.cy, text: 'In build order, level by level', side: 'right', length: 70 }),
-      logs: callout(scene, { x: buttons.cx, y: buttons.b - 3, text: 'Joblog, spool file and errors of every command', side: 'down', length: 118, shift: -165 }),
+      logs: callout(scene, { x: buttons.cx, y: buttons.b - 3, text: 'Joblog, spool file and errors of every command', side: 'down', length: 255, shift: -165 }),
       problems: callout(scene, { x: problem.r + 14, y: problem.cy, text: 'Compile errors land in the Problems view', side: 'right', color: 'red', length: 60 }),
     };
 
@@ -78,20 +78,20 @@ window.SCENES.push({
     const press = (button, at) => tl.cls(button, 'pressed', at, at + 0.25);
 
 
-    // ================================================================ A: Show changes
+    // ================================================================ A: Preview build
     show_head(tl, heads[0], t0 + 0.25);
     tl.to(win, { opacity: [0, 1], translate: ['0 70px', '0 0'], scale: [0.975, 1] }, t0 + 0.7, 1.0);
 
     show_callout(tl, notes.changed, t0 + 2.0);
     hide_callout(tl, notes.changed, t0 + 3.7);
 
-    // Click "Show build list"
+    // Click "Preview build"
     cursor.show(tl, t0 + 3.3);
     const at_list = cursor.move(tl, q('[data-btn=list]'), t0 + 3.4, 0.9);
     cursor.click(tl, at_list + 0.05);
     press(q('[data-btn=list]'), at_list + 0.1);
     const opened = at_list + 1.0;
-    UI.run_clock(tl, view, at_list + 0.15, opened, 'Show changes');
+    UI.run_clock(tl, view, at_list + 0.15, opened, 'Preview build');
 
     // The build summary opens next to the source
     tl.cls(q('[data-tab=source]'), 'active', -1, opened);

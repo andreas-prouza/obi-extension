@@ -106,8 +106,8 @@ window.SCENES.push({
 
     const win = UI.vscode_window({
       zoom: ZOOM, width: 1640, height: 768, side: 318,
-      panes: UI.controller_pane({ last: { kind: 'success', text: 'Last build 10:40 AM · all 8 built' } }) + UI.filters_pane({ collapsed: true }) + UI.history_pane() + UI.releaser_pane({ collapsed: false, body: deployment_rows }),
-      tabs: [{ label: 'logger.sqlrpgle.srvpgm', icon: 'file-code' }, { label: 'Build summary', active: true }],
+      panes: UI.controller_pane({ last: { kind: 'success', text: 'Last build 10:40 AM · all 8 built' } }) + UI.filters_pane({ collapsed: true }) + UI.packages_pane() + UI.history_pane() + UI.releaser_pane({ collapsed: false, body: deployment_rows }),
+      tabs: [{ label: 'logger.sqlrpgle.srvpgm', icon: 'file-code' }, { label: 'Build summary', icon: 'obi', active: true }],
       editor: UI.summary_page({ done: true, created: '11/13/2026, 10:40:12 AM' }),
       overlays: UI.quick_pick({
         title: `Start i-Releaser workflow (${PROJECT.releaser})`, placeholder: 'Workflow for this build list',

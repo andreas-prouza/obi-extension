@@ -37,7 +37,7 @@ window.SCENES.push({
       </div>`;
     const config = part('OBI configuration', `
       <div class="config-page">
-        <div class="config-head"><b>Connection</b><span class="spacer"></span><span class="btn small">${icon('save')}Save</span></div>
+        <div class="config-head"><b>Connection</b><span class="spacer"></span><span class="btn secondary small test-btn">${icon('plug')}Test connection</span><span class="btn small">${icon('save')}Save</span></div>
         ${field('Remote host', PROJECT.host)}
         ${field('User', PROJECT.user)}
         ${field('Project folder in the IFS', PROJECT.remote_dir)}
@@ -46,7 +46,7 @@ window.SCENES.push({
     const STEPS = [
       { name: 'Install the backend', desc: 'Clone OBI into the IFS of your IBM i and run its setup script.', ui: terminal },
       { name: 'Initialize the project', desc: 'Open your project folder in VS Code and click <b>Initialize OBI Project</b>.', ui: welcome },
-      { name: 'Configure the connection', desc: 'Remote host, user and the path in the IFS. Then: <b>Run build</b>.', ui: config },
+      { name: 'Configure the connection', desc: 'Remote host, user and the path in the IFS. <b>Test connection</b>, then: <b>Run build</b>.', ui: config },
     ];
 
     const head_el = head({ eyebrow: 'Get started', title: 'Up and running in three steps' });

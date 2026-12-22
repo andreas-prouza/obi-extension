@@ -181,6 +181,11 @@
   font-size: 24px;
 }
 
+.vsc-activity .obi-icon {
+  width: 24px;
+  height: 24px;
+}
+
 .vsc-side {
   flex: none;
   display: flex;
@@ -410,6 +415,26 @@
   color: #519aba;
 }
 
+.vsc-tab .tab-obi {
+  display: flex;
+  color: #3a8ee6;
+}
+
+.vsc-tab .tab-obi .obi-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Decorations of a file (git M, OBI B): label and letters in the colour of a modified file */
+.vsc-tab.decorated > span:not(.tab-icon) {
+  color: #e2c08d;
+}
+
+.vsc-tab .tab-deco {
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .vsc-tab .tab-close {
   font-size: 14px;
   opacity: 0;
@@ -442,6 +467,33 @@
 .code-line {
   display: flex;
   white-space: pre;
+}
+
+/* CodeLens of OBI above the first line */
+.code-lens {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding-left: 55px;
+  font: 400 11.5px/18px var(--sans);
+  color: #999;
+  white-space: nowrap;
+}
+
+.code-lens > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.code-lens .codicon {
+  font-size: 12px;
+}
+
+.code-lens .lens-sep {
+  font-style: normal;
+  color: #555;
 }
 
 .code-no {
@@ -1022,4 +1074,28 @@
 .field.focus .obi-input {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: -1px;
+}
+
+
+/* A button the page shows disabled (the default profile cannot be deleted) */
+.icon-btn.is-disabled {
+  opacity: .4;
+}
+
+.config-head .test-btn {
+  margin-right: 6px;
+}
+
+/* Pages of the extension shown on their own (dependency graph, build statistics): the padding of their <body> */
+.shot-page {
+  padding: 4px 20px 16px;
+  background: var(--vscode-editor-background);
+}
+
+/* A native <select> of a page, drawn as a span */
+.shot-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 6px;
 }

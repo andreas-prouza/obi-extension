@@ -9,9 +9,9 @@
 It detects which sources changed, resolves everything that depends on them, generates the build commands in the correct order and runs them on your IBM i via SSH.
 Joblogs, spool files and compile errors come back into VS Code.
 
-Watch the intro (1:38):
+Watch the intro (1:49):
 
-<video src="https://github.com/user-attachments/assets/3dc4caee-79b3-4ae8-9c81-c5a6837156cf" controls width="100%"></video>
+[![OBI intro video: build IBM i from VS Code](asserts/img/ext/intro-video.jpg)](https://www.prouza.at/en/)
 
 - [Features](#features)
 - [How it works](#how-it-works)

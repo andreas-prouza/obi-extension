@@ -1,5 +1,5 @@
 'use strict';
-// Show changes: find the changed source, add everything that depends on it, build level by level.
+// Preview build: find the changed source, add everything that depends on it, build level by level.
 
 window.SCENES.push({
   id: 'changes',
@@ -38,8 +38,8 @@ window.SCENES.push({
     };
 
     const heads = [
-      head({ eyebrow: 'Show changes', title: 'Finds what changed', sub: 'OBI keeps a hash of every source it has built. Only what differs is built again.' }),
-      head({ eyebrow: 'Show changes', title: '…and everything that depends on it', sub: 'A changed service program or table pulls in every object that uses it.' }),
+      head({ eyebrow: 'Preview build', title: 'Finds what changed', sub: 'OBI keeps a hash of every source it has built. Only what differs is built again.' }),
+      head({ eyebrow: 'Preview build', title: '…and everything that depends on it', sub: 'A changed service program or table pulls in every object that uses it.' }),
       head({ eyebrow: 'Run build', title: 'Builds it all in the right order', sub: 'Level by level — so a service program is ready before the programs that use it.' }),
     ];
     scene.append(...heads);

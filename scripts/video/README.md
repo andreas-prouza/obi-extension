@@ -18,7 +18,9 @@ node scripts/video/render.mjs --thumbnail     # asserts/video/obi-thumbnail.jpg,
 
 ## Show it in the main README
 
-GitHub only plays a video that was uploaded to GitHub. A video file of the repository is not played.
+The README shows the thumbnail (`asserts/img/ext/intro-video.jpg`, a copy of `asserts/video/obi-thumbnail.jpg`) with a link to the video on prouza.at. After a new render: `node scripts/video/render.mjs --thumbnail`, copy the thumbnail to `asserts/img/ext/intro-video.jpg`, update the length in the README, and put the video on prouza.at (`assets/video/obi-intro.mp4` there, see its `docs/technik.md`).
+
+To play the video inside GitHub instead, it has to be uploaded to GitHub: a video file of the repository is not played.
 
 1. `node scripts/video/render.mjs --small-copy 10` writes `asserts/video/obi-intro-small.mp4`. GitHub takes videos up to 10 MB on a free plan and up to 100 MB on a paid one.
 2. Drag that file into a comment box on GitHub (an issue or a pull request of this repository), **send the comment**, and copy the URL from it: `https://github.com/user-attachments/assets/…`. An upload that no saved comment refers to answers 404 for everybody else.
