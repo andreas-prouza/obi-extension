@@ -1,5 +1,4 @@
 import * as source from '../../../shared/Source';
-import { page_text, showAlert } from "../../tools/javascript/alertBox";
 import { typed_post } from "../../tools/javascript/post";
 import type { SourceFilterRequest } from "../../../shared/messages/SourceListMessages";
 
@@ -33,8 +32,6 @@ function main() {
         delete_filter(e.id);
       });
   }
-
-  showAlert(page_text('obi_text_reloaded', 'Configuration reloaded.'), 'success');
 }
 
 

@@ -24,7 +24,7 @@
       <button type="button" role="tab" class="seg-option scope-tab" id="source_cfg" data-view="source_cfg-view">{{ global_stuff['get_text']('Sources') | safe }}</button>
     </div>
     <span class="spacer"></span>
-    <span class="cfg-dirty" id="cfg_dirty" hidden><span class="dirty-dot"></span>{{ global_stuff['get_text']('Unsaved changes') | safe }}</span>
+    {% include "tools/save_state.html" %}
     <a class="icon-btn cfg-file" data-scope="project_cfg" href='command:vscode.open?{{ project_config_file }}' title="{{ global_stuff['get_text']('Open project config file') | safe }}" aria-label="{{ global_stuff['get_text']('Open project config file') | safe }}"><span class="codicon codicon-go-to-file"></span></a>
     <a class="icon-btn cfg-file" data-scope="user_cfg" href='command:vscode.open?{{ user_config_file }}' title="{{ global_stuff['get_text']('Open user config file') | safe }}" aria-label="{{ global_stuff['get_text']('Open user config file') | safe }}"><span class="codicon codicon-go-to-file"></span></a>
     <a class="icon-btn cfg-file" data-scope="source_cfg" href='command:vscode.open?{{ source_config_file }}' title="{{ global_stuff['get_text']('Open source config file') | safe }}" aria-label="{{ global_stuff['get_text']('Open source config file') | safe }}"><span class="codicon codicon-go-to-file"></span></a>

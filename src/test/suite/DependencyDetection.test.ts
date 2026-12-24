@@ -18,6 +18,7 @@ const ORDER = 'prouzalib/qrpglesrc/order.rpgle.pgm';
 const UTILS = 'prouzalib/qrpglesrc/utils_h.rpgle.cpy';
 
 const file = (relative: string) => path.join(Workspace.get_workspace(), relative);
+const show = (value: unknown) => vscode.workspace.getConfiguration('obi').update('diagnostics.show', value, vscode.ConfigurationTarget.Global);
 const source_file = (source: string) => path.join(DirTool.get_local_source_dir(), source);
 
 function diagnostics(uri: vscode.Uri): readonly vscode.Diagnostic[] {
@@ -42,9 +43,22 @@ suite('Detect dependencies', () => {
     await DependencyList.load_dependencies();
   });
 
-  teardown(() => {
+  teardown(async () => {
     sinon.restore();
     DependencyDetection['collection']?.clear();
+    await show(undefined);
+  });
+
+
+  test('hidden with Filter diagnostics: found and counted, but not shown', async () => {
+    await show({ dependencyDetection: false });
+    const document = await open_order();
+    assert.deepStrictEqual(diagnostics(document.uri), []);
+    assert.ok(DependencyDetection.found_count() >= 2, 'the missing copybook and the unknown one');
+
+    await show(undefined);
+    await DependencyDetection.check_document(document);
+    assert.deepStrictEqual(diagnostics(document.uri).map(d => d.code).sort(), ['copybook-not-found', 'not-in-dependencies']);
   });
 
 

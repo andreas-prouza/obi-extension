@@ -16,6 +16,7 @@ import { debounce, Debounced } from '../../shared/Debounce';
 import { source_attr_and_type } from '../../shared/SourceName';
 import { Dependencies, DependencyList } from './Dependency';
 import { getSourceProperties } from './compile_list/modules/properties';
+import { ExtensionSettings } from '../utilities/ExtensionSettings';
 import {
   CopybookReference, DetectionSettings, SourceIndex, SourceProposals, detection_settings, ignore_key, incdir_folders,
   is_scanned, propose, resolve_copybook, scan_copybooks
@@ -79,7 +80,17 @@ export class DependencyDetection {
       // Sources created or deleted change what a reference stands for
       LocalSourceList.on_loaded(() => DependencyDetection.refresh_open()),
       vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, new DetectionFixes(), { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
+      vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration(ExtensionSettings.DIAGNOSTICS_SHOW)) DependencyDetection.refresh_open(); }),
     );
+  }
+
+
+  /** Findings in the open sources, also the hidden ones (Filter diagnostics) */
+  public static found_count(): number {
+    let found = 0;
+    for (const proposals of DependencyDetection.shown.values())
+      found += proposals.additions.length + proposals.unresolved.length;
+    return found;
   }
 
 
@@ -197,7 +208,8 @@ export class DependencyDetection {
       diagnostic.code = CODE_UNRESOLVED;
       diagnostics.push(diagnostic);
     }
-    collection.set(document.uri, diagnostics);
+    // Hidden with Filter diagnostics: still counted, without quick fixes (they belong to the diagnostics)
+    collection.set(document.uri, ExtensionSettings.diagnostics_shown().has('dependencyDetection') ? diagnostics : []);
   }
 
 

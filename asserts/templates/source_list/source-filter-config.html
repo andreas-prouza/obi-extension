@@ -16,11 +16,9 @@
     <h1>{{ global_stuff['get_text']('Source filter config:') | safe }}</h1>
     <span class="cfg-source"><span class="codicon codicon-filter"></span><code>{{ source_list_file }}</code></span>
     <span class="spacer"></span>
-    <span class="cfg-dirty" id="cfg_dirty" hidden><span class="dirty-dot"></span>{{ global_stuff['get_text']('Unsaved changes') | safe }}</span>
+    {% include "tools/save_state.html" %}
     <button type="button" class="btn" id="save_config"><span class="codicon codicon-save"></span>{{ global_stuff['get_text']('Save') | safe }}</button>
   </header>
-
-  {% include "tools/alertBox.html" %}
 
   <div class="cfg-sub">
     <span class="codicon codicon-info"></span>

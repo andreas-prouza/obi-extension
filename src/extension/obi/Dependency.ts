@@ -160,6 +160,8 @@ export class DependencyList {
       return;
     }
 
+    // The file, not the cache: the file watcher reloads it with a delay, and a stale cache would be written back
+    await DependencyList.load_dependencies();
     const dependency_list: Dependencies = await DependencyList.get_dependencies();
     const updated_dependency_list: Dependencies = {};
 

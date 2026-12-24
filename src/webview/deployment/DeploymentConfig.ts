@@ -36,6 +36,8 @@ export class DeploymentConfig {
 
   public static currentPanel: DeploymentConfig | undefined;
   private readonly _panel: WebviewPanel;
+  /** Result of the last save, until the page is rendered again: "Saved" in its header bar (tools/save_state.html) */
+  private _save_state: 'saved' | undefined;
   private _disposables: Disposable[] = [];
   private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
@@ -162,7 +164,7 @@ export class DeploymentConfig {
 
 
 
-  private static async generate_html(context: vscode.ExtensionContext, extensionUri: Uri, webview: Webview): Promise<string> {
+  private static async generate_html(context: vscode.ExtensionContext, extensionUri: Uri, webview: Webview, saved: boolean = false): Promise<string> {
 
     const config = DeploymentConfig.get_deployment_config();
 
@@ -171,6 +173,7 @@ export class DeploymentConfig {
     const html = render_template('deployment/deployment-config.html', 
       {
         global_stuff: OBITools.get_global_stuff(webview, extensionUri),
+        saved: saved,
         config_css: getUri(webview, extensionUri, ["asserts/css", "config.css"]),
         main_java_script: getUri(webview, extensionUri, ["out", "webview", "deployment_config.js"]),
         // Never pass the secret itself into the page: only whether one is stored
@@ -194,7 +197,9 @@ export class DeploymentConfig {
     if (!panel)
       return;
 
-    panel._panel.webview.html = await DeploymentConfig.generate_html(DeploymentConfig._context, DeploymentConfig._extensionUri, panel._panel.webview);
+    const saved = panel._save_state === 'saved';
+    panel._save_state = undefined;
+    panel._panel.webview.html = await DeploymentConfig.generate_html(DeploymentConfig._context, DeploymentConfig._extensionUri, panel._panel.webview, saved);
     
   }
 
@@ -217,12 +222,7 @@ export class DeploymentConfig {
     switch (command) {
 
       case "save":
-        try {
-          DeploymentConfig.save_config(message.data);
-        }
-        catch (e) {
-          DirTool.show_save_error(e);
-        }
+        DeploymentConfig.save_config(message.data).catch((e: unknown) => DirTool.show_save_error(e));
         break;
 
       case "reload":
@@ -242,18 +242,12 @@ export class DeploymentConfig {
 
 
 
-  private static save_config(data : Config) {
+  /** Writes deployment.toml and stores the token, then reloads the page (*Saved* instead of *Unsaved changes*) */
+  private static async save_config(data : Config): Promise<void> {
 
     const toml_file: string = path.join(Workspace.get_workspace(), Constants.DEPLOYMENT_CONFIG_FILE);
     // An empty field means "unchanged"; removing is an explicit action (delete_auth_token)
     const auth_token = data['i-releaser']['auth-token'];
-    if (auth_token && auth_token.length > 0) {
-      DeploymentConfig.store_auth_token(data['i-releaser'].url, auth_token).then(stored => {
-        if (!stored)
-          vscode.window.showErrorMessage(vscode.l10n.t('The token was not stored: enter the http(s) URL of i-Releaser first.'));
-        DeploymentConfig.update();
-      });
-    }
     delete data['i-releaser']['auth-token'];
     // One name per line on the page; no list means all workflows of i-Releaser
     for (const key of ['workflows', 'run-stages'] as const) {
@@ -268,6 +262,11 @@ export class DeploymentConfig {
     // The deployments view follows the file (FILE_CALLBACKS)
     DirTool.update_toml(toml_file, data);   // creates deployment.toml if there is none yet
 
+    if (auth_token && auth_token.length > 0 && !await DeploymentConfig.store_auth_token(data['i-releaser'].url, auth_token))
+      vscode.window.showErrorMessage(vscode.l10n.t('The token was not stored: enter the http(s) URL of i-Releaser first.'));
+    else if (DeploymentConfig.currentPanel)
+      DeploymentConfig.currentPanel._save_state = 'saved';
+    await DeploymentConfig.update();
   }
 
 

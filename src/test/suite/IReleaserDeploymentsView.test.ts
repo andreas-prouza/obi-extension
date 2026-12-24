@@ -298,6 +298,33 @@ suite('i-Releaser deployments view', () => {
   });
 
 
+  test('obi.deployment.confirmRunStage off: continue runs without a question, all steps again still asks', async () => {
+    const setting = (value: boolean | undefined) => vscode.workspace.getConfiguration('obi').update('deployment.confirmRunStage', value, vscode.ConfigurationTarget.Global);
+    const ir = await i_releaser();
+    try {
+      await setting(false);
+      await deployment_toml(`[i-releaser]\nurl = "${ir.url}"\n`);
+      await DeploymentConfig.store_auth_token(ir.url, 'TOKEN-1');
+      const view = new DeploymentsView();
+      const stages = await children(view, (await children(view))[0]);
+      const warning = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined as never);
+      const questions = () => warning.getCalls().filter(call => (call.args[1] as { modal?: boolean } | undefined)?.modal).length;
+
+      await view.run_stage(stages[1], 'run_all');
+      assert.strictEqual(questions(), 1);
+      assert.ok(ir.received.every(r => !r.url?.startsWith('/api/run_stage')), 'declined');
+
+      await view.run_stage(stages[1], 'continue');
+      assert.strictEqual(questions(), 1, 'not asked');
+      assert.ok(ir.received.some(r => r.method === 'POST' && r.url === '/api/run_stage/100/2/continue'));
+    }
+    finally {
+      await setting(undefined);
+      await ir.close();
+    }
+  });
+
+
   test('run a stage: never beyond run-stages, a finished stage or the wrong option', async () => {
     const ir = await i_releaser();
     try {

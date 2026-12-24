@@ -12,18 +12,30 @@
 
 <body class="obi-page obi-view{% if running %} is-running{% endif %}">
 
+  <!-- Fits into 120px, the smallest height VS Code gives a view (ui.css: compact layouts) -->
   <div class="view-body">
+
+    <!-- First, so it stays visible when the view is small: it decides where the build goes -->
+    <div class="view-caption">{{ global_stuff['get_text']('Use profile') | safe }}</div>
+    <div class="profile-row">
+      <select id="drp_use_profile" class="obi-select{% if global_stuff['workspace_settings'] and global_stuff['workspace_settings']['current_profile'] %} other-profile{% endif %}" aria-label="{{ global_stuff['get_text']('Use profile') | safe }}">
+        {% for profile in config_profiles %}
+        <option value="{{ profile.alias }}" {% if profile.alias == global_stuff['current_profile'] %}selected{% endif %}>{{ profile.description }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="icon-btn" id="btn_copy_profile" title="{{ global_stuff['get_text']('Copy selected profile') | safe }}" aria-label="{{ global_stuff['get_text']('Copy selected profile') | safe }}"><span class="codicon codicon-add"></span></button>
+      <button type="button" class="icon-btn" id="btn_delete_current_profile"{% if not (global_stuff['workspace_settings'] and global_stuff['workspace_settings']['current_profile']) %} disabled{% endif %} title="{{ global_stuff['get_text']('Delete selected profile') | safe }}" aria-label="{{ global_stuff['get_text']('Delete selected profile') | safe }}"><span class="codicon codicon-trash"></span></button>
+    </div>
 
     <!-- What to build: the source of the active editor, or all changes -->
     <div class="seg" id="opt_run_type" role="radiogroup" data-value="single">
-      <button type="button" class="seg-option" role="radio" data-value="single" aria-checked="true" title="{{ global_stuff['get_text']('*CURRENT') | safe }}"><span class="codicon codicon-file"></span>{{ global_stuff['get_text']('Current source') | safe }}</button>
+      <button type="button" class="seg-option" role="radio" data-value="single" aria-checked="true" id="current_source" data-label="{{ global_stuff['get_text']('Current source') | safe }}" title="{{ global_stuff['get_text']('Current source') | safe }}"><span class="codicon codicon-file"></span><span class="seg-source" id="current_source_name">{{ global_stuff['get_text']('No source open') | safe }}</span></button>
       <button type="button" class="seg-option" role="radio" data-value="all" aria-checked="false" title="{{ global_stuff['get_text']('*ALL') | safe }}"><span class="codicon codicon-files"></span>{{ global_stuff['get_text']('All changes') | safe }}</button>
     </div>
-    <div class="current-source" id="current_source"><span class="codicon codicon-file-code"></span><span id="current_source_name">{{ global_stuff['get_text']('No source open') | safe }}</span></div>
 
     <div class="view-actions" id="view_actions">
-      <button type="button" class="btn full" id="run_build"><span class="codicon codicon-run-all"></span>{{ global_stuff['get_text']('Run build') | safe }}</button>
-      <button type="button" class="btn secondary full" id="show_changes"><span class="codicon codicon-checklist"></span>{{ global_stuff['get_text']('Preview build') | safe }}</button>
+      <button type="button" class="btn" id="show_changes" title="{{ global_stuff['get_text']('Preview build') | safe }}"><span class="codicon codicon-checklist"></span>{{ global_stuff['get_text']('Preview') | safe }}</button>
+      <button type="button" class="btn secondary" id="run_build" title="{{ global_stuff['get_text']('Run build') | safe }}"><span class="codicon codicon-run"></span>{{ global_stuff['get_text']('Run') | safe }}</button>
     </div>
 
     <div id="running_ring" style="display: {% if running %}flex{% else %}none{% endif %}" title="{{ running or '' }}" class="run-box">
@@ -35,17 +47,6 @@
       </div>
       <div class="run-bar"><i></i></div>
       <button type="button" class="btn secondary full" id="cancel_running"><span class="codicon codicon-debug-stop"></span>{{ global_stuff['get_text']('Cancel') | safe }}</button>
-    </div>
-
-    <div class="view-caption">{{ global_stuff['get_text']('Use profile') | safe }}</div>
-    <div class="profile-row">
-      <select id="drp_use_profile" class="obi-select" aria-label="{{ global_stuff['get_text']('Use profile') | safe }}">
-        {% for profile in config_profiles %}
-        <option value="{{ profile.alias }}" {% if profile.alias == global_stuff['current_profile'] %}selected{% endif %}>{{ profile.description }}</option>
-        {% endfor %}
-      </select>
-      <button type="button" class="icon-btn" id="btn_copy_profile" title="{{ global_stuff['get_text']('Copy selected profile') | safe }}" aria-label="{{ global_stuff['get_text']('Copy selected profile') | safe }}"><span class="codicon codicon-add"></span></button>
-      <button type="button" class="icon-btn" id="btn_delete_current_profile"{% if not (global_stuff['workspace_settings'] and global_stuff['workspace_settings']['current_profile']) %} disabled{% endif %} title="{{ global_stuff['get_text']('Delete selected profile') | safe }}" aria-label="{{ global_stuff['get_text']('Delete selected profile') | safe }}"><span class="codicon codicon-trash"></span></button>
     </div>
 
     <!-- Last build: filled by update_build_summary_timestamp -->

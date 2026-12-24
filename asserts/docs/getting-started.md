@@ -118,8 +118,8 @@ See [Sources](sources.md) for working with sources in the extension.
 ## 5. First build
 
 1. Open the **OBI Build** view.
-2. Select **All changes** and click **Preview build**. The build summary lists all new and changed sources.
-3. Click **Run build** and confirm.
+2. Select **All changes** and click **Preview**. The build summary lists all new and changed sources.
+3. Click **Run build** in the build summary and confirm.
 
 On the first build, OBI detects that the project is missing on IBM i and transfers only the minimum, without asking: `.obi/etc` and `.obi/build-output`. Sources are transferred with each build anyway. Nothing on the IBM i is deleted.
 

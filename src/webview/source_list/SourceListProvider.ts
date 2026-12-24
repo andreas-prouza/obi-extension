@@ -422,21 +422,7 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
     }
 
     // Update source-infos entry.
-    const source_infos: source.ISourceInfos = await LocalSourceList.get_source_info_list();
-    if (source_infos[old_source_normalized]) {
-      const description: string = typeof source_infos[old_source_normalized].description === 'string' ? source_infos[old_source_normalized].description : '';
-      const old_parts = old_source_normalized.split('/');
-      const new_parts = new_source_normalized.split('/');
-      const old_member = old_parts.pop();
-      const new_member = new_parts.pop();
-      const old_member_path_obi = old_parts.join('/');
-      const new_member_path_obi = new_parts.join('/');
-
-      if (old_member && new_member) {
-        LocalSourceList.update_source_infos(old_member_path_obi, old_member, undefined);
-        LocalSourceList.update_source_infos(new_member_path_obi, new_member, description);
-      }
-    }
+    LocalSourceList.rename_source_info(old_source_normalized, new_source_normalized);
   }
 
 

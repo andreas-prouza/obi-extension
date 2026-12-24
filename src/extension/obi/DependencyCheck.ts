@@ -8,6 +8,7 @@ import { Workspace } from '../utilities/Workspace';
 import { LocalSourceList } from '../utilities/LocalSourceList';
 import { logger } from '../utilities/Logger';
 import { debounce } from '../../shared/Debounce';
+import { ExtensionSettings } from '../utilities/ExtensionSettings';
 import {
   DependencyFinding, KeyLocation, TextRange, check_dependencies, finding_range, locate_dependency_json,
   missing_names, remove_entry, remove_sources, replace_source
@@ -52,6 +53,8 @@ export class DependencyCheck {
   public static readonly SOURCE = 'OBI';
 
   private static collection: vscode.DiagnosticCollection | undefined;
+  /** Findings of the last check, also when they are hidden (Filter diagnostics) */
+  private static found = 0;
   private static readonly scheduled = debounce(() => {
     DependencyCheck.run().catch((e: unknown) => logger.warn(`Dependency check failed: ${e}`));
   }, 300);
@@ -68,7 +71,14 @@ export class DependencyCheck {
       vscode.workspace.onDidChangeTextDocument(event => { if (DependencyCheck.is_dependency_file(event.document.uri)) DependencyCheck.schedule(); }),
       vscode.workspace.onDidCloseTextDocument(document => { if (DependencyCheck.is_dependency_file(document.uri)) DependencyCheck.schedule(); }),
       vscode.languages.registerCodeActionsProvider({ scheme: 'file', pattern: '**/*.json' }, new DependencyFixes(), { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
+      vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration(ExtensionSettings.DIAGNOSTICS_SHOW)) DependencyCheck.schedule(); }),
     );
+  }
+
+
+  /** Findings of the last check, also the hidden ones */
+  public static found_count(): number {
+    return DependencyCheck.found;
   }
 
 
@@ -125,6 +135,7 @@ export class DependencyCheck {
     const files = await LocalSourceList.get_source_files();
     const collection = DependencyCheck.get_collection();
     collection.clear();
+    DependencyCheck.found = 0;
 
     const file = DependencyCheck.dependency_file();
     const text = file ? DependencyCheck.read_text(file) : undefined;
@@ -133,6 +144,10 @@ export class DependencyCheck {
       return [];
 
     const findings = check_dependencies(depends_on, files, DependencyCheck.supported_types());
+    DependencyCheck.found = findings.length;
+    // Hidden with Filter diagnostics: checked anyway (the count, the result of OBI: Check dependencies)
+    if (!ExtensionSettings.diagnostics_shown().has('dependencyCheck'))
+      return findings;
     const locations = locate_dependency_json(text) ?? [];
     const position = position_finder(text);
     const uri = vscode.Uri.file(file);

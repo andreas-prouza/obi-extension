@@ -24,6 +24,7 @@ import { BuildHistoryProvider } from './webview/build_history/BuildHistoryProvid
 import { BuildTimeline } from './webview/timeline/BuildTimeline';
 import { sourceQuickSearch } from './source-quick-search';
 import { CompileDiagnostics } from './extension/source/CompileDiagnostics';
+import { choose_diagnostics } from './extension/source/DiagnosticsFilter';
 import { StatusBar } from './extension/StatusBar';
 import { offer_gitignore_entries } from './extension/obi/GitignoreCheck';
 import { HealthyWatchdog } from './extension/utilities/HealthyWatchdog';
@@ -438,6 +439,8 @@ function register_project_features(context: vscode.ExtensionContext): void {
 		CompileDiagnostics.clear();
 		vscode.window.setStatusBarMessage(vscode.l10n.t('Diagnostics cleared'), 3000);
 	});
+
+	register_command(context, 'obi.filterDiagnostics', () => choose_diagnostics());
 
 
 	// Watch for file renames in the workspace

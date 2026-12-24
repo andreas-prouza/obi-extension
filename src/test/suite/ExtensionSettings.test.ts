@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { ExtensionSettings } from '../../extension/utilities/ExtensionSettings';
+import { confirm_run } from '../../extension/utilities/ConfirmRun';
 import { OBICommands } from '../../extension/obi/OBICommands';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { SSH_Tasks } from '../../extension/utilities/SSH_Tasks';
@@ -35,7 +36,8 @@ suite('Settings, walkthrough and keybindings', () => {
     assert.strictEqual(ExtensionSettings.log_write_files(), true);
     assert.strictEqual(ExtensionSettings.log_max_file_size_mb(), 5);
     assert.strictEqual(ExtensionSettings.build_reveal_output(), 'onError');
-    assert.strictEqual(ExtensionSettings.build_confirm_run(), true);
+    assert.strictEqual(ExtensionSettings.confirm('build.confirmRun'), true);
+    assert.strictEqual(ExtensionSettings.confirm('deployment.confirmRunStage'), true);
     assert.strictEqual(ExtensionSettings.status_bar_enabled(), true);
     assert.strictEqual(ExtensionSettings.build_history_max_builds(), 100);
     assert.strictEqual(ExtensionSettings.build_history_max_age_days(), 0);
@@ -82,6 +84,20 @@ suite('Settings, walkthrough and keybindings', () => {
     const not_asked = await run_until_remote_check();
     assert.ok(not_asked.notCalled);
     assert.ok((not_asked as unknown as { pase: sinon.SinonStub }).pase.calledOnce, 'the build goes on');
+  });
+
+
+  test('"Build, don\'t ask again" builds and turns the question off', async () => {
+    const question = sinon.stub(vscode.window, 'showWarningMessage').resolves("Build, don't ask again" as never);
+    const info = sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
+    assert.ok(await confirm_run('build.confirmRun', 'Build 1 source on host?', 'Build'));
+    assert.deepStrictEqual(question.firstCall.args.slice(2), ['Build', "Build, don't ask again"]);
+    assert.strictEqual(vscode.workspace.getConfiguration('obi').inspect('build.confirmRun')?.globalValue, false);
+    assert.match(String(info.firstCall.args[0]), /obi\.build\.confirmRun/);
+    assert.ok(ExtensionSettings.confirm('deployment.confirmRunStage'), 'the other question stays');
+
+    assert.ok(await confirm_run('build.confirmRun', 'Build 1 source on host?', 'Build'));
+    assert.ok(question.calledOnce, 'not asked again');
   });
 
 

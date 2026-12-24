@@ -51,15 +51,20 @@
         "icon": "$(clear-all)"
       },
       {
+        "command": "obi.filterDiagnostics",
+        "title": "%obi.filterDiagnostics%",
+        "icon": "$(filter)"
+      },
+      {
         "command": "obi.show_changes",
         "title": "%obi.show_changes%",
-        "icon": "$(loaded-scripts-view-icon)",
+        "icon": "$(checklist)",
         "enablement": "!obi.busy"
       },
       {
         "command": "obi.show_single_changes",
         "title": "%obi.show_single_changes%",
-        "icon": "$(loaded-scripts-view-icon)",
+        "icon": "$(checklist)",
         "enablement": "!obi.busy"
       },
       {
@@ -560,6 +565,11 @@
           "group": "navigation"
         },
         {
+          "command": "obi.filterDiagnostics",
+          "when": "obi.contains_obi_project && (resourceExtname == .pgm || resourceExtname == .srvpgm || resourceExtname == .module || resourceExtname == .file)",
+          "group": "navigation"
+        },
+        {
           "command": "obi.show_single_changes",
           "when": "obi.contains_obi_project && (resourceExtname == .pgm || resourceExtname == .srvpgm || resourceExtname == .module || resourceExtname == .file)",
           "group": "navigation"
@@ -1002,6 +1012,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "obi.filterDiagnostics",
+          "when": "obi.contains_obi_project"
+        },
         {
           "command": "obi.status-bar.menu",
           "when": "false"
@@ -1582,6 +1596,12 @@
           "scope": "resource",
           "description": "%obi.build.confirmRun%"
         },
+        "obi.deployment.confirmRunStage": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%obi.deployment.confirmRunStage%"
+        },
         "obi.build.refreshCommands": {
           "type": "string",
           "enum": [
@@ -1612,6 +1632,57 @@
           "type": "boolean",
           "default": true,
           "description": "%obi.codeLens.enabled%"
+        },
+        "obi.diagnostics.show": {
+          "type": "object",
+          "properties": {
+            "information": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.information%"
+            },
+            "warning": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.warning%"
+            },
+            "error": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.error%"
+            },
+            "severe": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.severe%"
+            },
+            "terminal": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.terminal%"
+            },
+            "dependencyDetection": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.dependencyDetection%"
+            },
+            "dependencyCheck": {
+              "type": "boolean",
+              "default": true,
+              "description": "%obi.diagnostics.show.dependencyCheck%"
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "information": true,
+            "warning": true,
+            "error": true,
+            "severe": true,
+            "terminal": true,
+            "dependencyDetection": true,
+            "dependencyCheck": true
+          },
+          "markdownDescription": "%obi.diagnostics.show%"
         },
         "obi.ai.tools.enabled": {
           "type": "boolean",

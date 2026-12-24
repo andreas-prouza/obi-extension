@@ -16,6 +16,7 @@
         "*.lf.file": "dds.lf",
         "*.sqltable.file": "sql",
         "*.sqlview.file": "sql",
-        "*.sqlproc.file": "sql"
+        "*.sqlproc.file": "sql",
+        "*.sqlfunc.file": "sql"
     }
 }

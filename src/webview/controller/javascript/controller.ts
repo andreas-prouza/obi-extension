@@ -111,7 +111,7 @@ function set_running(label: string | undefined) {
 function change_profile(event: Event) {
   const value = (event.target as HTMLSelectElement).value || "";
   updateState({ selected_profile: value });
-  enable_profile_delete(value);
+  mark_profile(value);
   post({ command: "change_profile", profile: value });
 }
 
@@ -119,7 +119,7 @@ function change_profile(event: Event) {
 function run_build() {
   const ring = document.getElementById("running_ring");
   ring?.setAttribute("data-process", "run_build");
-  set_running(document.getElementById("run_build")?.textContent?.trim() ?? '');
+  set_running(document.getElementById("run_build")?.title ?? '');   // "Run build", the button only says "Run"
   post({ command: get_run_type() == "all" ? 'run_build' : 'run_single_build' });
 }
 
@@ -127,7 +127,7 @@ function run_build() {
 function show_changes() {
   const ring = document.getElementById("running_ring");
   ring?.setAttribute("data-process", "show_changes");
-  set_running(document.getElementById("show_changes")?.textContent?.trim() ?? '');
+  set_running(document.getElementById("show_changes")?.title ?? '');
   post({ command: get_run_type() == "all" ? 'show_changes' : 'show_single_changes' });
 }
 
@@ -166,11 +166,13 @@ function receive_message(e: MessageEvent) {
     }
 
     case 'current_source': {
+      // In the switch, instead of "Current source" (that is in the tooltip, with the full name)
       const name = document.getElementById("current_source_name");
-      if (name) {
+      if (name)
         name.textContent = typeof e.data.name === 'string' && e.data.name !== '' ? e.data.name : (e.data.none ?? '');
-        name.title = typeof e.data.source === 'string' ? e.data.source : '';
-      }
+      const option = document.getElementById("current_source");
+      if (option)
+        option.title = [option.dataset.label, e.data.source].filter(Boolean).join(': ');
       break;
     }
 
@@ -203,12 +205,13 @@ function set_current_profile(profile_alias: string | undefined) {
   if (drp_use_profile)
     drp_use_profile.value = alias;
   updateState({ selected_profile: alias });
-  enable_profile_delete(alias);
+  mark_profile(alias);
 }
 
 
-/** The default profile ('') can't be deleted */
-function enable_profile_delete(profile_alias: string) {
+/** Another profile than the default one ('') is highlighted, and only such a profile can be deleted */
+function mark_profile(profile_alias: string) {
+  document.getElementById("drp_use_profile")?.classList.toggle('other-profile', profile_alias !== '');
   const button = document.getElementById("btn_delete_current_profile") as HTMLButtonElement | null;
   if (button)
     button.disabled = profile_alias === '';

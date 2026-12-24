@@ -18,7 +18,7 @@ export function showAlert(text: string, type: 'success' | 'info' | 'error' = 'in
   }
 
   box.textContent = text;
-  box.className = `alert ${type}`;
+  box.className = `obi-toast ${type}`;
   box.style.display = 'block';
   setTimeout(() => box.style.display = 'none', timeout[type]);
 }

@@ -127,6 +127,8 @@ The check runs when VS Code starts, when `dependency.json` changes (also while y
 
 A quick fix changes the open file like an edit (with undo); save it to apply it. The file is written in the same format as the dependency editor writes it.
 
+To hide the findings, uncheck **Dependency check** in [Filter diagnostics](building.md#filter-diagnostics).
+
 
 ## Detecting dependencies
 
@@ -142,7 +144,7 @@ How a name is found in the source folder:
 
 Upper and lower case don't matter. System copybooks (a library `Q…` such as `QSYSINC`, or an absolute path such as `/QIBM/…`) are left out.
 
-**In the editor**, an RPG source shows an information on a copybook that isn't in its dependencies, with the quick fixes **Add … to dependency.json** and **Don't propose … for this source again**. When the name matches several sources, there is one *Add* per source. A copybook that OBI can't find in the source folder gets a hint (dotted underline), not a problem.
+**In the editor**, an RPG source shows an information on a copybook that isn't in its dependencies, with the quick fixes **Add … to dependency.json** and **Don't propose … for this source again**. When the name matches several sources, there is one *Add* per source. A copybook that OBI can't find in the source folder gets a hint (dotted underline), not a problem. To hide both, uncheck **Dependency detection** in [Filter diagnostics](building.md#filter-diagnostics).
 
 **For many sources**: **OBI: Detect dependencies** in the Command Palette (the current source or all sources), in the context menu of a folder in the Explorer, in the OBI menu of an RPG source, and in the context menu of a library, file or member in the **Source filters** view. OBI reads the sources, then shows a list grouped by source:
 

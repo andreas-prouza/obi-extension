@@ -140,7 +140,7 @@ export class SourceCodeLens implements vscode.CodeLensProvider {
     else
       lenses.push(new vscode.CodeLens(range, { title: `$(circle-large-outline) ${vscode.l10n.t('Not built yet')}`, tooltip: vscode.l10n.t('The build history has no build with this source'), command: '' }));
 
-    lenses.push(new vscode.CodeLens(range, { title: `$(run) ${vscode.l10n.t('Preview build')}`, tooltip: vscode.l10n.t('Build list for this source and the sources that depend on it'), command: 'obi.show_single_changes' }));
+    lenses.push(new vscode.CodeLens(range, { title: `$(checklist) ${vscode.l10n.t('Preview build')}`, tooltip: vscode.l10n.t('Build list for this source and the sources that depend on it'), command: 'obi.show_single_changes' }));
     return lenses;
   }
 }

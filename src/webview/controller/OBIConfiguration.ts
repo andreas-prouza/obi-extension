@@ -33,6 +33,8 @@ export class OBIConfiguration {
 
   public static currentPanel: OBIConfiguration | undefined;
   private readonly _panel: WebviewPanel;
+  /** Result of the last save, until the page is rendered again: "Saved" in its header bar (tools/save_state.html) */
+  private _save_state: 'saved' | 'failed' | undefined;
   private _disposables: Disposable[] = [];
   private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
@@ -87,7 +89,7 @@ export class OBIConfiguration {
 
 
 
-  private static async generate_html(context: vscode.ExtensionContext, extensionUri: Uri, webview: Webview): Promise<string> {
+  private static async generate_html(context: vscode.ExtensionContext, extensionUri: Uri, webview: Webview, saved: boolean = false): Promise<string> {
     const workspaceUri = Workspace.get_workspace_uri();
     const project_config = AppConfig.get_app_config(AppConfig.get_project_app_config(workspaceUri));
     const user_config = AppConfig.get_user_app_config(workspaceUri);
@@ -110,6 +112,7 @@ export class OBIConfiguration {
     const html = render_template('controller/configuration.html', 
       {
         global_stuff: OBITools.get_global_stuff(webview, extensionUri),
+        saved: saved,
         config_css: getUri(webview, extensionUri, ["asserts/css", "config.css"]),
         main_java_script: getUri(webview, extensionUri, ["out", "webview", "config.js"]),
         icons: {debug_start: '$(preview)'},
@@ -150,19 +153,25 @@ export class OBIConfiguration {
     if (!panel)
       return;
 
-    panel._panel.webview.html = await OBIConfiguration.generate_html(OBIConfiguration._context, OBIConfiguration._extensionUri, panel._panel.webview);
+    const saved = panel._save_state === 'saved';
+    panel._save_state = undefined;
+    panel._panel.webview.html = await OBIConfiguration.generate_html(OBIConfiguration._context, OBIConfiguration._extensionUri, panel._panel.webview, saved);
     
   }
 
 
 
   private static onReceiveMessage(raw: unknown): void {
+    const message = parse_message('Configuration', raw, CONFIGURATION_REQUESTS, text => logger.warn(text));
+    if (!message)
+      return;
     try {
-      const message = parse_message('Configuration', raw, CONFIGURATION_REQUESTS, text => logger.warn(text));
-      if (message)
-        OBIConfiguration.handle_message(message);
+      OBIConfiguration.handle_message(message);
     }
     catch (e) {
+      // The page sends "reload" after a change, except after these: a failure must not affect the next save
+      if (OBIConfiguration.currentPanel && message.command !== 'add_source_config' && message.command !== 'delete_source_config')
+        OBIConfiguration.currentPanel._save_state = 'failed';
       DirTool.show_save_error(e);
     }
   }
@@ -301,9 +310,15 @@ export class OBIConfiguration {
         OBIConfiguration.update();
         break;
 
-      case "reload":
-        OBIConfiguration.update();
+      case "reload": {
+        // After a failed save the page keeps what was entered, so it can be saved again
+        const page = OBIConfiguration.currentPanel;
+        if (page?._save_state === 'failed')
+          page._save_state = undefined;
+        else
+          OBIConfiguration.update();
         break;
+      }
 
       case "add_esp_block": {
         const esp_block = new ExtendedSourceProcessing();
@@ -483,7 +498,10 @@ export class OBIConfiguration {
 
     DirTool.update_toml(toml_file, new_config);
     AppConfig.reset();
-    vscode.window.showInformationMessage(vscode.l10n.t('Configuration saved'));
+    // Save writes both files: "Saved" only if none of them failed
+    const page = OBIConfiguration.currentPanel;
+    if (page && page._save_state !== 'failed')
+      page._save_state = 'saved';
 
     // A configuration that became valid shows the OBI views, without reloading the window
     ProjectState.update().catch((e: unknown) => show_error(vscode.l10n.t('OBI could not be started'), e));

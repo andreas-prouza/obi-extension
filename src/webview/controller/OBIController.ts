@@ -46,7 +46,7 @@ export class OBIController implements vscode.WebviewViewProvider {
   }
 
 
-  /** Follows the active editor: the view shows which source "Current source" builds */
+  /** Follows the active editor: the switch of the view shows the current source */
   public register_editor_listener(): vscode.Disposable {
     return vscode.window.onDidChangeActiveTextEditor(() => OBIController.post_current_source());
   }
@@ -156,7 +156,7 @@ export class OBIController implements vscode.WebviewViewProvider {
   }
 
 
-  /** The line below the profile: when the last build list was made, and how its build went */
+  /** The last line of the view: when the last build list was made, and how its build went */
   private static last_build(compile_list: unknown): { kind: 'failed' | 'success' | 'open'; text: string } | undefined {
     const timestamp = typeof compile_list === 'object' && compile_list !== null ? (compile_list as { timestamp?: unknown }).timestamp : undefined;
     const counts = annotate_build_list(compile_list);

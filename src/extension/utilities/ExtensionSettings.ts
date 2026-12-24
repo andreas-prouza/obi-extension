@@ -1,8 +1,12 @@
 import * as vscode from 'vscode';
 import { current_folder } from './ObiFolder';
+import { DIAGNOSTIC_KINDS, DiagnosticKind, shown_kinds } from '../../shared/DiagnosticFilter';
 
 
 export type RevealMode = 'onStart' | 'onError' | 'never';
+
+/** Settings (checkboxes) that turn off the question before a build or a stage of i-Releaser runs */
+export type ConfirmSetting = 'build.confirmRun' | 'deployment.confirmRunStage';
 
 
 /**
@@ -41,8 +45,19 @@ export class ExtensionSettings {
   }
 
 
-  public static build_confirm_run(): boolean {
-    return vscode.workspace.getConfiguration('obi', ExtensionSettings.resource()).get<boolean>('build.confirmRun', true);
+  /** Ask before it runs? */
+  public static confirm(setting: ConfirmSetting): boolean {
+    return vscode.workspace.getConfiguration('obi', ExtensionSettings.resource()).get<boolean>(setting, true);
+  }
+
+
+  /** Saved where the setting is set already (folder, workspace), otherwise in the user settings */
+  public static async turn_off_confirm(setting: ConfirmSetting): Promise<void> {
+    const config = vscode.workspace.getConfiguration('obi', ExtensionSettings.resource());
+    const values = config.inspect(setting);
+    const target = values?.workspaceFolderValue !== undefined ? vscode.ConfigurationTarget.WorkspaceFolder
+      : values?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+    await config.update(setting, false, target);
   }
 
 
@@ -62,6 +77,24 @@ export class ExtensionSettings {
   /** git pull of the OBI backend on the IBM i (remote-obi-dir), once per session before its first use */
   public static backend_auto_update_remote(): boolean {
     return vscode.workspace.getConfiguration('obi').get<boolean>('backend.autoUpdateRemote', false);
+  }
+
+
+  /** The setting with the diagnostics to show: compile messages by severity, dependency findings */
+  public static readonly DIAGNOSTICS_SHOW = 'obi.diagnostics.show';
+
+
+  /** Compile messages by severity and dependency findings shown in the Problems view and the editor (docs: building.md#compile-errors) */
+  public static diagnostics_shown(): ReadonlySet<DiagnosticKind> {
+    return shown_kinds(vscode.workspace.getConfiguration('obi').get<unknown>('diagnostics.show'));
+  }
+
+
+  /** Saves all kinds: in the workspace settings if they set it, otherwise in the user settings */
+  public static async set_diagnostics_shown(kinds: ReadonlySet<DiagnosticKind>): Promise<void> {
+    const config = vscode.workspace.getConfiguration('obi');
+    const target = config.inspect('diagnostics.show')?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+    await config.update('diagnostics.show', Object.fromEntries(DIAGNOSTIC_KINDS.map(kind => [kind, kinds.has(kind)])), target);
   }
 
 

@@ -7,7 +7,8 @@ import { ActionLog, DeploymentRef, DeploymentSummary, StageActions, StageOption,
 import { logger } from '../../extension/utilities/Logger';
 import { register_command } from '../../extension/utilities/Registration';
 import { require_trust } from '../../extension/utilities/Trust';
-import { show_error } from '../../extension/utilities/Notify';
+import { confirm_run } from '../../extension/utilities/ConfirmRun';
+import { ask, show_error } from '../../extension/utilities/Notify';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { BuildIndex } from '../build_history/BuildIndex';
 import { local_date_label } from '../../shared/HistoryTimestamp';
@@ -548,8 +549,12 @@ export class DeploymentsView implements vscode.TreeDataProvider<Node>, vscode.Te
           ? vscode.l10n.t('Continue stage {0} of deployment {1}?', stage.name, name)
           : vscode.l10n.t('Run stage {0} of deployment {1}?', stage.name, name);
       const confirm = vscode.l10n.t('Run stage');
-      const choice = await vscode.window.showWarningMessage(question, { modal: true, detail: `i-Releaser: ${connection.base}` }, confirm);
-      if (choice !== confirm)
+      const detail = `i-Releaser: ${connection.base}`;
+      // All steps again repeats steps that already succeeded: always asked, like Rerun build
+      const confirmed = option === 'run_all'
+        ? await ask(question, [confirm], true, detail) === confirm
+        : await confirm_run('deployment.confirmRunStage', question, confirm, detail);
+      if (!confirmed)
         return;
 
       const id = deployment.id;
@@ -676,7 +681,7 @@ export class DeploymentsView implements vscode.TreeDataProvider<Node>, vscode.Te
       if (context.step.cmd)
         lines.push(`${vscode.l10n.t('Command')}: ${context.step.cmd}`);
     }
-    lines.push(`${vscode.l10n.t('Run')}: ${run} · ${vscode.l10n.t('Status')}: ${log.status ?? '-'}${log.create_time ? ` · ${log.create_time}` : ''}`);
+    lines.push(`${vscode.l10n.t('Run: {0}', run)} · ${vscode.l10n.t('Status')}: ${log.status ?? '-'}${log.create_time ? ` · ${log.create_time}` : ''}`);
     lines.push('', '--- stdout ---', log.stdout.trimEnd(), '', '--- stderr ---', log.stderr.trimEnd(), '');
     return lines.join('\n');
   }

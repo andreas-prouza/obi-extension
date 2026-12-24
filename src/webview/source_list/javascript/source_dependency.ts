@@ -40,8 +40,6 @@ function main() {
   }
 
   window.addEventListener('message', receive_message);
-
-  showAlert(page_text('obi_text_reloaded', 'Configuration reloaded.'), 'success');
 }
 
 

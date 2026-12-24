@@ -34,7 +34,7 @@ import { rebuild_summary, unchecked_of } from '../../shared/CompileListReset';
 import { RefreshCommands } from './RefreshCommands';
 import * as fs from 'fs';
 import { PhaseTimer, result_download_plan } from './ResultDownload';
-import { ExtensionSettings } from '../utilities/ExtensionSettings';
+import { confirm_run } from '../utilities/ConfirmRun';
 import { BackendUpdate } from './BackendUpdate';
 import { has_extension, md5_file } from './compile_list/modules/source_hashes';
 import { ALL_CHANGES, BuildScope, single_source_scope } from './compile_list/BuildScope';
@@ -107,7 +107,7 @@ export class OBICommands {
           const host = AppConfig.get_app_config().connection['remote-host'] ?? 'IBM i';
           const build = vscode.l10n.t('Build');
           const question = source_list.length === 1 ? vscode.l10n.t('Build 1 source on {0}?', host) : vscode.l10n.t('Build {0} sources on {1}?', source_list.length, host);
-          if (!confirmed && ExtensionSettings.build_confirm_run() && await ask(question, [build]) !== build)
+          if (!confirmed && !await confirm_run('build.confirmRun', question, build))
             return undefined;
 
           BuildOutput.start(`Run build · ${source_list.length} source${source_list.length > 1 ? 's' : ''} on ${host}`);

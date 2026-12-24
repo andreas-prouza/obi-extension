@@ -1,0 +1,3 @@
+{# Header bar of the pages with Save: "Unsaved changes" (shown by the page script) replaces "Saved" (rendered after a save) #}
+<span class="cfg-dirty" id="cfg_dirty" hidden><span class="dirty-dot"></span>{{ global_stuff['get_text']('Unsaved changes') | safe }}</span>
+{% if saved %}<span class="cfg-saved" role="status"><span class="codicon codicon-check"></span>{{ global_stuff['get_text']('Saved') | safe }}</span>{% endif %}

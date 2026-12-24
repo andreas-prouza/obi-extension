@@ -59,7 +59,7 @@ suite('OBI Build view', () => {
   });
 
 
-  test('the page has no components of the old toolkit; the switch starts on "Current source"', () => {
+  test('the page has no components of the old toolkit; the switch starts on the current source', () => {
     const { view, webview } = fake_view();
     new OBIController(vscode.Uri.file(Constants.EXTENSION_ROOT)).resolveWebviewView(view, {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
     assert.ok(!/<vscode-/.test(webview.html));
@@ -68,7 +68,21 @@ suite('OBI Build view', () => {
   });
 
 
-  test('the delete button is disabled for the default profile only', () => {
+  test('the profile comes first; Preview is the primary button, next to Run', () => {
+    const { view, webview } = fake_view();
+    new OBIController(vscode.Uri.file(Constants.EXTENSION_ROOT)).resolveWebviewView(view, {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
+    const positions = ['drp_use_profile', 'opt_run_type', 'show_changes', 'run_build', 'last_build'].map(id => webview.html.indexOf(`id="${id}"`));
+    assert.ok(!positions.includes(-1));
+    assert.deepStrictEqual(positions, [...positions].sort((a, b) => a - b));
+    // The name of the source is in the switch
+    assert.match(webview.html, /data-value="single".*id="current_source_name">No source open<\/span><\/button>/);
+    // The title is also the name of the running operation (controller.ts)
+    assert.match(webview.html, /class="btn" id="show_changes" title="Preview build"><span [^>]*><\/span>Preview<\/button>/);
+    assert.match(webview.html, /class="btn secondary" id="run_build" title="Run build"><span [^>]*><\/span>Run<\/button>/);
+  });
+
+
+  test('the delete button is disabled for the default profile only; another profile is highlighted', () => {
     const settings = sinon.stub(Workspace, 'get_workspace_settings').returns({});
     const html_with = () => {
       const { view, webview } = fake_view();
@@ -76,12 +90,14 @@ suite('OBI Build view', () => {
       return webview.html;
     };
     assert.match(html_with(), /id="btn_delete_current_profile" disabled/);
+    assert.match(html_with(), /id="drp_use_profile" class="obi-select"/);
     settings.returns({ current_profile: 'dev' });
     assert.match(html_with(), /id="btn_delete_current_profile" title=/);
+    assert.match(html_with(), /id="drp_use_profile" class="obi-select other-profile"/);
   });
 
 
-  test('the view gets the last build and the source "Current source" builds', () => {
+  test('the view gets the last build and the current source', () => {
     const { view, webview } = fake_view();
     sinon.stub(AppConfig, 'attributes_missing').returns(false);
     const list = sinon.stub(OBITools, 'get_compile_list');

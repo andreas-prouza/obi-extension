@@ -209,6 +209,27 @@ export class LocalSourceList {
   }
 
 
+  /**
+   * A renamed source keeps its entry in source-infos.json. Works on the file, not on the cache (see remove_source_info;
+   * the cache may also lag behind the file watcher and would be written back).
+   * Throws ConfigFileError if the file isn't valid JSON (nothing written).
+   */
+  public static rename_source_info(old_source: string, new_source: string): void {
+    const config: AppConfig = AppConfig.get_app_config();
+    const file = path.join(Workspace.get_workspace(), config.general['source-infos'] || Constants.SOURCE_INFOS);
+    const infos = DirTool.read_json_strict<ISourceInfos>(file);
+    if (!infos || typeof infos !== 'object' || Array.isArray(infos) || !(old_source in infos))
+      return;
+    infos[new_source] = infos[old_source];
+    delete infos[old_source];
+    DirTool.update_json(file, infos);
+    if (LocalSourceList.source_info_list) {
+      LocalSourceList.source_info_list[new_source] = infos[new_source];
+      delete LocalSourceList.source_info_list[old_source];
+    }
+  }
+
+
   public static async update_source_infos(source_path: string, source_member: string, description: string|undefined): Promise<void> {
 
     const config: AppConfig = AppConfig.get_app_config();

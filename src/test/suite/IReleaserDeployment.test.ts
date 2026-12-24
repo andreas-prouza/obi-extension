@@ -325,11 +325,19 @@ suite('i-Releaser deployment from the build summary', () => {
     const save = (workflows: string[]) => DeploymentConfig['save_config']({
       'i-releaser': { url: 'http://athoed40:8011', 'default-workflow': 'A', workflows: workflows, 'main-branch': '', 'auth-token': '' }
     });
-    save([' B ', '', 'C', 'B', '']);
+    const info = sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
+    await save([' B ', '', 'C', 'B', '']);
     assert.deepStrictEqual(DeploymentConfig.get_deployment_config()['i-releaser'].workflows, ['B', 'C']);
-    save(['', '  ']);
+    assert.ok(info.notCalled, '"Saved" is on the page (SaveState.test.ts)');
+    await save(['', '  ']);
     assert.ok(!('workflows' in DeploymentConfig.get_deployment_config()['i-releaser']), 'no list: all workflows of i-Releaser');
     assert.ok(!(await fse.readFile(toml_file, 'utf8')).includes('auth-token'));
+
+    // A token without an http(s) URL: an error
+    const error = sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
+    await DeploymentConfig['save_config']({ 'i-releaser': { url: '', 'default-workflow': '', workflows: [], 'main-branch': '', 'auth-token': 'secret' } });
+    assert.match(String(error.firstCall?.args[0]), /token was not stored/);
+    assert.ok(!(await fse.readFile(toml_file, 'utf8')).includes('secret'));
   });
 
 

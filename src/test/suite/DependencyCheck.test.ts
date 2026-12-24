@@ -14,6 +14,7 @@ const HELLO = 'prouzalib/qrpglesrc/hello.rpgle.pgm';
 const DEPENDENCIES = '.obi/etc/dependency.json';
 
 const file = (relative: string) => path.join(Workspace.get_workspace(), relative);
+const show = (value: unknown) => vscode.workspace.getConfiguration('obi').update('diagnostics.show', value, vscode.ConfigurationTarget.Global);
 
 async function write_dependencies(content: unknown): Promise<void> {
   await fse.writeFile(file(DEPENDENCIES), JSON.stringify(content, null, 2));
@@ -51,6 +52,7 @@ suite('Check dependencies', () => {
 
   teardown(async () => {
     sinon.restore();
+    await show(undefined);
     // Quick fixes leave the document unsaved: the next test writes the file
     for (const document of vscode.workspace.textDocuments.filter(doc => doc.isDirty))
       assert.ok(await document.save(), `${document.uri.fsPath} not saved`);
@@ -62,6 +64,19 @@ suite('Check dependencies', () => {
     await write_dependencies({ [HELLO]: [] });
     assert.deepStrictEqual(await DependencyCheck.run(), []);
     assert.strictEqual(diagnostics().length, 0);
+  });
+
+
+  test('hidden with Filter diagnostics: checked and counted, but not shown', async () => {
+    await write_dependencies({ [HELLO]: ['prouzalib/qrpglesrc/gone.rpgle.cpy'] });
+    await show({ dependencyCheck: false });
+    assert.deepStrictEqual((await DependencyCheck.run()).map(f => f.code), ['missing-dependency']);
+    assert.strictEqual(DependencyCheck.found_count(), 1);
+    assert.strictEqual(diagnostics().length, 0);
+
+    await show(undefined);
+    await DependencyCheck.run();
+    assert.strictEqual(diagnostics().length, 1);
   });
 
 

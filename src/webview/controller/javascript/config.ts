@@ -1,4 +1,4 @@
-import { page_text, showAlert } from "../../tools/javascript/alertBox";
+import { page_text } from "../../tools/javascript/alertBox";
 import { init_source_select } from "../../tools/javascript/sourceSelect";
 import { typed_post } from "../../tools/javascript/post";
 import { parse_dict_field, parse_list_field } from "../../../shared/FormFields";
@@ -219,9 +219,6 @@ function main() {
   window.addEventListener('message', receive_message);
 
   check_error_text();
-  
-  // Show configuration loaded message in the UI instead of alert
-  showAlert(page_text('obi_text_reloaded', 'Configuration reloaded.'), 'success');
 }
 
 
@@ -1030,10 +1027,6 @@ function receive_message(e: MessageEvent) {
 
   switch (e.data.command) {
     
-    case 'finished_saving_config':
-      showAlert(page_text('obi_text_reloaded', 'Configuration reloaded.'), 'success');
-      break;
-
     case 'connection_test_result':
       show_connection_test(e.data.results);
       break;

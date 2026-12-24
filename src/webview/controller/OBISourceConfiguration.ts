@@ -21,6 +21,8 @@ export class OBISourceConfiguration {
 
   public static currentPanel: OBISourceConfiguration | undefined;
   private readonly _panel: WebviewPanel;
+  /** Result of the last save, until the page is rendered again: "Saved" in its header bar (tools/save_state.html) */
+  private _save_state: 'saved' | 'failed' | undefined;
   private _disposables: Disposable[] = [];
   private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
@@ -76,7 +78,7 @@ export class OBISourceConfiguration {
 
 
 
-  private static async generate_html(extensionUri: Uri, webview: Webview): Promise<string> {
+  private static async generate_html(extensionUri: Uri, webview: Webview, saved: boolean = false): Promise<string> {
 
     const source_configs: SourceConfigList|undefined = AppConfig.get_source_configs();
     let source_config: SourceConfig|undefined;
@@ -87,6 +89,7 @@ export class OBISourceConfiguration {
     const html = render_template('controller/config_source_details.html', 
       {
         global_stuff: OBITools.get_global_stuff(webview, extensionUri),
+        saved: saved,
         config_css: getUri(webview, extensionUri, ["asserts/css", "config.css"]),
         main_java_script: getUri(webview, extensionUri, ["out", "webview", "source_config.js"]),
         icons: {debug_start: '$(preview)'},
@@ -110,7 +113,9 @@ export class OBISourceConfiguration {
     if (!panel)
       return;
 
-    panel._panel.webview.html = await OBISourceConfiguration.generate_html(OBISourceConfiguration._extensionUri, panel._panel.webview);
+    const saved = panel._save_state === 'saved';
+    panel._save_state = undefined;
+    panel._panel.webview.html = await OBISourceConfiguration.generate_html(OBISourceConfiguration._extensionUri, panel._panel.webview, saved);
     
   }
 
@@ -151,12 +156,20 @@ export class OBISourceConfiguration {
           OBISourceConfiguration.save_config(message.settings, message.source_cmds, message.steps);
           break;
 
-        case "reload":
-          OBISourceConfiguration.update();
+        case "reload": {
+          // After a failed save the page keeps what was entered, so it can be saved again
+          const page = OBISourceConfiguration.currentPanel;
+          if (page?._save_state === 'failed')
+            page._save_state = undefined;
+          else
+            OBISourceConfiguration.update();
           break;
+        }
       }
     }
     catch (e) {
+      if (OBISourceConfiguration.currentPanel)
+        OBISourceConfiguration.currentPanel._save_state = 'failed';
       DirTool.show_save_error(e);
     }
     return;
@@ -240,7 +253,9 @@ export class OBISourceConfiguration {
 
     DirTool.update_toml(OBISourceConfiguration.source_config_file(), source_configs);
 
-    vscode.window.showInformationMessage(vscode.l10n.t('Source configuration saved'));
+    const page = OBISourceConfiguration.currentPanel;
+    if (page && page._save_state !== 'failed')
+      page._save_state = 'saved';
 
 }
 

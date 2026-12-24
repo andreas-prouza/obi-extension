@@ -338,8 +338,8 @@
   }
 
   /**
-   * The OBI Build view (asserts/templates/controller/index.html): what to build, Run build / Preview build, while
-   * something runs its name, time and Cancel (class `is-running` on .view-body, see run_clock), the profile, the last build.
+   * The OBI Build view (asserts/templates/controller/index.html): the profile, what to build, Preview / Run, while
+   * something runs its name, time and Cancel (class `is-running` on .view-body, see run_clock), the last build.
    * last: { kind: 'failed' | 'success' | 'open', text }
    */
   function controller_pane({ run_all = true, profile = 'Default User Config', current = 'logger.sqlrpgle.srvpgm', last = null } = {}) {
@@ -349,22 +349,21 @@
       id: 'controller', name: 'OBI Build', actions: ['extensions', 'checklist', 'symbol-class', 'rocket', 'globe', 'settings-gear'],
       body: `
         <div class="view-body">
-          <div class="seg" data-value="${run_all ? 'all' : 'single'}">${option('single', 'file', 'Current source')}${option('all', 'files', 'All changes')}</div>
-          <div class="current-source">${icon('file-code')}<span>${esc(current)}</span></div>
+          <div class="view-caption">Using profile</div>
+          <div class="profile-row">
+            <span class="obi-select dropdown ${profile === 'Default User Config' ? '' : 'other-profile'}" data-btn="profile"><span class="dropdown-value">${esc(profile)}</span>${icon('chevron-down')}</span>
+            <span class="icon-btn">${icon('add')}</span>
+            <span class="icon-btn ${profile === 'Default User Config' ? 'is-disabled' : ''}">${icon('trash')}</span>
+          </div>
+          <div class="seg" data-value="${run_all ? 'all' : 'single'}">${option('single', 'file', `<span class="seg-source">${esc(current)}</span>`)}${option('all', 'files', 'All changes')}</div>
           <div class="view-actions">
-            <span class="btn full" data-btn="run">${icon('run-all')}Run build</span>
-            <span class="btn secondary full" data-btn="list">${icon('checklist')}Preview build</span>
+            <span class="btn" data-btn="list">${icon('checklist')}Preview</span>
+            <span class="btn secondary" data-btn="run">${icon('run')}Run</span>
           </div>
           <div class="run-box">
             <div class="run-line">${icon('sync', 'spin')}<span class="run-label">Preview build</span><span class="spacer"></span><span class="obi-muted run-time">0:00</span></div>
             <div class="run-bar"><i></i></div>
             <span class="btn secondary full">${icon('debug-stop')}Cancel</span>
-          </div>
-          <div class="view-caption">Using profile</div>
-          <div class="profile-row">
-            <span class="obi-select dropdown" data-btn="profile"><span class="dropdown-value">${esc(profile)}</span>${icon('chevron-down')}</span>
-            <span class="icon-btn">${icon('add')}</span>
-            <span class="icon-btn ${profile === 'Default User Config' ? 'is-disabled' : ''}">${icon('trash')}</span>
           </div>
           <div class="last-build" ${last ? '' : 'hidden'}>
             ${{ failed: icon('error', 'obi-failed'), success: icon('pass', 'obi-passed'), open: icon('circle-large-outline', 'obi-muted') }[last?.kind ?? 'success']}
@@ -450,7 +449,7 @@
   function source_lens({ used_by, depends_on, built }) {
     return [
       `${icon('references')}Used by ${used_by}`, `${icon('type-hierarchy-sub')}Depends on ${depends_on}`,
-      `${icon('check')}Built ${built}`, `${icon('run')}Preview build`,
+      `${icon('check')}Built ${built}`, `${icon('checklist')}Preview build`,
     ].map(part => `<span>${part}</span>`).join('<i class="lens-sep">|</i>');
   }
 

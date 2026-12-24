@@ -2,12 +2,14 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { CompileMessage, map_location, parse_evfevent } from './evfevent';
+import { DiagnosticKind, severity_level, SeverityLevel } from '../../shared/DiagnosticFilter';
 import { AppConfig } from '../config/AppConfig';
 import { Constants } from '../../shared/Constants';
 import { DirTool } from '../utilities/DirTool';
 import { Workspace } from '../utilities/Workspace';
 import { logger } from '../utilities/Logger';
 import { get_error_message } from '../../shared/Errors';
+import { ExtensionSettings } from '../utilities/ExtensionSettings';
 
 
 interface CompileListSource {
@@ -18,6 +20,15 @@ interface CompileListSource {
 }
 
 type CompileListLike = { compiles?: { sources?: CompileListSource[] }[] };
+
+/** A message with its IBM i severity class, which decides whether it is shown (setting obi.diagnostics.show) */
+interface FileMessage {
+  diagnostic: vscode.Diagnostic;
+  level: SeverityLevel;
+}
+
+/** Local file → its messages */
+type FileMessages = Map<string, FileMessage[]>;
 
 /** The build whose messages are shown: opened sources of it get their messages (again) */
 interface ShownBuild {
@@ -42,8 +53,11 @@ export function compiled_in_build(source: CompileListSource): boolean {
 export class CompileDiagnostics {
 
   private static collection: vscode.DiagnosticCollection | undefined;
-  /** Files that got diagnostics from a source's last build, so the next build of that source replaces them */
-  private static readonly by_source = new Map<string, vscode.Uri[]>();
+  /**
+   * All messages of a source's last build per file, also the hidden ones: the next build of that source replaces them,
+   * a change of the setting shows them again without reading the EVFEVENT files. The last loaded source comes last.
+   */
+  private static readonly by_source = new Map<string, FileMessages>();
   /** undefined: nothing loaded since the start (the messages only live in memory, e.g. after a window reload) */
   private static shown: ShownBuild | undefined;
 
@@ -59,6 +73,10 @@ export class CompileDiagnostics {
         CompileDiagnostics.shown = undefined;
       } },
       vscode.workspace.onDidOpenTextDocument(document => CompileDiagnostics.document_opened(document)),
+      vscode.workspace.onDidChangeConfiguration(event => {
+        if (event.affectsConfiguration(ExtensionSettings.DIAGNOSTICS_SHOW))
+          CompileDiagnostics.show_all();
+      }),
     );
     // Editors restored with the window
     for (const document of vscode.workspace.textDocuments)
@@ -175,7 +193,6 @@ export class CompileDiagnostics {
   }
 
 
-  /** Removes all messages; opening a source doesn't bring them back until the next build or build summary */
   /** All compile messages shown now, per file (for the OBI tools of AI assistants) */
   public static all(): [vscode.Uri, readonly vscode.Diagnostic[]][] {
     const result: [vscode.Uri, readonly vscode.Diagnostic[]][] = [];
@@ -184,6 +201,7 @@ export class CompileDiagnostics {
   }
 
 
+  /** Removes all messages; opening a source doesn't bring them back until the next build or build summary */
   public static clear(): void {
     CompileDiagnostics.collection?.clear();
     CompileDiagnostics.by_source.clear();
@@ -199,26 +217,49 @@ export class CompileDiagnostics {
   }
 
 
-  private static set_for_source(source: string, diagnostics: Map<string, vscode.Diagnostic[]>): void {
+  private static set_for_source(source: string, messages: FileMessages): void {
     const collection = CompileDiagnostics.get_collection();
-    for (const uri of CompileDiagnostics.by_source.get(source) ?? [])
-      collection.delete(uri);
+    for (const file of CompileDiagnostics.by_source.get(source)?.keys() ?? [])
+      collection.delete(vscode.Uri.file(file));
 
-    const uris: vscode.Uri[] = [];
-    for (const [file, list] of diagnostics) {
-      const uri = vscode.Uri.file(file);
-      collection.set(uri, list);
-      uris.push(uri);
-    }
-    CompileDiagnostics.by_source.set(source, uris);
+    // Deleted first, so it comes last: in a copybook of several sources, the last loaded one is shown (also after show_all)
+    CompileDiagnostics.by_source.delete(source);
+    CompileDiagnostics.by_source.set(source, messages);
+    CompileDiagnostics.show(messages, ExtensionSettings.diagnostics_shown());
+  }
+
+
+  private static show(messages: FileMessages, kinds: ReadonlySet<DiagnosticKind>): void {
+    const collection = CompileDiagnostics.get_collection();
+    for (const [file, list] of messages)
+      collection.set(vscode.Uri.file(file), list.filter(message => kinds.has(message.level)).map(message => message.diagnostic));
+  }
+
+
+  /** Loaded messages per severity class, also the hidden ones (Filter diagnostics) */
+  public static loaded_counts(): Map<SeverityLevel, number> {
+    const loaded = new Map<SeverityLevel, number>();
+    for (const messages of CompileDiagnostics.by_source.values())
+      for (const list of messages.values())
+        for (const message of list)
+          loaded.set(message.level, (loaded.get(message.level) ?? 0) + 1);
+    return loaded;
+  }
+
+
+  /** The setting obi.diagnostics.show changed: the loaded messages are filtered again */
+  public static show_all(): void {
+    const kinds = ExtensionSettings.diagnostics_shown();
+    for (const messages of CompileDiagnostics.by_source.values())
+      CompileDiagnostics.show(messages, kinds);
   }
 
 
   /** Diagnostics per local file. Messages of files outside the project go to the source itself (line 1). */
-  private static to_diagnostics(source: string, messages: CompileMessage[]): Map<string, vscode.Diagnostic[]> {
+  private static to_diagnostics(source: string, messages: CompileMessage[]): FileMessages {
     const source_root = DirTool.get_local_source_dir();
     const main_file = path.join(source_root, source);
-    const result = new Map<string, vscode.Diagnostic[]>();
+    const result: FileMessages = new Map();
     const exists = (file: string) => DirTool.file_exists(file);
 
     for (const message of messages) {
@@ -239,11 +280,12 @@ export class CompileDiagnostics {
       diagnostic.source = 'IBM i compiler';
 
       const target = file ?? main_file;
+      const entry: FileMessage = { diagnostic, level: severity_level(message.severity) };
       const list = result.get(target);
       if (list)
-        list.push(diagnostic);
+        list.push(entry);
       else
-        result.set(target, [diagnostic]);
+        result.set(target, [entry]);
     }
     return result;
   }

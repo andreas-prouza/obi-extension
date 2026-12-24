@@ -379,10 +379,12 @@ These settings are VS Code settings (*File → Preferences → Settings*, search
 | Setting | Default | Description |
 |---|---|---|
 | `obi.build.revealOutput` | `onError` | When the output panel **OBI Build** opens by itself: `onStart`, `onError` or `never` |
-| `obi.build.confirmRun` | `true` | Ask before a build runs |
+| `obi.build.confirmRun` | `true` | Ask before a build runs. *Build, don't ask again* in the question turns it off |
+| `obi.deployment.confirmRunStage` | `true` | Ask before a stage of an [i-Releaser deployment](building.md#i-releaser-view) runs or continues. *Run stage, don't ask again* in the question turns it off. Running all steps again always asks |
 | `obi.build.refreshCommands` | `ask` | Before a build of a list whose configuration changed: [update its commands](building.md#update-build-commands) (`always`), ask (`ask`) or build it as it is (`never`) |
 | `obi.statusBar.enabled` | `true` | Show the OBI status bar item |
 | `obi.codeLens.enabled` | `true` | Show [dependencies and the last build](sources.md#dependencies-and-last-build-in-the-editor) on the first line of a source |
+| `obi.diagnostics.show` | all checked | What is shown in the Problems view and the editor ([Filter diagnostics](building.md#filter-diagnostics)): compile messages by severity (`information`, `warning`, `error`, `severe`, `terminal`) and the findings of `dependencyDetection` and `dependencyCheck` |
 | `obi.ai.tools.enabled` | `true` | Offer [OBI tools to AI assistants](ai-assistants.md) (VS Code 1.95+) |
 | `obi.decorations.enabled` | `true` | Show the [build state of sources](sources.md#build-state-in-the-explorer) in the Explorer and the Source filters (`B`, `!`) |
 | `obi.log.writeFiles` | `true` | Write the log into `.obi/log` (`combined.log`, `error.log`) |

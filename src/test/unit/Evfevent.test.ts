@@ -38,4 +38,5 @@ suite('EVFEVENT compile messages', () => {
     assert.strictEqual(map_location('BARRY/QRPGLESRC(VSCODE)', '/ws/src', exists, path.posix), undefined);
     assert.strictEqual(map_location('hello.rpgle', '/ws/src', () => true, path.posix), undefined, 'a bare file name is too ambiguous');
   });
+
 });

@@ -20,11 +20,13 @@
 
 | Element | Meaning |
 |---|---|
-| **Current source** / **All changes** | Build only the source in the active editor (`*CURRENT`, its name is shown below), or all changes in the project (`*ALL`) |
-| **Run build** | Preview build, then build |
-| **Preview build** | Create the build list and open the build summary |
-| *Using profile* | Active user profile; ➕ copies it into a new profile, 🗑 deletes it (see [Profiles](configuration.md#profiles)) |
+| *Using profile* | Active user profile, highlighted if it isn't the default one; ➕ copies it into a new profile, 🗑 deletes it (see [Profiles](configuration.md#profiles)) |
+| **Name of the current source** / **All changes** | Build only the source in the active editor (`*CURRENT`; the tooltip shows its full name), or all changes in the project (`*ALL`) |
+| **Preview** | [Preview build](#preview-build): create the build list and open the build summary |
+| **Run** | [Run build](#run-build): preview build, then build |
 | *Last build* | Time and result of the current build list; **Open** opens its build summary |
+
+The view needs little space: when it gets small, it switches to a compact layout, so everything stays visible without scrolling.
 
 While an operation runs (also one started elsewhere), the buttons are replaced by its name, the elapsed time and **Cancel**.
 
@@ -39,7 +41,7 @@ Toolbar buttons (left to right):
 | Branch libraries | Only with [branch builds](#branch-builds) on: the libraries of the ticket branches |
 | Configuration | Open the configuration |
 
-When a source (`.pgm`, `.srvpgm`, `.module`, `.file`) is open in the editor, the editor title bar also offers **Show single change**, **Run single build** and **Clear diagnostics** for that source.
+When a source (`.pgm`, `.srvpgm`, `.module`, `.file`) is open in the editor, the editor title bar also offers **Preview build for the current source**, **Run build for the current source**, **Clear diagnostics** and **Filter diagnostics** for that source.
 
 ### Status bar
 
@@ -60,7 +62,7 @@ The status bar shows the active profile and the result of the last build (a chec
 
 The result is written to `.obi/build-output/compile-list.json`.
 
-With **Current source** (`*CURRENT`, or **Show single change** in the editor), only the active source and its dependent objects are considered. The active source is always included, even if it has not changed.
+With the current source (`*CURRENT`, or **Preview build for the current source** in the editor), only the active source and its dependent objects are considered. The active source is always included, even if it has not changed.
 
 > If a *local OBI path* is configured and contains a Python virtual environment, the local OBI backend generates the build list instead of the extension. This is optional.
 
@@ -105,7 +107,7 @@ With **Current source** (`*CURRENT`, or **Show single change** in the editor), o
   * **Joblog**, **Spool** and **Error**: open the output of the command in a read-only editor
 
 > The checkboxes are only respected by the **Run build** button inside the build summary.
-> **Run build** in the OBI Build view always creates a new build list first.
+> **Run** in the OBI Build view always creates a new build list first.
 
 ### i-Releaser deployment
 
@@ -145,7 +147,7 @@ The build list goes to i-Releaser as the deployment's custom data, without joblo
   * failed: *Stage TEST failed in step run tests.* **Show log** (of the failed step), **Continue** (from the step that didn't finish), **Run stage again** (all steps);
   * ready: *Stage PROD is ready to run.* **Run stage**.
 
-  Every run asks first. A stage that isn't in `run-stages` of `deployment.toml` has no run buttons; the bar says to run it in i-Releaser.
+  **Run stage** and **Continue** ask first until you choose *Run stage, don't ask again* (see [i-Releaser view](#i-releaser-view)). A stage that isn't in `run-stages` of `deployment.toml` has no run buttons; the bar says to run it in i-Releaser.
 * The card updates live while i-Releaser runs the stages, the same way the i-Releaser web app refreshes itself.
 * When a stage finishes or fails, a notification appears, with **Open** for the deployment in the browser. You get these notifications for deployments shown in the build summary and for deployments started in this window, even after the build summary was closed, until the deployment is finished or canceled.
 * If i-Releaser can't be reached, the card shows the error and the last known status, and OBI tries again.
@@ -182,7 +184,7 @@ Actions (context menu, or the buttons on the right of an item):
 | Stage `failed` | **Continue stage** (from the step that didn't finish), **Run stage again (all steps)**, **Show log of the failed step** |
 | Step | **Show log** (also by clicking it): the latest run of the step with its output and errors, in a read-only editor |
 
-* Every run and every cancellation asks first, in a dialog that names the stage, the deployment and the i-Releaser URL.
+* Every run and every cancellation asks first, in a dialog that names the stage, the deployment and the i-Releaser URL. For **Run stage** and **Continue stage**, *Run stage, don't ask again* turns the question off (setting `obi.deployment.confirmRunStage`). **Run stage again (all steps)** and **Cancel deployment** always ask.
 * With `run-stages` in `deployment.toml`, only these stages can be run from VS Code (case doesn't matter). On the config page, enter them one per line. The tooltip of other stages says so; run them in i-Releaser.
 * i-Releaser checks the permissions of the token's user for every action. Its message is shown if one is missing.
 * If i-Releaser runs stages with its processing service and that service isn't running, OBI tells you that the stage waits in the queue.
@@ -197,13 +199,13 @@ The template is code from your project (Nunjucks templates can run JavaScript in
 
 ## Run build
 
-**Run build** in the OBI Build view first runs **Preview build**, then builds. **Run build** in the build summary builds the list as shown, including your changes.
+**Run** in the OBI Build view first runs *Preview build*, then builds. **Run build** in the build summary builds the list as shown, including your changes.
 
-In an editor, `Ctrl+Alt+Shift+B` builds the current source and `Ctrl+Alt+Shift+C` shows its changes (macOS: `Cmd` instead of `Ctrl`).
+In an editor, `Ctrl+Alt+Shift+B` builds the current source and `Ctrl+Alt+Shift+C` previews its build (macOS: `Cmd` instead of `Ctrl`).
 
 Steps:
 
-1. **Confirm** the number of sources to build (setting `obi.build.confirmRun` turns the question off).
+1. **Confirm** the number of sources to build (*Build, don't ask again* or the setting `obi.build.confirmRun` turns the question off).
 2. **Check the remote system**: home directory and `.bashrc` (offers to create them), project folder, configuration and OBI backend.
    If the project is missing on IBM i, OBI transfers the minimum (`.obi/etc` and `.obi/build-output`) without asking; the sources follow in the next step (see [Transfer all](#transfer-all)).
 3. **Upload** the configuration (project config, your active user profile, `constants.py`, `logger_config.py`), the sources to build and the build list (`compile-list.json` and the files directly in `.obi/tmp`, e.g. the lists of changed and dependent objects).
@@ -336,6 +338,29 @@ A source whose commands ran in the build loses its old messages, also when the b
 Opening a source of the build list reads its messages again. After a window reload or a restart of VS Code, the first source you open (or the editors that were open) loads the messages of the whole current build list again, copybooks included.
 
 **Clear diagnostics** (editor title bar) removes them again. They come back with the next build or when you open a build summary.
+
+### Filter diagnostics
+
+To hide messages of a severity, click **Filter diagnostics** (filter icon in the editor title bar, or *OBI: Filter Diagnostics…* in the Command Palette) and uncheck it in the list; each entry shows how many are loaded or found. The choice is saved in the setting **Obi › Diagnostics: Show** (`obi.diagnostics.show`), which can also be changed in *File → Preferences → Settings* (search for `obi.diagnostics`).
+
+**Compile messages:**
+
+| Checkbox | IBM i severity | Shown as |
+|---|---|---|
+| `information` | 00–09 | Information |
+| `warning` | 10–19 | Warning |
+| `error` | 20–29 | Error |
+| `severe` | 30–39 | Error |
+| `terminal` | 40 and up (e.g. the compile was stopped) | Error |
+
+**Dependencies:**
+
+| Checkbox | What |
+|---|---|
+| `dependencyDetection` | In an RPG source: copybooks that aren't in its dependencies, and copybooks OBI can't find ([Detecting dependencies](dependencies.md#detecting-dependencies)). Counted for the open sources |
+| `dependencyCheck` | In `dependency.json`: wrong entries ([Checking dependencies](dependencies.md#checking-dependencies)). *OBI: Check dependencies* still checks and opens the Problems view |
+
+All are checked by default. A change applies at once to what is already shown; hidden entries come back when you check them again. Quick fixes belong to the shown entries, so a hidden one has none. The OBI tools for [AI assistants](ai-assistants.md) get the shown compile messages only.
 
 
 ## Build history

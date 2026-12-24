@@ -23,6 +23,8 @@ export class SourceListConfig {
 
   public static currentPanel: SourceListConfig | undefined;
   private readonly _panel: WebviewPanel;
+  /** Result of the last save, until the page is rendered again: "Saved" in its header bar (tools/save_state.html) */
+  private _save_state: 'saved' | undefined;
   private _disposables: Disposable[] = [];
   private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
@@ -76,7 +78,7 @@ export class SourceListConfig {
 
 
 
-  private static async generate_html(extensionUri: Uri, webview: Webview): Promise<string> {
+  private static async generate_html(extensionUri: Uri, webview: Webview, saved: boolean = false): Promise<string> {
 
     const config = AppConfig.get_app_config();
 
@@ -85,6 +87,7 @@ export class SourceListConfig {
     const html = render_template('source_list/source-filter-config.html', 
       {
         global_stuff: OBITools.get_global_stuff(webview, extensionUri),
+        saved: saved,
         config_css: getUri(webview, extensionUri, ["asserts/css", "config.css"]),
         main_java_script: getUri(webview, extensionUri, ["out", "webview", "source_list_config.js"]),
         source_list: source_list,
@@ -106,7 +109,9 @@ export class SourceListConfig {
     if (!panel)
       return;
 
-    panel._panel.webview.html = await SourceListConfig.generate_html(SourceListConfig._extensionUri, panel._panel.webview);
+    const saved = panel._save_state === 'saved';
+    panel._save_state = undefined;
+    panel._panel.webview.html = await SourceListConfig.generate_html(SourceListConfig._extensionUri, panel._panel.webview, saved);
     SourceListProvider.source_list_provider.refresh();
   }
 
@@ -131,6 +136,8 @@ export class SourceListConfig {
 
         case "save_config":
           SourceListConfig.save_filter(message.data);
+          if (SourceListConfig.currentPanel)
+            SourceListConfig.currentPanel._save_state = 'saved';
           break;
 
         case "delete_filter":
@@ -143,11 +150,11 @@ export class SourceListConfig {
       }
     }
     catch (e) {
+      // Not reloaded: the page keeps what was entered, so it can be saved again after the file is fixed
       DirTool.show_save_error(e);
+      return;
     }
-    if (["save_config", "delete_filter", "add_filter"].includes(command))
-      SourceListConfig.update();
-    return;
+    SourceListConfig.update();
   }
 
 

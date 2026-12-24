@@ -1,5 +1,4 @@
 import * as source from '../../../shared/Source';
-import { page_text, showAlert } from "../../tools/javascript/alertBox";
 import { typed_post } from "../../tools/javascript/post";
 import type { SourceInfosRequest } from "../../../shared/messages/SourceListMessages";
 import { prepare_tables } from "../../tools/javascript/bootstrapTable";
@@ -29,8 +28,6 @@ function main() {
     if (field instanceof HTMLElement && field.classList.contains('source_description'))
       description_changed(field as TextField);
   });
-
-  showAlert(page_text('obi_text_reloaded', 'Configuration reloaded.'), 'success');
 }
 
 

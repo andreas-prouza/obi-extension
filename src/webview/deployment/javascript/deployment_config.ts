@@ -1,4 +1,3 @@
-import { page_text, showAlert } from "../../tools/javascript/alertBox";
 import { typed_post } from "../../tools/javascript/post";
 import type { DeploymentConfigRequest } from "../../../shared/messages/DeploymentMessages";
 
@@ -21,8 +20,6 @@ function main() {
   });
 
   window.addEventListener('message', receive_message);
-
-  showAlert(page_text('obi_text_reloaded', 'Configuration reloaded.'), 'success');
 }
 
 
