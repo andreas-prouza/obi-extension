@@ -12,8 +12,8 @@ import { ConfigFileError, get_error_message } from '../../shared/Errors';
 import { BranchBuild } from '../../extension/obi/BranchBuild';
 import { package_scope, unbuildable_sources } from '../../extension/obi/compile_list/BuildScope';
 import { has_extension } from '../../extension/obi/compile_list/modules/source_hashes';
+import { CompiledObjectList } from '../../extension/obi/CompiledObjectList';
 import { OBICommands } from '../../extension/obi/OBICommands';
-import { OBITools } from '../../extension/utilities/OBITools';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { GitInfo } from '../../extension/utilities/GitInfo';
@@ -203,7 +203,7 @@ export class BuildPackageCommands {
       return;
 
     const changed = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: vscode.l10n.t('Get changed sources') },
-      () => OBITools.get_changed_sources());
+      () => CompiledObjectList.get_changed_sources());
     const in_package = new Set(pkg.sources);
     const candidates = [...changed['new-objects'], ...changed['changed-sources']].filter(source => !in_package.has(source)).sort();
     if (candidates.length === 0) {
@@ -561,9 +561,9 @@ export class BuildPackageCommands {
 
     this.remember(checked.name);
     if (run)
-      await OBICommands.run_build(this.context, package_scope(checked));
+      await OBICommands.run_build(package_scope(checked));
     else
-      await OBICommands.show_changes(this.context, package_scope(checked));
+      await OBICommands.show_changes(package_scope(checked));
   }
 }
 

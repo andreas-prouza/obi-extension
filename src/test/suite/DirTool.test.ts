@@ -91,7 +91,7 @@ suite('Source config page does not lose other sources', () => {
 
   test('adding a setting to a source without entry keeps the other sources and uses real keys', () => {
     fs.writeFileSync(source_config_file(), '["lib/qrpglesrc/other.rpgle.pgm".settings]\nACTGRP = "keep"\n');
-    OBISourceConfiguration['add_source_setting']('TGTRLS', '*CURRENT');
+    OBISourceConfiguration['save_config']({ TGTRLS: '*CURRENT' }, {}, []);
 
     const content = DirTool.read_toml_strict<Record<string, { settings?: Record<string, string> }>>(source_config_file()) ?? {};
     assert.strictEqual(content['lib/qrpglesrc/other.rpgle.pgm']?.settings?.ACTGRP, 'keep');

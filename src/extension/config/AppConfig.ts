@@ -54,13 +54,6 @@ export interface IConfigGeneralProperties {
 
 
 
-export interface IConfigProperties {
-  connection : IConfigConnectionProperties
-  general : IConfigGeneralProperties
-  global: ConfigGlobal
-}
-
-
 export interface IConfigLanguageCompileSettings {
   [language: string] : ConfigCompileSettings
 }
@@ -161,7 +154,7 @@ export class ConfigGeneral implements IConfigGeneralProperties {
 
 
 export class ConfigCompileSettings {
-  [key: string]: any;
+  [key: string]: unknown;
   public TGTRLS?: string;
   public DBGVIEW?: string;
   public TGTCCSID?: string;
@@ -170,7 +163,7 @@ export class ConfigCompileSettings {
   public RPGPPOPT?: string;
   public INCDIR_RPGLE?: string;
   public INCDIR_SQLRPGLE?: string;
-  public TARGET_LIB_MAPPING?: any;
+  public TARGET_LIB_MAPPING?: Record<string, string>;
   public INCLUDE_BNDDIR?: string;
   public ACTGRP?: string;
   public TARGET_LIB?: string;
@@ -353,7 +346,6 @@ export class AppConfig {
     }
     
     if (configs['general']) {
-      const gen: ConfigGeneral = configs.general
       gen_obj = new ConfigGeneral(configs.general);
     }
 
@@ -392,9 +384,8 @@ export class AppConfig {
 
   public static get_project_app_config(workspace: vscode.Uri): AppConfig {
 
-    const app_config = DirTool.get_toml(path.join(workspace.fsPath, Constants.OBI_APP_CONFIG_FILE));
-
-    return app_config
+    // Without a (valid) file the callers get undefined, as before the return type was checked
+    return DirTool.get_toml<AppConfig>(path.join(workspace.fsPath, Constants.OBI_APP_CONFIG_FILE)) as AppConfig;
   }
 
 
@@ -459,31 +450,14 @@ export class AppConfig {
 
 
 
-  private static empty(object: any): void {
-    Object.keys(object).forEach(function (k:string){
-        if (object[k] && typeof object[k] === 'object' && !(object[k] instanceof Array)) {
-            return AppConfig.empty(object[k]);
-        }
-        if (object[k] instanceof Array)
-          object[k] = [];
-        if (typeof object[k] === 'string')
-          object[k] = '';
-    });
-  }
-
-
-
   private static load_configs(): AppConfig {
     
     const ws_uri = Workspace.get_workspace_uri();
 
-    const project_app_config: any = AppConfig.get_project_app_config(ws_uri);
-    const user_app_config: any = AppConfig.get_user_app_config(ws_uri);
+    const project_app_config = AppConfig.get_project_app_config(ws_uri) as unknown as Record<string, unknown>;
+    const user_app_config = AppConfig.get_user_app_config(ws_uri) as unknown as Record<string, unknown>;
 
-    const config = override_dict(user_app_config, project_app_config) as unknown as AppConfig;
-
-    return config;
-    
+    return override_dict(user_app_config, project_app_config) as unknown as AppConfig;
   }
 
 

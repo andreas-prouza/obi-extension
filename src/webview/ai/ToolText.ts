@@ -149,13 +149,15 @@ export interface CompileMessage {
   text: string;
 }
 
-export function compile_errors_text(messages: readonly CompileMessage[], source: string | undefined): string {
+export function compile_errors_text(messages: readonly CompileMessage[], source: string | undefined, hidden = 0): string {
+  // The user chose what OBI shows; the assistant must not take hidden messages for a clean compile
+  const hidden_text = hidden > 0 ? [`${hidden} more compile message(s) are hidden by the user (Filter diagnostics, setting obi.diagnostics.show): there can be errors that are not listed here.`] : [];
   if (messages.length === 0)
-    return source ? `No compile messages for ${source} from the last build.` : 'No compile messages from the last build.';
+    return [`No compile messages${hidden > 0 ? ' shown' : ''}${source ? ` for ${source}` : ''} from the last build.`, ...hidden_text].join('\n');
   const order = { error: 0, warning: 1, info: 2 };
   const sorted = [...messages].sort((a, b) => a.source.localeCompare(b.source) || order[a.severity] - order[b.severity] || a.line - b.line);
   const lines = sorted.map(message => `- ${message.source}:${message.line} ${message.severity}${message.id ? ` ${message.id}` : ''}: ${message.text.replace(/\s+/g, ' ').trim()}`);
-  return [`Compile messages of the last build (IBM i compiler, ${messages.length}):`, ...cut_lines(lines)].join('\n');
+  return [`Compile messages of the last build (IBM i compiler, ${messages.length}):`, ...cut_lines(lines), ...hidden_text].join('\n');
 }
 
 

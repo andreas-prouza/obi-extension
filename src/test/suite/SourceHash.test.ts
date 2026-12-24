@@ -5,7 +5,7 @@ import * as path from 'path';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { AppConfig } from '../../extension/config/AppConfig';
-import { OBICommands } from '../../extension/obi/OBICommands';
+import { CompiledObjectList } from '../../extension/obi/CompiledObjectList';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { reset_workspace } from './workspace_fixture';
@@ -33,18 +33,18 @@ suite('Hash of a source in the compiled object list', () => {
     fs.writeFileSync(object_list_file(), JSON.stringify({ 'other/qrpglesrc/x.rpgle.pgm': 'abc' }));
     const md5 = crypto.createHash('md5').update(fs.readFileSync(path.join(DirTool.get_local_source_dir(), source))).digest('hex');
 
-    await OBICommands.store_source_hash(source);
+    await CompiledObjectList.store_source_hash(source);
     assert.deepStrictEqual(object_list(), { 'other/qrpglesrc/x.rpgle.pgm': 'abc', [source]: md5 });
     assert.match(String(info.lastCall.args[0]), /current hash stored in .*It counts as built/);
 
-    await OBICommands.store_source_hash(source);
+    await CompiledObjectList.store_source_hash(source);
     assert.match(String(info.lastCall.args[0]), /the current hash is already stored/);
 
-    await OBICommands.remove_source_hash(source);
+    await CompiledObjectList.remove_source_hash(source);
     assert.deepStrictEqual(object_list(), { 'other/qrpglesrc/x.rpgle.pgm': 'abc' });
     assert.match(String(info.lastCall.args[0]), /hash removed from .*It counts as new/);
 
-    await OBICommands.remove_source_hash(source);
+    await CompiledObjectList.remove_source_hash(source);
     assert.match(String(info.lastCall.args[0]), /has no hash in/);
   });
 
@@ -54,13 +54,13 @@ suite('Hash of a source in the compiled object list', () => {
     const warning = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
 
     fs.writeFileSync(object_list_file(), '{ broken');
-    await OBICommands.store_source_hash(source);
+    await CompiledObjectList.store_source_hash(source);
     assert.strictEqual(fs.readFileSync(object_list_file(), 'utf8'), '{ broken');
     assert.ok(error.calledOnce);
 
     fs.writeFileSync(object_list_file(), '{}');
-    await OBICommands.store_source_hash('prouzalib/qrpglesrc/missing.rpgle.pgm');
-    await OBICommands.store_source_hash('prouzalib/qrpglesrc/readme.txt');
+    await CompiledObjectList.store_source_hash('prouzalib/qrpglesrc/missing.rpgle.pgm');
+    await CompiledObjectList.store_source_hash('prouzalib/qrpglesrc/readme.txt');
     assert.deepStrictEqual(object_list(), {});
     assert.ok(error.calledTwice);
     assert.ok(warning.calledOnce);

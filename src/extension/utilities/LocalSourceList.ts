@@ -107,7 +107,7 @@ export class LocalSourceList {
         LocalSourceList.source_info_loading_promise = (async () => {
             try {
                 const config = AppConfig.get_app_config();
-                const infos = DirTool.get_json(path.join(Workspace.get_workspace(), config.general['source-infos'] || Constants.SOURCE_INFOS));
+                const infos = DirTool.get_json<ISourceInfos>(path.join(Workspace.get_workspace(), config.general['source-infos'] || Constants.SOURCE_INFOS));
                 // Older versions created the file as '[]'; an array would silently drop all descriptions on save
                 LocalSourceList.source_info_list = infos && typeof infos === 'object' && !Array.isArray(infos) ? infos : {};
                 // Without the inventory (not loaded yet) one check per entry
@@ -210,22 +210,31 @@ export class LocalSourceList {
 
 
   /**
-   * A renamed source keeps its entry in source-infos.json. Works on the file, not on the cache (see remove_source_info;
-   * the cache may also lag behind the file watcher and would be written back).
+   * Renamed sources (old → new name) keep their entries in source-infos.json. Works on the file, not on the cache
+   * (see remove_source_info; the cache may also lag behind the file watcher and would be written back).
    * Throws ConfigFileError if the file isn't valid JSON (nothing written).
    */
-  public static rename_source_info(old_source: string, new_source: string): void {
+  public static rename_source_infos(names: ReadonlyMap<string, string>): void {
     const config: AppConfig = AppConfig.get_app_config();
     const file = path.join(Workspace.get_workspace(), config.general['source-infos'] || Constants.SOURCE_INFOS);
     const infos = DirTool.read_json_strict<ISourceInfos>(file);
-    if (!infos || typeof infos !== 'object' || Array.isArray(infos) || !(old_source in infos))
+    if (!infos || typeof infos !== 'object' || Array.isArray(infos))
       return;
-    infos[new_source] = infos[old_source];
-    delete infos[old_source];
+
+    const renamed = [...names].filter(([old_source]) => old_source in infos);
+    if (renamed.length === 0)
+      return;
+    for (const [old_source, new_source] of renamed) {
+      infos[new_source] = infos[old_source];
+      delete infos[old_source];
+    }
     DirTool.update_json(file, infos);
+
     if (LocalSourceList.source_info_list) {
-      LocalSourceList.source_info_list[new_source] = infos[new_source];
-      delete LocalSourceList.source_info_list[old_source];
+      for (const [old_source, new_source] of renamed) {
+        LocalSourceList.source_info_list[new_source] = infos[new_source];
+        delete LocalSourceList.source_info_list[old_source];
+      }
     }
   }
 

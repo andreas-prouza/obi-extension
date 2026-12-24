@@ -5,7 +5,7 @@ import { Constants } from '../../shared/Constants';
 import { OBIController } from '../../webview/controller/OBIController';
 import { OperationLock } from '../../extension/utilities/OperationLock';
 import { AppConfig } from '../../extension/config/AppConfig';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
 import { Workspace } from '../../extension/utilities/Workspace';
 
 
@@ -100,7 +100,7 @@ suite('OBI Build view', () => {
   test('the view gets the last build and the current source', () => {
     const { view, webview } = fake_view();
     sinon.stub(AppConfig, 'attributes_missing').returns(false);
-    const list = sinon.stub(OBITools, 'get_compile_list');
+    const list = sinon.stub(BuildListFile, 'get_compile_list');
     new OBIController(vscode.Uri.file(Constants.EXTENSION_ROOT)).resolveWebviewView(view, {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
     const last_build = () => webview.posted.filter(message => message.command === 'update_build_summary_timestamp').at(-1)?.last_build as { kind: string; text: string } | undefined;
     const timestamp = new Date();

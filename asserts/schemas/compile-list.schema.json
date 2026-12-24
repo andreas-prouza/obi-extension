@@ -3,6 +3,7 @@
   "title": "OBI compile list",
   "description": "The build list: what is built, in which order and with which commands. Written by OBI, also holds the results of a build.",
   "type": "object",
+  "x-type-name": "CompileList",
   "required": [
     "compiles"
   ],
@@ -17,6 +18,7 @@
     },
     "git": {
       "type": "object",
+      "x-type-name": "CompileListGit",
       "description": "Git state of the project.",
       "properties": {
         "branch": {
@@ -26,11 +28,16 @@
         "commit": {
           "type": "string",
           "description": "Commit hash."
+        },
+        "dirty": {
+          "type": "boolean",
+          "description": "Branch build: there were uncommitted changes in the source folder."
         }
       }
     },
     "package": {
       "type": "object",
+      "x-type-name": "CompileListPackage",
       "description": "The build package the list was created for (.obi/build-packages/<name>.json).",
       "required": [
         "name"
@@ -46,6 +53,14 @@
         }
       }
     },
+    "build_context": {
+      "type": "object",
+      "description": "Branch build (OBI backend): mode, branch, ticket and libraries of the build."
+    },
+    "profile": {
+      "type": "string",
+      "description": "Build history: user profile of the build, empty for the default one."
+    },
     "config": {
       "type": "object",
       "description": "Older versions: the configuration of the build. Now in config.json of the build history."
@@ -59,6 +74,7 @@
       "description": "Build levels in the order they are built.",
       "items": {
         "type": "object",
+        "x-type-name": "CompileLevel",
         "required": [
           "level",
           "sources"
@@ -73,6 +89,7 @@
             "description": "Sources of this level.",
             "items": {
               "type": "object",
+              "x-type-name": "CompileSource",
               "required": [
                 "source",
                 "cmds"
@@ -111,6 +128,7 @@
                   "description": "Commands of this source, in the order they run.",
                   "items": {
                     "type": "object",
+                    "x-type-name": "CompileCmd",
                     "required": [
                       "cmd"
                     ],
@@ -166,6 +184,7 @@
                         "description": "Changes made to the command in the build summary.",
                         "items": {
                           "type": "object",
+                          "x-type-name": "CmdChange",
                           "properties": {
                             "type": {
                               "type": "string"

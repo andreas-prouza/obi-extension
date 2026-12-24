@@ -14,6 +14,8 @@ interface JQueryWithTable {
 
 /** Name of the compare function for text filters: data-filter-custom-search="obi_cell_text_search" on the column */
 const CELL_TEXT_SEARCH = 'obi_cell_text_search';
+/** Name of the compare function for sorting: data-sorter="obi_cell_text_sort" on the column */
+const CELL_TEXT_SORT = 'obi_cell_text_sort';
 
 
 /** What a cell shows: the value of its input field, else its text (a link's target or other attributes don't count) */
@@ -27,9 +29,19 @@ export function cell_text(html: unknown): string {
 
 export function prepare_tables(): void {
   use_codicons_in_tables();
-  // Text filters compare with the raw cell HTML: a filter like "test" would also find the path in a link's target
-  (window as unknown as Record<string, unknown>)[CELL_TEXT_SEARCH] =
+  // bootstrap-table filters and sorts by the raw cell HTML: a filter like "test" would also find the path in a link's
+  // target, and descriptions would be sorted by the attributes of their field
+  const functions = window as unknown as Record<string, unknown>;
+  functions[CELL_TEXT_SEARCH] =
     (text: unknown, value: unknown) => cell_text(value).toLowerCase().includes(String(text ?? '').toLowerCase());
+  const texts = new Map<unknown, string>();   // sorting reads each cell many times
+  const text_of = (value: unknown): string => {
+    let text = texts.get(value);
+    if (text === undefined)
+      texts.set(value, text = cell_text(value).trim());
+    return text;
+  };
+  functions[CELL_TEXT_SORT] = (a: unknown, b: unknown) => text_of(a).localeCompare(text_of(b));
 }
 
 

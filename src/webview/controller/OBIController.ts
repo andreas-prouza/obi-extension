@@ -1,10 +1,12 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import * as fs from 'fs';
 import { getUri } from "../../extension/utilities/getUri";
 import { DirTool } from '../../extension/utilities/DirTool';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
+import { LocalObi } from '../../extension/obi/LocalObi';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { Constants } from '../../shared/Constants';
+import { ObiStatus } from '../../shared/ObiStatus';
 import { BuildSummary } from '../show_changes/BuildSummary';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { Workspace } from '../../extension/utilities/Workspace';
@@ -87,7 +89,7 @@ export class OBIController implements vscode.WebviewViewProvider {
     const obi_status_file = path.join(ws, Constants.OBI_STATUS_FILE);
 
     if (DirTool.file_exists(obi_status_file)) {
-      const status = DirTool.get_json(obi_status_file);
+      const status = DirTool.get_json<ObiStatus>(obi_status_file);
 
       if (status) {
 
@@ -101,7 +103,7 @@ export class OBIController implements vscode.WebviewViewProvider {
           ).then(async selection => {
             // status.json comes from the backend that ran last: the local one (show changes) or the one on the IBM i (build)
             if (selection === update)
-              await BackendUpdate.update_now(OBITools.get_local_obi_dir());
+              await BackendUpdate.update_now(LocalObi.get_local_obi_dir());
           });
         }
 
@@ -113,7 +115,7 @@ export class OBIController implements vscode.WebviewViewProvider {
           ).then(selection => {
 
             if (selection === vscode.l10n.t('Open details')) {
-              vscode.window.showInformationMessage(status['details'], { modal: true });
+              vscode.window.showInformationMessage(status['details'] ?? '', { modal: true });
             }
 
           });
@@ -143,7 +145,7 @@ export class OBIController implements vscode.WebviewViewProvider {
     if (AppConfig.attributes_missing())
       return;
 
-    const compile_list = OBITools.get_compile_list(rootPath);
+    const compile_list = BuildListFile.get_compile_list(rootPath);
 
     OBIController.view_object._view?.webview.postMessage(
       {
@@ -237,7 +239,7 @@ export class OBIController implements vscode.WebviewViewProvider {
 
     const html_template = 'controller/index.html';
 
-    const compile_list: any | undefined = OBITools.get_compile_list(workspaceFolder);
+    const compile_list = BuildListFile.get_compile_list(workspaceFolder);
 
     const html = render_template(html_template,
       {

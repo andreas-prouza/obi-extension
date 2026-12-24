@@ -10,7 +10,7 @@ AI assistants in VS Code that use tools, e.g. GitHub Copilot in agent mode, can 
 |---|---|---|
 | **OBI dependencies** | `#obiDependencies` | What a source needs, or what needs it (directly, or with the indirect ones), from `dependency.json` |
 | **OBI build preview** | `#obiPreviewBuild` | Which sources OBI would build for one source, a [build package](building.md#build-packages) or all changes, in which level and why. Your build list and the build summary stay as they are |
-| **OBI compile errors** | `#obiCompileErrors` | The compile messages of the last build, as in the Problems view (line, message ID, text) |
+| **OBI compile errors** | `#obiCompileErrors` | The compile messages of the last build, as in the Problems view (line, message ID, text). For messages you hide with [Filter diagnostics](building.md#filter-diagnostics), the assistant only gets their number |
 | **OBI build history** | `#obiBuildHistory` | Recent builds from the [build history](building.md#build-history): time, failed sources, build package, branch |
 | **OBI build log** | `#obiBuildLog` | Joblog and error output of the build of a source: its failed command, from its newest build or a build the assistant names |
 

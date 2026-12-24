@@ -1,8 +1,8 @@
-**Status:** ready
+**Status:** finished (`obi.` is kept; [CLAUDE.md](../../../CLAUDE.md) says so and gives an example)
 
 # Current situation
 
-[CLAUDE.md](../../CLAUDE.md) states "Command IDs use the prefix `obi-`".
+CLAUDE.md stated "Command IDs use the prefix `obi-`".
 
 Every command actually registered in `package.json` uses `obi.` (dot) instead,
 e.g. `obi.show_changes`, `obi.source-filter.add`, `obi.run_build`.

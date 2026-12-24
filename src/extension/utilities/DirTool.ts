@@ -1,7 +1,6 @@
 'use strict';
 
 import * as vscode from 'vscode';
-import { Uri } from "vscode";
 import { logger } from './Logger';
 import { AppConfig } from "../config/AppConfig";
 
@@ -13,9 +12,6 @@ import { show_error } from "./Notify";
 import { local_source_dir, local_source_root, relative_inside } from "./SourcePath";
 import { md5_file } from "../obi/compile_list/modules/source_hashes";
 import { write_file_atomic } from "./AtomicFile";
-
-
-const crypto = require('crypto')
 
 
 export class DirTool {
@@ -85,7 +81,8 @@ export class DirTool {
 
 
 
-  public static get_json(path: string, showErrorMessage: boolean = true): any|undefined {
+  /** Content of a JSON file; undefined if it doesn't exist or isn't valid. `T` is what the caller expects, it isn't checked. */
+  public static get_json<T = unknown>(path: string, showErrorMessage: boolean = true): T | undefined {
     
     path = DirTool.resolve_env_in_path(path);
     
@@ -100,7 +97,7 @@ export class DirTool {
     let json_string = fs.readFileSync(path);
     // Converting to JSON 
     try {
-      return JSON.parse(json_string);
+      return JSON.parse(json_string) as T;
     }
     catch (e: unknown) {
       if (showErrorMessage) {
@@ -176,14 +173,14 @@ export class DirTool {
    * Writes a config/data file the user may have edited by hand.
    * Refuses to overwrite an existing file that can't be parsed: the data was read from it, so it is incomplete.
    */
-  public static update_json(file: string, data: any): void {
+  public static update_json(file: string, data: unknown): void {
     DirTool.read_json_strict(file);   // throws ConfigFileError if the current content is invalid
     DirTool.write_json(file, data);
   }
 
 
   /** Like update_json for TOML files. */
-  public static update_toml(file: string, data: any): void {
+  public static update_toml(file: string, data: object): void {
     DirTool.read_toml_strict(file);   // throws ConfigFileError if the current content is invalid
     DirTool.write_toml(file, data);
   }
@@ -201,7 +198,7 @@ export class DirTool {
 
 
   /** Writes JSON atomically. Throws on failure. */
-  public static write_json(file: string, data: any): void {
+  public static write_json(file: string, data: unknown): void {
     DirTool.write_atomic(file, JSON.stringify(data, null, 2));
   }
 
@@ -280,7 +277,8 @@ export class DirTool {
   }
 
 
-  public static get_toml(file: string): any|undefined {
+  /** Content of a TOML file; undefined if it doesn't exist or isn't valid. `T` is what the caller expects, it isn't checked. */
+  public static get_toml<T = Record<string, unknown>>(file: string): T | undefined {
 
     file = DirTool.resolve_env_in_path(file);
 
@@ -295,8 +293,7 @@ export class DirTool {
       const data = fs.readFileSync(file, 'utf8');
 
       // Parse the TOML data into a javascript object
-      const result = toml.parse(data);
-      return result;
+      return toml.parse(data) as T;
     }
     catch (e: unknown) {
       const position = e as { line?: number; column?: number };
@@ -308,7 +305,7 @@ export class DirTool {
 
 
   /** Writes TOML atomically. Throws on failure. */
-  public static write_toml(file: string, data: any): void {
+  public static write_toml(file: string, data: object): void {
     const toml = require('smol-toml');
     DirTool.write_atomic(file, toml.stringify(data));
   }

@@ -6,6 +6,8 @@ import { DirTool } from '../../extension/utilities/DirTool';
 import { BUILD_SUMMARY_REQUESTS } from '../../shared/messages/BuildSummaryMessages';
 import { inside, is_plain_object, parse_message } from '../../shared/messages/MessageGuard';
 import { Constants } from '../../shared/Constants';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
+import { LocalObi } from '../../extension/obi/LocalObi';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { Workspace } from '../../extension/utilities/Workspace';
@@ -16,6 +18,8 @@ import { CompileDiagnostics } from '../../extension/source/CompileDiagnostics';
 import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { pick_sources } from '../tools/SourcePick';
 import { DependencyList } from '../../extension/obi/Dependency';
+import { CompileList } from '../../shared/CompileList';
+import { ObiStatus } from '../../shared/ObiStatus';
 import { mergeSourcesIntoCompileList, resetDependentStatuses } from '../../extension/obi/compile_list/modules/add_sources';
 import { create_dependency_graph } from '../../extension/obi/compile_list/modules/dependency';
 import { dependents_only_needed_by } from '../../extension/obi/compile_list/modules/ignore_sources';
@@ -177,7 +181,7 @@ export class BuildSummary {
           compile_list['custom_data'] = {};
         compile_list['custom_data'][message.type] = message.data;
 
-        OBITools.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
+        BuildListFile.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
         return;
       }
 
@@ -372,7 +376,7 @@ export class BuildSummary {
     for (const file of [live_file, history_file]) {
       if (path.resolve(file) === path.resolve(compile_list_file) || !DirTool.file_exists(file))
         continue;
-      const copy = OBITools.get_compile_list(Workspace.get_workspace_uri(), path.relative(ws, file));
+      const copy = BuildListFile.get_compile_list(Workspace.get_workspace_uri(), path.relative(ws, file));
       if (is_plain_object(copy) && copy['timestamp'] === timestamp)
         DirTool.write_json(file, with_record(copy));
     }
@@ -427,7 +431,7 @@ export class BuildSummary {
     const ws_uri = workspaceUri || Workspace.get_workspace_uri();
     const ext_uri = extensionUri || BuildSummary._extensionUri;
 
-    const compile_list: any = BuildSummary.get_compile_list();
+    const compile_list = BuildSummary.get_compile_list();
     if (!compile_list) {
       vscode.window.showErrorMessage(vscode.l10n.t('No build summary found. Run "Preview build" first.'));
       return;
@@ -458,11 +462,11 @@ export class BuildSummary {
     const dependency_dict = await DependencyList.get_dependencies();
     const app_config = AppConfig.get_app_config();
 
-    const { compileList: merged_compile_list, added, reset } = (!OBITools.without_local_obi() && app_config.general['local-obi-dir'])
+    const { compileList: merged_compile_list, added, reset } = (!LocalObi.without_local_obi() && app_config.general['local-obi-dir'])
       ? await BuildSummary.add_sources_via_local_obi(selected_sources, dependency_dict, app_config)
       : mergeSourcesIntoCompileList(compile_list, selected_sources, dependency_dict, app_config);
 
-    OBITools.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), merged_compile_list);
+    BuildListFile.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), merged_compile_list);
 
     if (BuildSummary.currentPanel) {
       await BuildSummary.update();
@@ -487,8 +491,8 @@ export class BuildSummary {
   private static async add_sources_via_local_obi(
     selected_sources: string[],
     dependency_dict: Record<string, string[]>,
-    app_config: any
-  ): Promise<{ compileList: any; added: string[]; reset: string[] }> {
+    app_config: AppConfig
+  ): Promise<{ compileList: CompileList; added: string[]; reset: string[] }> {
 
     const compile_list_name = BuildSummary.get_current_compile_list_name();
     const compile_list_dir = path.dirname(compile_list_name);
@@ -500,10 +504,10 @@ export class BuildSummary {
     }, async (progress) => {
       for (const source of selected_sources) {
         progress.report({ message: source });
-        const args = OBICommands.local_obi_args(app_config, 'add_source', source, [`--compile-list-dir=${compile_list_dir}`, ...BranchBuild.args()]);
+        const args = LocalObi.local_obi_args(app_config, 'add_source', source, [`--compile-list-dir=${compile_list_dir}`, ...BranchBuild.args()]);
         let unknown_branch_argument = false;
         try {
-          await SystemCmdExecution.run_system_cmd(Workspace.get_workspace(), OBICommands.local_obi_python(), args, 'add_sources', {
+          await SystemCmdExecution.run_system_cmd(Workspace.get_workspace(), LocalObi.local_obi_python(), args, 'add_sources', {
             on_line: line => { if (is_unknown_branch_argument(line)) unknown_branch_argument = true; }
           });
         }
@@ -511,7 +515,7 @@ export class BuildSummary {
           throw unknown_branch_argument ? new BranchBuildRefusal(BranchBuild.local_too_old_text()) : e;
         }
         // The backend ends with exit code 0 also after an error, e.g. a list of another ticket (spec B6)
-        const status = DirTool.get_json(path.join(Workspace.get_workspace(), Constants.OBI_STATUS_FILE), false);
+        const status = DirTool.get_json<ObiStatus>(path.join(Workspace.get_workspace(), Constants.OBI_STATUS_FILE), false);
         if (status?.['status'] === 'error') {
           const message = String(status['message'] ?? '');
           throw /Create a new build list/i.test(message) ? new BranchBuildRefusal(message, true) : new Error(message);
@@ -519,14 +523,14 @@ export class BuildSummary {
       }
     });
 
-    const live_compile_list = OBITools.get_compile_list(Workspace.get_workspace_uri(), compile_list_name);
+    const live_compile_list = BuildListFile.get_compile_list(Workspace.get_workspace_uri(), compile_list_name);
     if (!live_compile_list) {
       throw new Error('Local OBI did not produce a valid compile-list.');
     }
 
     const added = selected_sources.filter(source =>
-      (live_compile_list['compiles'] || []).some((level_item: any) =>
-        level_item['sources'].some((source_item: any) => source_item['source'] === source)
+      (live_compile_list['compiles'] || []).some(level_item =>
+        level_item['sources'].some(source_item => source_item['source'] === source)
       )
     );
     const reset = resetDependentStatuses(live_compile_list, selected_sources, dependency_dict);
@@ -548,16 +552,16 @@ export class BuildSummary {
   /** Checkbox of a command, written to the displayed compile-list.json at once */
   public static async ignore_cmd(level: string, source: string, cmd_index: number, ignore: boolean): Promise<void> {
     await BuildSummary.edit_checkboxes(async () => {
-      const compile_list: unknown = BuildSummary.get_compile_list();
+      const compile_list = BuildSummary.get_compile_list();
       const cmd_entry = BuildSummary.entries_of(compile_list, source, level)
         .map(entry => Array.isArray(entry['cmds']) ? entry['cmds'][cmd_index] : undefined)
         .find(is_object);
-      if (!cmd_entry || !is_object(compile_list)) {
+      if (!cmd_entry || !compile_list) {
         logger.warn(`Build summary: command ${cmd_index} of ${source} (level ${level}) not found`);
         return false;
       }
       cmd_entry['ignore'] = ignore;
-      OBITools.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
+      BuildListFile.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
       return true;
     });
   }
@@ -583,9 +587,9 @@ export class BuildSummary {
 
   private static async do_ignore_source(source: string, ignore: boolean): Promise<boolean> {
 
-    const compile_list: unknown = BuildSummary.get_compile_list();
+    const compile_list = BuildSummary.get_compile_list();
     const entries = BuildSummary.entries_of(compile_list, source);
-    if (entries.length === 0 || !is_object(compile_list)) {
+    if (entries.length === 0 || !compile_list) {
       logger.warn(`Build summary: ${source} is not in the build list`);
       return false;
     }
@@ -616,7 +620,7 @@ export class BuildSummary {
 
     for (const name of [source, ...dependents])
       BuildSummary.entries_of(compile_list, name).forEach(entry => entry['ignore'] = ignore);
-    OBITools.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
+    BuildListFile.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
     if (dependents.length > 0)
       logger.info(`Build summary: unchecked ${source} and its dependents ${dependents.join(', ')}`);
 
@@ -647,13 +651,13 @@ export class BuildSummary {
 
   private static async do_edit_cmd(level: string, source: string, cmd_index: number): Promise<void> {
 
-    const compile_list: any = BuildSummary.get_compile_list();
+    const compile_list = BuildSummary.get_compile_list();
     if (!compile_list) {
       return;
     }
 
-    const level_item = compile_list['compiles'].find((item: any) => String(item['level']) === String(level));
-    const source_item = level_item?.['sources'].find((item: any) => item['source'] === source);
+    const level_item = compile_list['compiles'].find(item => String(item['level']) === String(level));
+    const source_item = level_item?.['sources'].find(item => item['source'] === source);
     const cmd_entry = source_item?.['cmds']?.[cmd_index];
 
     if (!cmd_entry) {
@@ -688,7 +692,7 @@ export class BuildSummary {
     const dependency_dict = await DependencyList.get_dependencies();
     const reset = resetDependentStatuses(compile_list, [source], dependency_dict);
 
-    OBITools.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
+    BuildListFile.write_compile_list(path.join(Workspace.get_workspace(), BuildSummary.get_current_compile_list_name()), compile_list);
 
     await BuildSummary.update();
 
@@ -711,11 +715,9 @@ export class BuildSummary {
   }
 
 
-  public static get_compile_list(): any {
-    let compile_list: any|undefined;
-
-    compile_list = OBITools.get_compile_list(Workspace.get_workspace_uri(), BuildSummary.get_current_compile_list_name());
-    return compile_list;
+  /** The displayed build list */
+  public static get_compile_list(): CompileList | undefined {
+    return BuildListFile.get_compile_list(Workspace.get_workspace_uri(), BuildSummary.get_current_compile_list_name());
   }
 
 
@@ -726,7 +728,7 @@ export class BuildSummary {
     if (!folder)
       return undefined;
     const snapshot_file = path.resolve(Workspace.get_workspace(), folder, Constants.BUILD_HISTORY_CONFIG_FILE);
-    const snapshot = DirTool.file_exists(snapshot_file) ? DirTool.get_json(snapshot_file, false) : undefined;
+    const snapshot = DirTool.file_exists(snapshot_file) ? DirTool.get_json<Record<string, unknown>>(snapshot_file, false) : undefined;
     if (snapshot && typeof snapshot === 'object')
       return snapshot;
     return BuildSummary.get_compile_list()?.['config'];
@@ -943,7 +945,7 @@ export class BuildSummary {
       // Deprecated toolkit components (<vscode-button>, …): only for a custom template that uses them
       toolkit_java_script: custom?.uses_toolkit ? getUri(webview, extensionUri, ["out", "webview", "custom_toolkit.js"]) : undefined,
       //filex: encodeURIComponent(JSON.stringify(fileUri)),
-      object_list: BuildSummary.get_object_list(ws),
+      object_list: BuildSummary.get_object_list(),
       compile_list: compile_list,
       created_timestamp: created_timestamp,
       build_counts: build_counts,
@@ -951,7 +953,7 @@ export class BuildSummary {
       compile_file_uri: DirTool.get_encoded_file_URI(path.join(BuildSummary._current_compile_output_folder ?? Constants.BUILD_OUTPUT_DIR, 'compile-list.json')),
       compile_file: path.resolve(ws.fsPath, BuildSummary._current_compile_output_folder ?? Constants.BUILD_OUTPUT_DIR, 'compile-list.json').replace(/\\/g, '/'),
       log_file_uri: DirTool.get_encoded_file_URI(Constants.OBI_LOG_FILE),
-      is_compile_list_completed: OBITools.is_compile_list_completed(compile_list),
+      is_compile_list_completed: BuildListFile.is_compile_list_completed(compile_list),
       // Buttons Continue build / Rerun build (docs/features/done/build-from-start.md)
       is_history: BuildSummary._current_compile_output_folder !== undefined,
       has_run: has_run(compile_list),
@@ -1090,9 +1092,8 @@ export class BuildSummary {
 
 
 
-  private static get_object_list(workspaceUri: vscode.Uri): any|undefined {
-
-
+  /** The lists of the displayed build list with links to the sources; undefined if a file is missing */
+  private static get_object_list(): Record<'new_sources' | 'changed_sources' | 'dependend_sources', { source: string; file: string }[]> | undefined {
 
     const ws: string = Workspace.get_workspace();
 
@@ -1109,7 +1110,7 @@ export class BuildSummary {
     }
 
     // Unreadable files give empty lists instead of breaking the whole page
-    const changed = DirTool.get_json(changed_object_list, false);
+    const changed = DirTool.get_json<Record<string, unknown>>(changed_object_list, false);
     const dependend = DirTool.get_json(dependend_object_list, false);
     const string_list = (value: unknown): string[] => Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
     const with_file = (sources: string[]) => sources.map(source => ({ source: source, file: DirTool.get_encoded_source_URI(source) }));

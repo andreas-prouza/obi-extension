@@ -125,10 +125,13 @@ suite('Compile messages in the Problems view', () => {
     const shown = () => [MAIN, ...COPYBOOKS].flatMap(source => vscode.languages.getDiagnostics(uri_of(source)));
     const set = (value: unknown) => vscode.workspace.getConfiguration('obi').update('diagnostics.show', value, vscode.ConfigurationTarget.Global);
 
+    const hidden = () => [...CompileDiagnostics.hidden_counts().values()].reduce((sum, count) => sum + count, 0);
+
     // The fixture: severity 00 ×3, 20 ×3, 30 ×5, 50 ×1
     await set({ information: false, warning: true, error: true, severe: false, terminal: false });
     CompileDiagnostics.load_for_compile_list({ compiles: [{ sources: [{ source: MAIN, status: 'failed' }] }] }, root);
     assert.strictEqual(shown().length, 3);
+    assert.strictEqual(hidden(), 9);
     assert.ok(shown().every(d => d.severity === vscode.DiagnosticSeverity.Error));
 
     // Without a new build or reading the EVFEVENT file again
@@ -136,11 +139,13 @@ suite('Compile messages in the Problems view', () => {
     await set({ information: true, error: false, severe: true });   // missing keys: shown
     CompileDiagnostics.show_all();
     assert.strictEqual(shown().length, 9);
+    assert.strictEqual(hidden(), 3);
     assert.strictEqual(shown().filter(d => d.severity === vscode.DiagnosticSeverity.Information).length, 3);
 
     await set(undefined);
     CompileDiagnostics.show_all();
     assert.strictEqual(shown().length, 12);
+    assert.strictEqual(hidden(), 0);
   });
 
 

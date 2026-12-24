@@ -21,8 +21,8 @@
   </div>
 
   <div class="setting">
-    <div class="setting-label"><label for="{{ class_prefix }}|esp|{{ loop.index0 }}|conditions">{{ global_stuff['get_text']('Conditions (JSON or Dict String)') | safe }}</label></div>
-    <textarea class="obi-input mono" id="{{ class_prefix }}|esp|{{ loop.index0 }}|conditions" rows="3"
+    <div class="setting-label"><label for="{{ class_prefix }}|esp|{{ loop.index0 }}|conditions">{{ global_stuff['get_text']('Conditions (JSON)') | safe }}</label></div>
+    <textarea class="obi-input mono json_field" id="{{ class_prefix }}|esp|{{ loop.index0 }}|conditions" rows="3"
       placeholder='e.g., {"SOURCE": ["mylib/*.pgm"], "OBJ_NAME": "ord*"}'>{{ esp.conditions | dump(2) if esp.conditions else '' }}</textarea>
     <div class="setting-desc">{{ global_stuff['get_text']('Name: a variable of the source. A text is compared with the value of the variable, a list with the source name (e.g. mylib/qrpglesrc/order.rpgle.pgm). All conditions have to match.') | safe }}</div>
   </div>
@@ -33,7 +33,7 @@
       <span title="{{ global_stuff['get_text']('Tip: Add default steps') }}">{{ global_stuff['get_text']('Add default steps') | safe }} <span class="codicon codicon-info"></span></span>
       <span>{{ global_stuff['get_text']('Step') | safe }}</span>
       <span title="{{ global_stuff['get_text']('Tip: Command') }}">{{ global_stuff['get_text']('Command') | safe }} <span class="codicon codicon-info"></span></span>
-      <span>{{ global_stuff['get_text']('Properties (Free Text)') | safe }}</span>
+      <span>{{ global_stuff['get_text']('Properties (JSON)') | safe }}</span>
       <span title="{{ global_stuff['get_text']('Tip: Hook') }}">{{ global_stuff['get_text']('Hook') | safe }} <span class="codicon codicon-info"></span></span>
       <span></span>
     </div>
@@ -42,7 +42,7 @@
       <input type="checkbox" class="obi-check" id="{{ class_prefix }}|esp|{{ outer_index }}|steps|{{ loop.index0 }}|add_default_steps" {{ 'checked' if step.add_default_steps else '' }} aria-label="{{ global_stuff['get_text']('Add default steps') | safe }}">
       <textarea class="obi-input mono" id="{{ class_prefix }}|esp|{{ outer_index }}|steps|{{ loop.index0 }}|step" rows="2" placeholder='global.cmds.cmd-id' aria-label="{{ global_stuff['get_text']('Step') | safe }}">{{ step.step }}</textarea>
       <textarea class="obi-input mono" id="{{ class_prefix }}|esp|{{ outer_index }}|steps|{{ loop.index0 }}|cmd" rows="2" placeholder='cl -v "CALL $(TARGET_LIB)/AFTER"' aria-label="{{ global_stuff['get_text']('Command') | safe }}">{{ step.cmd | default('') }}</textarea>
-      <textarea class="obi-input mono" id="{{ class_prefix }}|esp|{{ outer_index }}|steps|{{ loop.index0 }}|properties" rows="2" placeholder='{"LIBL": ["lib1"], "TARGET_LIB": "#target"}' aria-label="{{ global_stuff['get_text']('Properties (Free Text)') | safe }}">{{ step.properties | dump(2) if step.properties else '' }}</textarea>
+      <textarea class="obi-input mono json_field" id="{{ class_prefix }}|esp|{{ outer_index }}|steps|{{ loop.index0 }}|properties" rows="2" placeholder='{"LIBL": ["lib1"], "TARGET_LIB": "#target"}' aria-label="{{ global_stuff['get_text']('Properties (JSON)') | safe }}">{{ step.properties | dump(2) if step.properties else '' }}</textarea>
       <input class="obi-input mono" id="{{ class_prefix }}|esp|{{ outer_index }}|steps|{{ loop.index0 }}|exit_point_script" value="{{ step.exit_point_script | default('') }}" aria-label="{{ global_stuff['get_text']('Hook') | safe }}">
       <button type="button" class="icon-btn delete_esp_step" data-config="{{ class_prefix }}" data-esp-index="{{ outer_index }}" data-esp-step-index="{{ loop.index0 }}" title="{{ global_stuff['get_text']('Delete') | safe }}" aria-label="{{ global_stuff['get_text']('Delete') | safe }}"><span class="codicon codicon-trash"></span></button>
     </div>

@@ -13,11 +13,8 @@ import { folder_size, format_size, select_expired } from './HistoryRetention';
 import { ExtensionSettings } from '../../extension/utilities/ExtensionSettings';
 import { BuildIndex } from './BuildIndex';
 import { inside } from '../../shared/messages/MessageGuard';
+import { CompileList } from '../../shared/CompileList';
 
-
-interface IBuildHistorys {
-  [element: string]: Promise<source.IQualifiedSource[] | undefined>
-}
 
 export class BuildHistoryProvider implements vscode.TreeDataProvider<BuildHistoryItem> {
 
@@ -153,7 +150,7 @@ export class BuildHistoryProvider implements vscode.TreeDataProvider<BuildHistor
         if (!fs.existsSync(compileListPath))
           return Promise.resolve([]);
 
-        const compileList = DirTool.get_json(compileListPath, false);
+        const compileList = DirTool.get_json<CompileList>(compileListPath, false);
         if (!compileList || typeof compileList !== 'object')
           return Promise.resolve([new BuildHistoryItem('compile-list.json could not be read', vscode.TreeItemCollapsibleState.None, compileListPath, 'warning')]);
 
@@ -325,11 +322,6 @@ export class BuildHistoryProvider implements vscode.TreeDataProvider<BuildHistor
     }
 
     return [];
-  }
-
-
-  async get_child_elements(element: BuildHistoryItem): Promise<any> {
-    return Promise.resolve([]);
   }
 
 
@@ -640,7 +632,7 @@ export class BuildHistoryProvider implements vscode.TreeDataProvider<BuildHistor
   }
 
 
-  public register(context: vscode.ExtensionContext): any {
+  public register(context: vscode.ExtensionContext): void {
     // setup
     const options = {
       treeDataProvider: this,

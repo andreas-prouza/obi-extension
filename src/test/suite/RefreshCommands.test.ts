@@ -4,15 +4,18 @@ import * as fse from 'fs-extra';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { RefreshCommands } from '../../extension/obi/RefreshCommands';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
+import { LocalObi } from '../../extension/obi/LocalObi';
+import { RegisteredViews } from '../../extension/obi/BuildViews';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
 import { OBICommands } from '../../extension/obi/OBICommands';
 import { BuildViews } from '../../extension/obi/BuildViews';
 import { BranchBuild } from '../../extension/obi/BranchBuild';
-import { OBITools } from '../../extension/utilities/OBITools';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { Constants } from '../../shared/Constants';
 import { BuildSummary } from '../../webview/show_changes/BuildSummary';
-import { List } from '../../extension/obi/compile_list/modules/refresh_cmds';
+import { CompileList } from '../../shared/CompileList';
 import { reset_workspace } from './workspace_fixture';
 
 
@@ -20,11 +23,11 @@ const CURRENT = '.obi/build-output/compile-list.json';
 const HELLO = 'prouzalib/qrpglesrc/hello.rpgle.pgm';
 
 const file = (relative: string) => path.join(Workspace.get_workspace(), relative);
-const read = (relative: string = CURRENT): List => fse.readJsonSync(file(relative));
+const read = (relative: string = CURRENT): CompileList => fse.readJsonSync(file(relative));
 
 /** The build list of HELLO with the commands of the current configuration, built successfully, and its stamp */
-async function built_list(): Promise<List> {
-  OBITools.write_compile_list(file(CURRENT), { timestamp: 't', compiles: [{ level: 1, sources: [{ source: HELLO, cmds: [{ cmd: 'OLD', status: 'new' }] }] }] });
+async function built_list(): Promise<CompileList> {
+  BuildListFile.write_compile_list(file(CURRENT), { timestamp: 't', compiles: [{ level: 1, sources: [{ source: HELLO, cmds: [{ cmd: 'OLD', status: 'new' }] }] }] });
   const update = sinon.stub(vscode.window, 'showWarningMessage').callsFake(async (...args: unknown[]) => args[2] as vscode.MessageItem);
   await RefreshCommands.refresh_command();
   update.restore();
@@ -32,7 +35,7 @@ async function built_list(): Promise<List> {
   const list = read();
   for (const cmd of list.compiles[0].sources[0].cmds!)
     Object.assign(cmd, { status: 'success', joblog: 'J' });
-  OBITools.write_compile_list(file(CURRENT), list);
+  BuildListFile.write_compile_list(file(CURRENT), list);
   return list;
 }
 
@@ -52,13 +55,13 @@ suite('Update the build commands from the configuration', () => {
     await reset_workspace();
     AppConfig.reset();
     sinon.stub(AppConfig, 'attributes_missing').returns(false);
-    original_views = OBICommands['views'];
+    original_views = RegisteredViews.current;
     BuildSummary['_current_compile_output_folder'] = undefined;
   });
 
   teardown(async () => {
     sinon.restore();
-    OBICommands['views'] = original_views;
+    RegisteredViews.current = original_views;
     await vscode.workspace.getConfiguration('obi').update('build.refreshCommands', undefined, vscode.ConfigurationTarget.Global);
     AppConfig.reset();
   });
@@ -83,7 +86,7 @@ suite('Update the build commands from the configuration', () => {
 
 
   test('Preview build stamps the list; a list without stamp is never out of date', async () => {
-    OBITools.write_compile_list(file(CURRENT), { timestamp: 't', compiles: [] });
+    BuildListFile.write_compile_list(file(CURRENT), { timestamp: 't', compiles: [] });
     assert.ok(!RefreshCommands.is_outdated(read()));
 
     RefreshCommands.stamp_current_list();
@@ -165,28 +168,28 @@ suite('Update the build commands from the configuration', () => {
   test('Continue build of an out-of-date list builds the updated commands', async () => {
     const list = await built_list();
     list.compiles[0].sources[0].cmds![1].status = 'failed';
-    OBITools.write_compile_list(file(CURRENT), list);
+    BuildListFile.write_compile_list(file(CURRENT), list);
     await change_config();
-    OBICommands.register_views({
+    RegisteredViews.register({
       run_finished: () => undefined, last_build_changed: () => undefined, show_build_summary: () => undefined,
       update_build_summary: async () => undefined, show_current_results: async () => undefined, shown_compile_list: () => CURRENT,
       apply_history_retention: async () => 0, reveal_history_build: async () => undefined,
     });
     sinon.stub(vscode.window, 'showWarningMessage').resolves('Update and build' as unknown as vscode.MessageItem);
-    const run = sinon.stub(OBICommands, 'run_build_process').resolves(undefined);
+    const run = sinon.stub(RemoteBuild, 'run_build_process').resolves(undefined);
 
     await OBICommands.rerun_build([], {});
 
-    assert.deepStrictEqual(run.firstCall.args, [[HELLO], false, false]);
+    assert.deepStrictEqual(run.firstCall.args, [[HELLO], false]);
     assert.match(String(read().compiles[0].sources[0].cmds![1].cmd), /DBGVIEW\(\*LIST\)/);
   });
 
 
   test('a local OBI without refresh_cmds: an error with the Update button', async () => {
-    OBITools.write_compile_list(file(CURRENT), { timestamp: 't', compiles: [{ level: 1, sources: [{ source: HELLO, cmds: [] }] }] });
+    BuildListFile.write_compile_list(file(CURRENT), { timestamp: 't', compiles: [{ level: 1, sources: [{ source: HELLO, cmds: [] }] }] });
     const real = AppConfig.get_app_config();
     sinon.stub(AppConfig, 'get_app_config').returns({ ...real, general: { ...real.general, 'local-obi-dir': '/obi' } } as unknown as AppConfig);
-    sinon.stub(OBITools, 'without_local_obi').returns(false);
+    sinon.stub(LocalObi, 'without_local_obi').returns(false);
     sinon.stub(BranchBuild, 'local_backend_version').returns(6);
     const error = sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
 

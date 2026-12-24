@@ -32,14 +32,13 @@
         <span class="kv-center">{{ global_stuff['get_text']('Regex') | safe }}</span><span class="kv-center">{{ global_stuff['get_text']('Empty folder') | safe }}</span><span></span>
       </div>
       {% for row in source_list %}
-      {% set attrs %}lib="{{ row['source-lib'] }}" file="{{ row['source-file'] }}" member="{{ row['source-member'] }}"{% endset %}
       <div class="kv">
-        <input class="obi-input mono source_filter_{{ loop.index0 }}" id="lib_{{ loop.index0 }}" name="lib" {{ attrs | safe }} value="{{ row['source-lib'] }}" aria-label="{{ global_stuff['get_text']('Lib') | safe }}">
-        <input class="obi-input mono source_filter_{{ loop.index0 }}" id="file_{{ loop.index0 }}" name="file" {{ attrs | safe }} value="{{ row['source-file'] }}" aria-label="{{ global_stuff['get_text']('File') | safe }}">
-        <input class="obi-input mono source_filter_{{ loop.index0 }}" id="member_{{ loop.index0 }}" name="member" {{ attrs | safe }} value="{{ row['source-member'] }}" aria-label="{{ global_stuff['get_text']('Member') | safe }}">
-        <input type="checkbox" class="obi-check source_filter_{{ loop.index0 }}" id="regex_{{ loop.index0 }}" name="regex" {{ attrs | safe }} {% if row['use-regex'] %}checked{% endif %} aria-label="{{ global_stuff['get_text']('Regex') | safe }}">
-        <input type="checkbox" class="obi-check source_filter_{{ loop.index0 }}" id="show_empty_folders_{{ loop.index0 }}" name="show_empty_folders" {{ attrs | safe }} {% if row['show-empty-folders'] %}checked{% endif %} aria-label="{{ global_stuff['get_text']('Empty folder') | safe }}">
-        <button type="button" class="icon-btn delete_filter" {{ attrs | safe }} list_index="{{ loop.index0 }}" id="delete_filter_{{ loop.index0 }}" title="{{ global_stuff['get_text']('Delete') | safe }}" aria-label="{{ global_stuff['get_text']('Delete') | safe }}"><span class="codicon codicon-trash"></span></button>
+        <input class="obi-input mono" id="lib_{{ loop.index0 }}" name="lib" value="{{ row['source-lib'] }}" aria-label="{{ global_stuff['get_text']('Lib') | safe }}">
+        <input class="obi-input mono" id="file_{{ loop.index0 }}" name="file" value="{{ row['source-file'] }}" aria-label="{{ global_stuff['get_text']('File') | safe }}">
+        <input class="obi-input mono" id="member_{{ loop.index0 }}" name="member" value="{{ row['source-member'] }}" aria-label="{{ global_stuff['get_text']('Member') | safe }}">
+        <input type="checkbox" class="obi-check" id="regex_{{ loop.index0 }}" name="regex" {% if row['use-regex'] %}checked{% endif %} aria-label="{{ global_stuff['get_text']('Regex') | safe }}">
+        <input type="checkbox" class="obi-check" id="show_empty_folders_{{ loop.index0 }}" name="show_empty_folders" {% if row['show-empty-folders'] %}checked{% endif %} aria-label="{{ global_stuff['get_text']('Empty folder') | safe }}">
+        <button type="button" class="icon-btn delete_filter" list_index="{{ loop.index0 }}" id="delete_filter_{{ loop.index0 }}" title="{{ global_stuff['get_text']('Delete') | safe }}" aria-label="{{ global_stuff['get_text']('Delete') | safe }}"><span class="codicon codicon-trash"></span></button>
       </div>
       {% endfor %}
       <div class="kv kv-add">

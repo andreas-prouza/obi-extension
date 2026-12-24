@@ -5,6 +5,7 @@ import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { AppConfig } from '../../extension/config/AppConfig';
+import { ProjectSetup } from '../../extension/obi/ProjectSetup';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { Constants } from '../../shared/Constants';
 import { reset_workspace } from './workspace_fixture';
@@ -36,7 +37,7 @@ suite('self_check', () => {
   test('a missing filter folder is created with the filter "All sources"', async () => {
     await fse.remove(filter_dir());
 
-    OBITools.self_check();
+    ProjectSetup.self_check();
 
     assert.deepStrictEqual(await fse.readdir(filter_dir()), ['All sources.json']);
     assert.strictEqual(
@@ -48,7 +49,7 @@ suite('self_check', () => {
   test('an existing empty filter folder stays empty: a deleted filter does not come back', async () => {
     await fse.emptyDir(filter_dir());
 
-    OBITools.self_check();
+    ProjectSetup.self_check();
 
     assert.deepStrictEqual(await fse.readdir(filter_dir()), []);
   });
@@ -60,7 +61,7 @@ suite('self_check', () => {
     sinon.stub(AppConfig, 'get_app_config').returns(config);
     await fse.remove(path.join(ws(), Constants.SOURCE_INFOS));
 
-    OBITools.self_check();
+    ProjectSetup.self_check();
 
     assert.strictEqual(await fse.readFile(path.join(ws(), Constants.SOURCE_INFOS), 'utf8'), '{}');
     assert.ok(!(await fse.pathExists(path.join(ws(), 'source-infos.json'))));

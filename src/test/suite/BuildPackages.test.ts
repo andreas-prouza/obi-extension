@@ -7,7 +7,9 @@ import { Workspace } from '../../extension/utilities/Workspace';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { DependencyList } from '../../extension/obi/Dependency';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { CurrentSourceHashes } from '../../extension/utilities/CurrentSourceHashes';
+import { PreviewBuild } from '../../extension/obi/PreviewBuild';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
 import { BuildPackageStore } from '../../extension/obi/BuildPackageStore';
 import { package_scope } from '../../extension/obi/compile_list/BuildScope';
 import { Constants } from '../../shared/Constants';
@@ -15,7 +17,6 @@ import { BuildPackageItem, BuildPackageSourceItem, BuildPackagesDragAndDrop, Bui
 import { SOURCES_MIME_TYPE } from '../../shared/BuildPackage';
 import { SourceListProvider } from '../../webview/source_list/SourceListProvider';
 import { reset_workspace } from './workspace_fixture';
-import { OBICommands } from '../../extension/obi/OBICommands';
 import { PackageLastBuilds } from '../../extension/obi/PackageLastBuilds';
 
 
@@ -59,7 +60,7 @@ suite('Build packages', () => {
     await DependencyList.load_dependencies();
 
     // Everything is built: a package builds its sources anyway
-    DirTool.write_json(path.join(ws(), AppConfig.get_app_config().general['compiled-object-list']), await OBITools.retrieve_current_source_hashes(false));
+    DirTool.write_json(path.join(ws(), AppConfig.get_app_config().general['compiled-object-list']), await CurrentSourceHashes.retrieve(false));
   });
 
   teardown(async () => {
@@ -73,7 +74,7 @@ suite('Build packages', () => {
   test('the build list contains all package sources (also unchanged ones), their dependents and the package', async () => {
     store().create('ABC-123', 'Order', [TEST4, CUST]);
 
-    const sources = await OBITools.generate_source_change_lists(package_scope(store().get('ABC-123')));
+    const sources = await PreviewBuild.generate_source_change_lists(package_scope(store().get('ABC-123')));
 
     assert.deepStrictEqual(sources, [CUST, TEST4, SRV, HELLO]);
     assert.deepStrictEqual(DirTool.read_json_strict(path.join(ws(), Constants.CHANGED_OBJECT_LIST)), { 'new-objects': [], 'changed-sources': [CUST, TEST4], 'old-sources': [] });
@@ -109,7 +110,7 @@ suite('Build packages', () => {
     store().create('other', undefined, [CUST]);
     const before = await fse.readFile(store().file('other'), 'utf8');
 
-    await SourceListProvider.sync_renamed_source_member(TEST4, 'prouzalib/qrpglesrc/test5.rpgle.pgm');
+    await SourceListProvider.sync_renamed_sources([[TEST4, 'prouzalib/qrpglesrc/test5.rpgle.pgm']]);
 
     assert.deepStrictEqual(store().get('ABC-123').sources, [CUST, 'prouzalib/qrpglesrc/test5.rpgle.pgm']);
     assert.strictEqual(await fse.readFile(store().file('other'), 'utf8'), before, 'packages without the source are not written');
@@ -216,7 +217,7 @@ suite('Build packages', () => {
       timestamp: '2026-11-19T10:31:00.000Z', package: { name: 'ABC-123' },
       compiles: [{ level: 1, sources: [{ source: TEST4, cmds: [{ cmd: 'x', status: 'failed' }] }] }]
     };
-    const history = OBICommands.write_build_history(ws(), compile_list, AppConfig.get_app_config());
+    const history = RemoteBuild.write_build_history(ws(), compile_list, AppConfig.get_app_config());
 
     const last = new PackageLastBuilds(ws()).get('ABC-123');
     assert.deepStrictEqual(last && { status: last.status, history: last.history, total: last.total, failed: last.failed }, { status: 'failed', history, total: 1, failed: 1 });

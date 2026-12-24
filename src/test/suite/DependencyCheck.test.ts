@@ -25,13 +25,15 @@ function diagnostics(): readonly vscode.Diagnostic[] {
   return DependencyCheck['collection']?.get(vscode.Uri.file(file(DEPENDENCIES))) ?? [];
 }
 
-/** dependency.json as a document with the content of the file (an open document reloads a changed file with a delay) */
+/**
+ * dependency.json as a document with the content of the file. The document can still be open from the test before, and
+ * VS Code reloads a changed file with a delay; 1.90 sometimes not at all after quick changes. Revert always reads it.
+ */
 async function open_dependencies(): Promise<vscode.TextDocument> {
   const document = await vscode.workspace.openTextDocument(file(DEPENDENCIES));
-  const content = await fse.readFile(file(DEPENDENCIES), 'utf8');
-  for (let i = 0; i < 100 && document.getText() !== content; i++)
-    await new Promise(resolve => setTimeout(resolve, 20));
-  assert.strictEqual(document.getText(), content);
+  await vscode.window.showTextDocument(document);
+  await vscode.commands.executeCommand('workbench.action.files.revert');
+  assert.strictEqual(document.getText(), await fse.readFile(file(DEPENDENCIES), 'utf8'));
   return document;
 }
 
@@ -56,6 +58,9 @@ suite('Check dependencies', () => {
     // Quick fixes leave the document unsaved: the next test writes the file
     for (const document of vscode.workspace.textDocuments.filter(doc => doc.isDirty))
       assert.ok(await document.save(), `${document.uri.fsPath} not saved`);
+    // Only the tab of open_dependencies: later tests need the editors that are open
+    await vscode.window.tabGroups.close(vscode.window.tabGroups.all.flatMap(group => group.tabs)
+      .filter(tab => tab.input instanceof vscode.TabInputText && tab.input.uri.fsPath === file(DEPENDENCIES)));
     DependencyCheck['collection']?.clear();
   });
 
@@ -155,6 +160,31 @@ suite('Check dependencies', () => {
     await write_dependencies({ [HELLO]: ['prouzalib/qrpglesrc/gone.rpgle.cpy'] });
     await DependencyCheck.after_preview();
     assert.ok(warning.calledOnce);
+  });
+
+
+  test('hidden with Filter diagnostics: the messages open the filter, not a Problems view without the findings', async () => {
+    const warning = sinon.stub(vscode.window, 'showWarningMessage').resolves('Filter diagnostics' as unknown as vscode.MessageItem);
+    const command = sinon.stub(vscode.commands, 'executeCommand').resolves(undefined);
+    // Without the ones of the source list, which is read again
+    const opened = () => command.args.map(([id]) => id).filter(id => id === 'obi.filterDiagnostics' || id === 'workbench.actions.view.problems');
+    await write_dependencies({ [HELLO]: ['prouzalib/qrpglesrc/gone.rpgle.cpy'] });
+    await show({ dependencyCheck: false });
+
+    for (const run of [() => DependencyCheck.after_preview(), () => DependencyCheck.check_command()]) {
+      warning.resetHistory();
+      command.resetHistory();
+      await run();
+      assert.ok(warning.calledOnce);
+      assert.match(String(warning.firstCall.args[0]), /The problems are hidden with Filter diagnostics\.$/);
+      assert.deepStrictEqual(opened(), ['obi.filterDiagnostics']);
+    }
+
+    await show(undefined);
+    command.resetHistory();
+    warning.resolves('Show problems' as unknown as vscode.MessageItem);
+    await DependencyCheck.after_preview();
+    assert.deepStrictEqual(opened(), ['workbench.actions.view.problems']);
   });
 
 

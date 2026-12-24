@@ -1,7 +1,7 @@
 import assert from 'assert';
 import {
   BuildPackage, is_valid_package_name, package_file_name, package_info, package_matches, package_name_of_file, parse_build_package, parse_dragged_sources,
-  serialize_build_package, suggest_package_name, validate_package_name, with_source_renamed, with_sources, without_sources, sources_of_build_list
+  serialize_build_package, suggest_package_name, validate_package_name, with_sources, with_sources_renamed, without_sources, sources_of_build_list
 } from '../../shared/BuildPackage';
 import { ConfigFileError } from '../../shared/Errors';
 
@@ -113,9 +113,10 @@ suite('BuildPackage', () => {
     assert.deepStrictEqual(removed.removed, ['a/q/y.pgm']);
     assert.deepStrictEqual(removed.pkg.sources, ['b/q/z.pgm']);
 
-    assert.deepStrictEqual(with_source_renamed(pkg(['b/q/z.pgm', 'c/q/c.pgm']), 'c/q/c.pgm', 'a/q/a.pgm')?.sources, ['a/q/a.pgm', 'b/q/z.pgm']);
-    assert.strictEqual(with_source_renamed(pkg(['b/q/z.pgm']), 'c/q/c.pgm', 'a/q/a.pgm'), undefined);
-    assert.throws(() => with_source_renamed(pkg(['b/q/z.pgm']), 'b/q/z.pgm', 'b/q/a b.pgm'));
+    assert.deepStrictEqual(with_sources_renamed(pkg(['b/q/z.pgm', 'c/q/c.pgm']), new Map([['c/q/c.pgm', 'a/q/a.pgm']]))?.sources, ['a/q/a.pgm', 'b/q/z.pgm']);
+    assert.strictEqual(with_sources_renamed(pkg(['b/q/z.pgm']), new Map([['c/q/c.pgm', 'a/q/a.pgm']])), undefined);
+    assert.deepStrictEqual(with_sources_renamed(pkg(['a/q/a.pgm', 'a/q/b.pgm', 'c/q/c.pgm']), new Map([['a/q/a.pgm', 'z/q/a.pgm'], ['a/q/b.pgm', 'z/q/b.pgm']]))?.sources, ['c/q/c.pgm', 'z/q/a.pgm', 'z/q/b.pgm']);
+    assert.throws(() => with_sources_renamed(pkg(['b/q/z.pgm']), new Map([['b/q/z.pgm', 'b/q/a b.pgm']])));
   });
 
 

@@ -7,8 +7,10 @@ import { Workspace } from '../../../utilities/Workspace';
 import { replaceCmdParameters, removeUnresolvedCmdParameters, find_unresolved_placeholders } from './cmd_parameters';
 import { BuildListContext, create_build_list_context } from './context';
 import { Constants } from '../../../../shared/Constants';
+import { BuildConfig, EspConfig, Settings, SourceConfigEntry } from '../../../../shared/BuildConfig';
+import { CompileCmd, CompileLevel, CompileList } from '../../../../shared/CompileList';
 
-export function addBuildCmds(targetTree: any[], appConfig: any, extended_sources_config: any, ctx: BuildListContext = create_build_list_context()): void {
+export function addBuildCmds(targetTree: CompileLevel[], appConfig: BuildConfig, extended_sources_config: EspConfig, ctx: BuildListContext = create_build_list_context()): void {
   let objectList: string[] = [];
 
   for (const targetItem of targetTree) {
@@ -21,12 +23,13 @@ export function addBuildCmds(targetTree: any[], appConfig: any, extended_sources
   }
 
   objectList = Array.from(new Set(objectList));
-  if (appConfig.general && appConfig.general['deployment-object-list']) {
-    DirTool.write_file(path.join(Workspace.get_workspace(), appConfig.general['deployment-object-list']), objectList.join('\n'));
+  const object_list_file = appConfig.general?.['deployment-object-list'] as string | undefined;
+  if (object_list_file) {
+    DirTool.write_file(path.join(Workspace.get_workspace(), object_list_file), objectList.join('\n'));
   }
 }
 
-export function getObjectList(level: string, source: string, appConfig: any, ctx?: BuildListContext): string {
+export function getObjectList(level: number, source: string, appConfig: BuildConfig, ctx?: BuildListContext): string {
   const variableDict = getSourceProperties(appConfig, source, ctx);
   const prodLib = source.split('/')[0];
   const parts = source.split('.');
@@ -35,12 +38,8 @@ export function getObjectList(level: string, source: string, appConfig: any, ctx
   return `${level}|${prodLib}|${variableDict.TARGET_LIB}|${variableDict.OBJ_NAME}|${objType}|${objAttr}|${source}`;
 }
 
-export function getSourceBuildCmds(source: string, appConfig: any, extended_sources_config: any, ctx: BuildListContext = create_build_list_context()): any[] {
-  const sourcesConfig = ctx.source_configs;
-  let sourceConfig: any = {};
-  if (sourcesConfig && sourcesConfig[source]) {
-    sourceConfig = sourcesConfig[source];
-  }
+export function getSourceBuildCmds(source: string, appConfig: BuildConfig, extended_sources_config: EspConfig, ctx: BuildListContext = create_build_list_context()): CompileCmd[] {
+  const sourceConfig: SourceConfigEntry = ctx.source_configs[source] ?? {};
 
   let steps = getSteps(source, appConfig, extended_sources_config, ctx);
   if (sourceConfig.steps && sourceConfig.steps.length > 0) {
@@ -51,28 +50,27 @@ export function getSourceBuildCmds(source: string, appConfig: any, extended_sour
   // Once per source, not per step and %word%
   const cmd_config = { ...appConfig, ...sourceConfig };
 
-  const cmds: any[] = [];
+  const cmds: CompileCmd[] = [];
 
   for (const step of steps) {
     
     let cmd: string;
-    let step_properties: any = {};
+    let step_properties: Settings = {};
     // compile-list.json gets only what the step sets itself, not the whole merged config (compile-list-size.md)
-    let own_properties: Record<string, unknown> = {};
+    let own_properties: Settings = {};
 
     if (typeof step === 'string') {
       if (step.trim() === '') continue;
       cmd = getCmdFromStep(step, appConfig, cmd_config);
     } else if (typeof step === 'object' && step !== null) {
-      const step_obj = step as { cmd?: string; step: string; properties?: Record<string, unknown> };
-      own_properties = { ...step_obj.properties };
+      own_properties = { ...step.properties };
       step_properties = { ...variableDict, ...own_properties };
-      if (step_obj.cmd)
-        cmd = step_obj.cmd;
+      if (step.cmd)
+        cmd = step.cmd;
       else {
-        cmd = getCmdFromStep(step_obj.step, appConfig, cmd_config);
+        cmd = getCmdFromStep(step.step ?? '', appConfig, cmd_config);
         // The step may set its own LIBL / TARGET_LIB
-        step_properties['SET_LIBL'] = getSetLiblCmd(appConfig, step_properties.LIBL || [], step_properties.TARGET_LIB);
+        step_properties['SET_LIBL'] = getSetLiblCmd(appConfig, (step_properties['LIBL'] || []) as string | string[], step_properties['TARGET_LIB'] as string);
         if (step_properties['SET_LIBL'] !== variableDict['SET_LIBL'])
           own_properties['SET_LIBL'] = step_properties['SET_LIBL'];
       }
@@ -95,7 +93,7 @@ export function getSourceBuildCmds(source: string, appConfig: any, extended_sour
 }
 
 /** Command of a step id (e.g. global.compile-cmds."rpgle.pgm"); cmd_config = app config merged with the source's config */
-export function getCmdFromStep(step: string, appConfig: any, cmd_config: any): string {
+export function getCmdFromStep(step: string, appConfig: BuildConfig, cmd_config: BuildConfig & SourceConfigEntry): string {
   let cmd = resolveCmdId(cmd_config, step);
 
   const percentWords = cmd.match(/%[\w\.]+%/g) || [];
@@ -120,11 +118,11 @@ export function getCmdFromStep(step: string, appConfig: any, cmd_config: any): s
   return cmd;
 }
 
-export function resolveCmdId(config: any, cmdid: string): string {
+export function resolveCmdId(config: BuildConfig & SourceConfigEntry, cmdid: string): string {
   const cmdidList = (cmdid.match(/"[^"]*"|[^.]+/g) || []).map(s => s.replace(/"/g, ""));
   const cmd = getTableElement(config, cmdidList);
 
-  if (!cmd) {
+  if (typeof cmd !== 'string' || !cmd) {
     throw new Error(`CmdID '${cmdid}' not found in config`);
   }
 
@@ -145,11 +143,11 @@ export function take_unresolved_report(): Map<string, string[]> {
   return report;
 }
 
-export function orderBuilds(targetTree: any): any {
-  const orderedTargetTree = { timestamp: targetTree.timestamp, compiles: [] as any[] };
+export function orderBuilds(targetTree: CompileList): CompileList {
+  const orderedTargetTree: CompileList = { timestamp: targetTree.timestamp, compiles: [] };
 
   for (const compiles of targetTree.compiles) {
-    const levelList = { level: compiles.level, sources: [] as any[] };
+    const levelList: CompileLevel = { level: compiles.level, sources: [] };
 
     for (const sourceEntry of compiles.sources) {
       if (sourceEntry.source.split('.').pop() === 'file') {

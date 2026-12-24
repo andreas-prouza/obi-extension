@@ -9,7 +9,7 @@ Fix before the deployment views (`when: 1==2`) are enabled again. See [i-release
 
 # Current situation
 
-[I_Releaser.ts:108](../../src/webview/deployment/I_Releaser.ts#L108):
+`I_Releaser.ts` (before the fix; the file is removed since):
 
 ```ts
 const response = await fetch(`${config['i-releaser'].url}/api/get_workflows?auth-token=${auth_token}`);

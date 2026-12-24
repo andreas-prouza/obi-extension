@@ -1,4 +1,4 @@
-**Status:** ready
+**Status:** finished
 
 # Current situation
 
@@ -19,4 +19,4 @@ As a user I want to set the current hash of a source in the compiled object list
 * Runs under the operation lock: a build writes the same file at its end
 * A message says what was done, also when nothing changed (hash already stored, no hash to remove)
 * No change on the IBM i side: `.obi/etc` goes up with the next transfer, so the backend sees the same list when it creates the build list
-* Integration tests ([SourceHash.test.ts](../../src/test/suite/SourceHash.test.ts))
+* Integration tests ([SourceHash.test.ts](../../../src/test/suite/SourceHash.test.ts))

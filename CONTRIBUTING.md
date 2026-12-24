@@ -27,11 +27,13 @@ Press **F5** in VS Code to start *Run Extension*. `npm run watch` rebuilds on ev
 | `npm run test:coverage` | The same with a coverage report in `coverage/`. It fails below the thresholds in `.c8rc.json` |
 | `npm run typecheck` | TypeScript, without output |
 | `npm run lint:ci` | ESLint. It fails if the number of warnings is above the baseline in `package.json` |
-| `npm run check:repo` | Project rules: commands, translations, templates |
+| `npm run check:repo` | Project rules: commands, translations, templates, generated types |
 
 On Linux without a display, use `xvfb-run -a npm test`. `VSCODE_TEST_VERSION=1.90.0 npm test` runs against a specific VS Code version. CI runs all of this on Linux and Windows, and the tests also on the minimum VS Code version.
 
 To debug a test, use the launch configuration *Extension Tests*.
+
+If you change `asserts/schemas/compile-list.schema.json`, run `npm run generate:types`.
 
 If you change what the build list generates on purpose, update the golden file with `OBI_UPDATE_GOLDEN=1 npm test` and check the diff of `test-resources/golden/compile-list.json`.
 

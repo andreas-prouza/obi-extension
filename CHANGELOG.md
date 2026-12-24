@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Security
+* **Configuration page**: the path of *Local OBI path* is shown as text in the error message. Before, HTML in it (from the configuration of a cloned project) became part of the page; scripts were already blocked
 * **minimatch 11**: the glob library of the extension (source filters, file watchers, transfer excludes) had two advisories in version 10 (denial of service through brace patterns, wrong `escape()`). The development tools get fixed versions of `glob`, `minimatch`, `diff` and `serialize-javascript` through `overrides`; `npm audit` reports nothing ([architecture.md](docs/architecture.md#reviewed-packages))
 
 ### Features
@@ -13,16 +14,30 @@
 * **Documentation**: new screenshots of the current UI (Build view, build summary, preview build, source filters, dependency editor, configuration) and new ones of the dependency graph, the build statistics and the CodeLens with the Explorer badges. The README lists the features added since 2.0 (build packages, branch builds, i-Releaser, dependency graph, check and detection, CodeLens, statistics, pull request preview, AI tools). Corrected: the default *supported object types* (without `module`), deleting a source filter asks first, the first transfer to a new IBM i project doesn't ask; added the missing toolbar buttons and source actions ([README](README.md))
 * **Intro video**: shows the UI of 2.5: *Preview build* instead of *Show changes*, *Using profile*, the new toolbar of the OBI Build view, the views *Build packages* and the new buttons of *Build history*, the OBI icon in the activity bar and on the build summary tab, CodeLens and Explorer badges on the source, and in the build summary the profile, the *Sources* section, why each source is built, *Continue build* / *Rerun build* / *Add to build package*; *Test connection* on the configuration page. New in the part *Made for everyday IBM i work*: build packages, the dependency graph and the build statistics (the video is now 1:49). The README shows its thumbnail with a link to the video on prouza.at instead of the video of November ([scripts/video](scripts/video/README.md#show-it-in-the-main-readme))
 * **Same names and icons for preview and run**: the buttons in the editor title bar are now called *Preview build for the current source* and *Run build for the current source* (before: *Show single change*, *Run single build*). Preview has the checklist icon and run the play icon there and in the OBI Build view; the status bar menu and the CodeLens use the same icon for the preview
+* **Project template**: `*.sqlfunc.file` sources open as SQL, like the other SQL types. In an existing project, add `"*.sqlfunc.file": "sql"` to `files.associations` in `.vscode/settings.json`
+* **German texts** use the same names everywhere: *Build starten*, *Source*, *Build-Zusammenfassung*, *Build-Ausgabe*, *auf der IBM i*
 * **Command titles**: *OBI: Deployment config*, *OBI: Open i-Releaser* and *OBI: Refresh i-Releaser deployments* start with a capital letter like the other commands
 * **Configuration page**: the examples in the empty *Local OBI path* and *Remote OBI path* fields are neutral paths (`/home/myuser/obi`, `/apps/obi`)
+* **Libraries of the pages with tables and source search** updated: bootstrap 5.3.9, bootstrap-table 1.28.0, tom-select 2.7.0
 
 ### Bugfixes
+* **Configuration page: input lost when adding or deleting an entry**: adding or deleting a rule or step (*Extended compile*) or a source config, and removing the stored password, dropped everything that wasn't saved yet; the other add and delete buttons dropped the changes of the other scope (Project / User). Now all unsaved changes are saved first. If that fails, the entry isn't added and the page keeps your input. Switching between the project value and your own value now also shows *Unsaved changes*
+* **Configuration page and source config page: text in the rows for a new entry was lost**: what you typed there (new variable, command, compile command, step or language) was dropped by *Save*, and by adding or deleting another entry. Now it is saved too. A value without a name isn't saved: the page says so and goes to the field. Adding a language that already exists keeps its settings (before, they were removed)
+* **Configuration page: *Add language*** did nothing when the configuration had no individual language settings yet, e.g. in a new user configuration
+* **Configuration page: invalid JSON in a rule** (*Conditions*, *Properties*) was saved as empty without a message. Now nothing is saved, and the page shows the field
+* **Source filter config: input lost when adding or deleting a filter**: both dropped the changes in the other rows, and a row that was changed before couldn't be deleted. Now everything on the page is saved together, also what you typed in the row for a new filter. If saving fails, the page keeps your input
+* **i-Releaser config: input lost when deleting the token**: deleting the stored token dropped everything that wasn't saved yet. Now the page is saved first. If that fails, the token stays and the page keeps your input
+* **Dependency editor: suggestions of the source search were cut off** below the field, so you couldn't choose a source from the list
+* **Tables of a source filter and of the source infos**: the columns for the member and the description are sorted by what they show. Before, members were sorted by the path of the source, and descriptions on the edit page by the name of the source
+* **Dependency editor**: works with the current `dependency.json`, so a change made just before (e.g. by a git pull) is no longer overwritten. A source is added only once, and after a failed save the editor no longer shows an entry that isn't in the file. The same applies to deleting and renaming sources
+* **Check dependencies with hidden problems**: when *Dependency check* is unchecked in *Filter diagnostics*, *Show problems* opened a Problems view without them. Now the message says that they are hidden and opens the filter
+* **AI tool for compile errors**: says how many messages are hidden with *Filter diagnostics*. Before, it could answer *No compile messages* although there were hidden errors
 * **Configuration page and source config page**: when saving fails (e.g. a config file with a syntax error), the page keeps what you entered, so you can save again after fixing the file. On the source config page, *Unsaved changes* disappears after *Save*
 * **i-Releaser config: *Save* without a reaction**: saving wrote `deployment.toml`, but the page showed nothing and kept *Unsaved changes* (it only reloaded after a new token). Now it shows *✓ Saved*, like the configuration page
 * **Source filter config: *Save***: shows *✓ Saved*. When saving fails (e.g. the filter file isn't valid JSON), the page is no longer reloaded, so what you entered stays and can be saved again after the file is fixed
 * **Copybooks without build steps** are transferred with every build. Before, a copybook was only transferred when its type had build steps: the related copybooks (`ALWAYS_TRANSFER_RELATED_COPYBOOKS`) and changed copybooks without steps never reached the IFS, so the programs were compiled with the old version ([docs](asserts/docs/dependencies.md#copybooks))
 * **Copy profile** also copies the user extended source processing config of the profile
-* **Renaming a folder** (library or source file) in the VS Code Explorer updates its sources in `source-config.toml`, `dependency.json`, `object-builds.json`, `source-infos.json` and the build packages, like renaming a single source ([docs](asserts/docs/sources.md#create-rename-and-delete-sources))
+* **Renaming a folder** (library or source file) in the VS Code Explorer updates its sources in `source-config.toml`, `dependency.json`, `object-builds.json`, `source-infos.json` and the build packages, like renaming a single source ([docs](asserts/docs/sources.md#create-rename-and-delete-sources)). Every file is written only once, also for a folder with many sources
 * **i-Releaser: start without an answer**: when i-Releaser closed the connection or didn't answer within 60 seconds after *Start i-Releaser workflow*, the message said it wasn't reachable. Now it says that the deployment may have been created and should be checked in i-Releaser before starting again (with *Open i-Releaser*)
 
 
@@ -149,7 +164,7 @@
 ## [2.1.1]
 
 ### Features
-* **Store or remove the hash of a single source** in the compiled object list (`.obi/etc/object-builds.json`): *Mark source as built (store current hash)* and *Mark source as changed (remove hash)* in the context menu of the source list, the Explorer and the editor tab (submenu *OBI*), and in the Command Palette for the active editor ([docs](asserts/docs/building.md#hash-of-a-single-source), [spec](docs/features/source-hash-commands.md))
+* **Store or remove the hash of a single source** in the compiled object list (`.obi/etc/object-builds.json`): *Mark source as built (store current hash)* and *Mark source as changed (remove hash)* in the context menu of the source list, the Explorer and the editor tab (submenu *OBI*), and in the Command Palette for the active editor ([docs](asserts/docs/building.md#hash-of-a-single-source), [spec](docs/features/done/source-hash-commands.md))
 
 
 ### Changes
@@ -360,7 +375,7 @@
 ### Development
 * Tests: `npm test` works again ([spec](docs/bugfix/done/test-setup.md)), `npm run test:unit`, `npm run test:coverage` with thresholds ([spec](docs/features/done/test-coverage.md)), golden test for the build list, no-project check
 * CI on Linux and Windows and with VS Code 1.90: type check, lint baseline (256), `check:repo`, tests, `npm audit`, VSIX size; Dependabot ([spec](docs/features/done/continuous-integration.md))
-* TypeScript `strict` mode ([spec](docs/features/strict-typescript.md)); typed errors ([spec](docs/features/done/typed-error-handling.md)) and webview messages
+* TypeScript `strict` mode ([spec](docs/features/done/strict-typescript.md)); typed errors ([spec](docs/features/done/typed-error-handling.md)) and webview messages
 * Module structure: `shared/` is pure, import cycles are counted ([spec](docs/features/module-structure.md)); commands via `register_command`
 * Dependencies: front-end libraries from npm ([spec](docs/features/dependency-hygiene.md)), pinned versions ([spec](docs/features/done/pin-dependency-versions.md)), `wildcard-match` replaced by `minimatch`, unused packages removed
 * Localisation via `vscode.l10n` ([spec](docs/features/done/localisation.md)); minimum VS Code 1.90 ([spec](docs/features/done/vscode-engine-bump.md))

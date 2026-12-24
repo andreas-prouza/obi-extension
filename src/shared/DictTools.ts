@@ -1,4 +1,10 @@
-const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+export const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+
+/** Name of an entry in a config table (variable, command, language, …): no prototype keys, not starting with "__" */
+export function is_valid_config_key(key: string): boolean {
+  return key.length > 0 && key.length <= 256 && !FORBIDDEN_KEYS.has(key) && !key.startsWith('__');
+}
 
 
 /** True if `value` overrides another value in override_dict: not undefined, null, '' or [] */

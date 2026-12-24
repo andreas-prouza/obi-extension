@@ -12,6 +12,26 @@ export function parse_list_field(text: string): string[] {
 }
 
 
+/** Value of a new variable or setting: a list (one entry per line) or a text, as chosen next to it */
+export function parse_setting_field(text: string, type: string): string | string[] {
+  return type === 'list' ? parse_list_field(text) : text;
+}
+
+
+/** A JSON field (conditions and properties of the extended source processing): an object, {} if empty; undefined if the text isn't one */
+export function parse_json_field(text: string): Record<string, unknown> | undefined {
+  if (text.trim().length === 0)
+    return {};
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  }
+  catch {
+    return undefined;
+  }
+}
+
+
 /**
  * A table field (class type_dict): "key = value" per line, both trimmed. The value is everything after the first
  * "=" (it may contain one). Lines without "=" or without a key are skipped.

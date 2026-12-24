@@ -1,5 +1,5 @@
 // Messages of the deployment config page (deployment_config.ts → DeploymentConfig.ts)
-import { Guard, MessageOf, is_plain_object, is_string, is_string_array } from './MessageGuard';
+import { Guard, MessageOf, is_plain_object, is_string, is_string_array, optional } from './MessageGuard';
 
 
 export interface DeploymentConfigData {
@@ -18,7 +18,7 @@ const is_deployment_config: Guard<DeploymentConfigData> = (v): v is DeploymentCo
 export const DEPLOYMENT_CONFIG_REQUESTS = {
   save: { data: is_deployment_config },
   reload: {},
-  delete_auth_token: {},
+  delete_auth_token: { unsaved: optional(is_deployment_config) },   // changes of the page to save with it
 };
 
 export type DeploymentConfigRequest = MessageOf<typeof DEPLOYMENT_CONFIG_REQUESTS>;

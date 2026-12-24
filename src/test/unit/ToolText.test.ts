@@ -62,6 +62,12 @@ suite('OBI tools for AI assistants: output', () => {
     assert.strictEqual(compile_errors_text([], PGM), `No compile messages for ${PGM} from the last build.`);
   });
 
+  test('compile errors: hidden messages are counted, so an empty list isn\'t taken for a clean compile', () => {
+    assert.match(compile_errors_text([], PGM, 2), new RegExp(`^No compile messages shown for ${PGM} from the last build\\.\\n2 more compile message\\(s\\) are hidden by the user`));
+    const text = compile_errors_text([{ source: PGM, line: 30, severity: 'error', id: 'RNF7030', text: 'X is not defined.' }], undefined, 1);
+    assert.match(text, /X is not defined\.\n1 more compile message\(s\) are hidden/);
+  });
+
   test('build history: newest first, failed sources, package and branch', () => {
     const build = (dir: string, results: Record<string, string>, extra: Record<string, unknown> = {}) => {
       const entry = read_build(dir, { ...extra, compiles: [{ level: 1, sources: Object.entries(results).map(([source, status]) => ({ source, cmds: [{ cmd: 'SECRET CMD', status }] })) }] });

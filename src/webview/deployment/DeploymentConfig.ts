@@ -93,7 +93,7 @@ export class DeploymentConfig {
   public static get_deployment_config() : Config {
     const toml_file: string = path.join(Workspace.get_workspace(), Constants.DEPLOYMENT_CONFIG_FILE);
     // Most projects have no deployment config: no warning in the log (the build summary asks on every render)
-    const config: Config|undefined = DirTool.file_exists(toml_file) ? DirTool.get_toml(toml_file) : undefined;
+    const config: Config|undefined = DirTool.file_exists(toml_file) ? DirTool.get_toml<Config>(toml_file) : undefined;
     if (!config || typeof config['i-releaser'] !== 'object' || config['i-releaser'] === null) {
       return {"i-releaser": {}};
     }
@@ -229,12 +229,9 @@ export class DeploymentConfig {
         DeploymentConfig.update();
         break;
 
-      case "delete_auth_token": {
-        const key = DeploymentConfig.token_key(DeploymentConfig.get_deployment_config()['i-releaser'].url);
-        if (key)
-          OBITools.ext_context?.secrets.delete(key).then(() => DeploymentConfig.update());
+      case "delete_auth_token":
+        DeploymentConfig.delete_auth_token(message.unsaved).catch((e: unknown) => DirTool.show_save_error(e));
         break;
-      }
 
     }
     return;
@@ -245,9 +242,38 @@ export class DeploymentConfig {
   /** Writes deployment.toml and stores the token, then reloads the page (*Saved* instead of *Unsaved changes*) */
   private static async save_config(data : Config): Promise<void> {
 
-    const toml_file: string = path.join(Workspace.get_workspace(), Constants.DEPLOYMENT_CONFIG_FILE);
     // An empty field means "unchanged"; removing is an explicit action (delete_auth_token)
     const auth_token = data['i-releaser']['auth-token'];
+    DeploymentConfig.write_config(data);
+
+    if (auth_token && auth_token.length > 0 && !await DeploymentConfig.store_auth_token(data['i-releaser'].url, auth_token))
+      vscode.window.showErrorMessage(vscode.l10n.t('The token was not stored: enter the http(s) URL of i-Releaser first.'));
+    else if (DeploymentConfig.currentPanel)
+      DeploymentConfig.currentPanel._save_state = 'saved';
+    await DeploymentConfig.update();
+  }
+
+
+
+  /** Removes the stored token and saves the changes of the page, then reloads it. If saving fails, the token stays. */
+  private static async delete_auth_token(unsaved?: Config): Promise<void> {
+
+    // The token of the saved URL: the page may already have another one
+    const key = DeploymentConfig.token_key(DeploymentConfig.get_deployment_config()['i-releaser'].url);
+    if (unsaved)
+      DeploymentConfig.write_config(unsaved);
+    if (key)
+      await OBITools.ext_context?.secrets.delete(key);
+    if (unsaved && DeploymentConfig.currentPanel)
+      DeploymentConfig.currentPanel._save_state = 'saved';
+    await DeploymentConfig.update();
+  }
+
+
+
+  /** Writes deployment.toml without the token. Throws on failure. */
+  private static write_config(data: Config): void {
+
     delete data['i-releaser']['auth-token'];
     // One name per line on the page; no list means all workflows of i-Releaser
     for (const key of ['workflows', 'run-stages'] as const) {
@@ -260,13 +286,8 @@ export class DeploymentConfig {
     if (!data['i-releaser'].project?.trim())
       delete data['i-releaser'].project;
     // The deployments view follows the file (FILE_CALLBACKS)
+    const toml_file: string = path.join(Workspace.get_workspace(), Constants.DEPLOYMENT_CONFIG_FILE);
     DirTool.update_toml(toml_file, data);   // creates deployment.toml if there is none yet
-
-    if (auth_token && auth_token.length > 0 && !await DeploymentConfig.store_auth_token(data['i-releaser'].url, auth_token))
-      vscode.window.showErrorMessage(vscode.l10n.t('The token was not stored: enter the http(s) URL of i-Releaser first.'));
-    else if (DeploymentConfig.currentPanel)
-      DeploymentConfig.currentPanel._save_state = 'saved';
-    await DeploymentConfig.update();
   }
 
 

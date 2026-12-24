@@ -8,7 +8,7 @@ import { Constants } from '../../shared/Constants';
 import { compute_source_hashes } from '../obi/compile_list/modules/source_hashes';
 
 
-/** Hashes of the sources in the source folder (own module: createBuildList needs it, OBITools needs createBuildList) */
+/** Hashes of the sources in the source folder of the workspace */
 export class CurrentSourceHashes {
 
   private static cancelled = false;

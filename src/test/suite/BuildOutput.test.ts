@@ -4,7 +4,7 @@ import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { NodeSSH, SSHExecCommandResponse, SSHExecCommandOptions } from 'node-ssh';
 import { SSH_Tasks } from '../../extension/utilities/SSH_Tasks';
-import { OBICommands } from '../../extension/obi/OBICommands';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
 import { OperationLock } from '../../extension/utilities/OperationLock';
 import { UserCancelledError } from '../../shared/Errors';
 
@@ -67,7 +67,7 @@ suite('Live build output and cancellation', () => {
   test('the remote run reports its pid and keeps it for Python (exec)', async () => {
     sinon.stub(SSH_Tasks, 'get_remote_base_dir').resolves('/home/MAX/proj');
     sinon.stub(SSH_Tasks, 'get_remote_obi_dir').resolves('/apps/obi');
-    const cmd: string = await OBICommands['get_remote_obi_cmd']('run', undefined, true);
+    const cmd: string = await RemoteBuild['get_remote_run_cmd']();
     assert.match(cmd, /echo "OBI_PID:\$\$"; exec '\/apps\/obi\/.+python[^']*' -X utf8 '\/apps\/obi\/main\.py' -a run -p \.$/);
   });
 

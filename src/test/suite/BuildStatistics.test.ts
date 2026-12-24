@@ -5,7 +5,7 @@ import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { BuildStatisticsView } from '../../webview/build_history/BuildStatisticsView';
 import { BuildIndex } from '../../webview/build_history/BuildIndex';
-import { OBICommands } from '../../extension/obi/OBICommands';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
 import { PhaseTimer } from '../../extension/obi/ResultDownload';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { AppConfig } from '../../extension/config/AppConfig';
@@ -143,7 +143,7 @@ suite('Build statistics', () => {
     const phases = new PhaseTimer(() => now);
     await phases.run('upload sources', async () => { now += 1500; });
     await phases.run('remote run', async () => { now += 60000; });
-    OBICommands['write_build_timing'](failed_dir, phases);
+    RemoteBuild['write_build_timing'](failed_dir, phases);
     assert.deepStrictEqual(await fse.readJson(ws(path.join(Constants.BUILD_HISTORY_DIR, failed_dir, Constants.BUILD_TIMING_FILE))),
       { upload_ms: 1500, run_ms: 60000, total_ms: 61500 });
     assert.ok((await vscode.commands.getCommands(true)).includes('obi.build-history.statistics'));

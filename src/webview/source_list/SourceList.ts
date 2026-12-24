@@ -2,8 +2,6 @@ import * as vscode from 'vscode';
 import { Disposable, WebviewPanel, window, Uri, ViewColumn } from "vscode";
 import { getUri } from "../../extension/utilities/getUri";
 import { DirTool } from '../../extension/utilities/DirTool';
-import * as path from 'path';
-import { Constants } from '../../shared/Constants';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { render_template } from '../Templates';

@@ -5,8 +5,9 @@ import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { ExtensionSettings } from '../../extension/utilities/ExtensionSettings';
 import { confirm_run } from '../../extension/utilities/ConfirmRun';
-import { OBICommands } from '../../extension/obi/OBICommands';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
+import { RemoteProject } from '../../extension/obi/RemoteProject';
 import { SSH_Tasks } from '../../extension/utilities/SSH_Tasks';
 import { OperationLock } from '../../extension/utilities/OperationLock';
 import { AppConfig } from '../../extension/config/AppConfig';
@@ -48,27 +49,27 @@ suite('Settings, walkthrough and keybindings', () => {
   async function run_until_remote_check(): Promise<sinon.SinonStub> {
     const question = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
     sinon.stub(AppConfig, 'get_app_config').returns({ general: { 'remote-base-dir': 'proj', 'remote-obi-dir': '/obi' }, connection: { 'remote-host': 'host' } } as unknown as AppConfig);
-    sinon.stub(OBITools, 'get_remote_obi_python_path').resolves('/obi/venv/bin/python');
-    const pase = sinon.stub(OBITools, 'check_remote_pase').resolves(false);
+    sinon.stub(RemoteProject, 'get_remote_obi_python_path').resolves('/obi/venv/bin/python');
+    const pase = sinon.stub(RemoteProject, 'check_remote_pase').resolves(false);
     sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
     sinon.stub(SSH_Tasks, 'connect').resolves();
     sinon.stub(OperationLock, 'token').get(() => new vscode.CancellationTokenSource().token);
-    await OBICommands.run_build_process(['lib/qrpglesrc/a.rpgle.pgm'], false).catch(() => undefined);
+    await RemoteBuild.run_build_process(['lib/qrpglesrc/a.rpgle.pgm']).catch(() => undefined);
     return Object.assign(question, { pase });
   }
 
 
   test('the copybooks of the build list without build steps are uploaded with the sources to build', async () => {
     sinon.stub(AppConfig, 'get_app_config').returns({ general: { 'remote-base-dir': 'proj', 'remote-obi-dir': '/obi' }, connection: { 'remote-host': 'host' } } as unknown as AppConfig);
-    sinon.stub(OBITools, 'get_remote_obi_python_path').resolves('/obi/venv/bin/python');
-    sinon.stub(OBITools, 'check_remote_pase').resolves(true);
-    sinon.stub(OBITools, 'check_remote').resolves(true);
-    sinon.stub(OBITools, 'get_sources_without_commands_from_compile_list').returns(['lib/qcpysrc/c.rpgle.cpy', 'lib/qrpglesrc/a.rpgle.pgm']);
+    sinon.stub(RemoteProject, 'get_remote_obi_python_path').resolves('/obi/venv/bin/python');
+    sinon.stub(RemoteProject, 'check_remote_pase').resolves(true);
+    sinon.stub(RemoteProject, 'check_remote').resolves(true);
+    sinon.stub(BuildListFile, 'get_sources_without_commands_from_compile_list').returns(['lib/qcpysrc/c.rpgle.cpy', 'lib/qrpglesrc/a.rpgle.pgm']);
     const upload = sinon.stub(SSH_Tasks, 'transferSources').rejects(new Error('stop after the upload'));
     sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
     sinon.stub(OperationLock, 'token').get(() => new vscode.CancellationTokenSource().token);
 
-    await OBICommands.run_build_process(['lib/qrpglesrc/a.rpgle.pgm'], false, true).catch(() => undefined);
+    await RemoteBuild.run_build_process(['lib/qrpglesrc/a.rpgle.pgm'], true).catch(() => undefined);
 
     assert.deepStrictEqual(upload.firstCall?.args[0], ['lib/qrpglesrc/a.rpgle.pgm', 'lib/qcpysrc/c.rpgle.cpy']);
   });

@@ -9,7 +9,7 @@ const read_json = (file: string): unknown => JSON.parse(fs.readFileSync(path.joi
 
 function schema(name: string): ValidateFunction {
   // patternErrorMessage is a VS Code keyword
-  const ajv = new Ajv({ keywords: ['patternErrorMessage'] });
+  const ajv = new Ajv({ keywords: ['patternErrorMessage', 'x-type-name'] });
   return ajv.compile(read_json(`asserts/schemas/${name}.schema.json`) as object);
 }
 

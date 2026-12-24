@@ -11,7 +11,7 @@ import * as source from '../../shared/Source';
 import { AppConfig, SourceConfigList } from '../../extension/config/AppConfig';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { SourceListConfig } from './SourceListConfig';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { CompiledObjectList } from '../../extension/obi/CompiledObjectList';
 import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { DependencyList } from '../../extension/obi/Dependency';
 import { BuildPackageStore } from '../../extension/obi/BuildPackageStore';
@@ -94,9 +94,8 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
   }
 
 
-  async get_child_elements(element: SourceListItem): Promise<any> {
+  async get_child_elements(element: SourceListItem): Promise<SourceListItem[]> {
 
-    let content_list: any[] = [];
     let item: SourceListItem;
     let level: 'source-lib' | 'source-file' | 'source-member' = 'source-lib';
     const results: SourceListItem[] = [];
@@ -132,20 +131,17 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
       collapsibleState = vscode.TreeItemCollapsibleState.None;
     }
 
-    content_list = SourceListProvider.get_values_by_key(sources, level, lib, file);
+    const content_list = SourceListProvider.get_values_by_key(sources, level, lib, file);
 
     // Read each source list entry
     for (const entry of content_list) {
 
       if (level == 'source-member') {
-        if (entry['source-member'] == '') {
-          continue;
-        }
-        description = entry['description'] || undefined;
-        member = entry[level];
+        description = entry.description || undefined;
+        member = entry.value;
       }
 
-      item = new SourceListItem(entry[level], description, collapsibleState, element.source_list, level, lib, file, member)
+      item = new SourceListItem(entry.value, description, collapsibleState, element.source_list, level, lib, file, member)
       this.add_item(item);
       results.push(item);
     }
@@ -222,8 +218,6 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
   // obi.source-filter.add-source-file
   async add_new_source_file(item: SourceListItem): Promise<string|undefined> {
 
-    const app_config = AppConfig.get_app_config();
-
     const source_file_folder: string | undefined = await vscode.window.showInputBox({ title: vscode.l10n.t('Name of source folder for {0}', item.src_lib ?? ''), placeHolder: "qrpglesrc", validateInput(value) {
       if (value.replace(/[\/|\\:*?"<>]/g, " ") != value)
         return vscode.l10n.t('Not allowed characters: {0}', '\\, /, |, :, *, ?, ", <, >');
@@ -293,7 +287,6 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
   // obi.source-filter.add-source-file
   async change_source_description(item: SourceListItem | vscode.Uri): Promise<void> {
 
-    const config: AppConfig = AppConfig.get_app_config();
     let lib: string = '';
     let file: string = '';
     let member: string = '';
@@ -382,47 +375,47 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
 
     const old_source = `${item.member_path_obi}/${item.src_member}`;
     const new_source = `${item.member_path_obi}/${new_name}`;
-    await SourceListProvider.sync_renamed_source_member(old_source, new_source);
+    await SourceListProvider.sync_renamed_sources([[old_source, new_source]]);
 
     return;
   }
 
 
-  public static async sync_renamed_source_member(old_source: string, new_source: string): Promise<void> {
+  /**
+   * Renamed sources [old, new] (one, or all of a renamed folder): their entries in source-config.toml, dependency.json,
+   * object-builds.json, the build packages and source-infos.json. Each file is written at most once.
+   */
+  public static async sync_renamed_sources(renamed: [string, string][]): Promise<void> {
 
-    const old_source_normalized = old_source.replace(/\\/g, '/').replace(/^\/+/, '');
-    const new_source_normalized = new_source.replace(/\\/g, '/').replace(/^\/+/, '');
-
-    if (!old_source_normalized || !new_source_normalized || old_source_normalized === new_source_normalized) {
+    const normalized = (source: string) => source.replace(/\\/g, '/').replace(/^\/+/, '');
+    const names = new Map(renamed.map(([from, to]) => [normalized(from), normalized(to)] as const).filter(([from, to]) => from && to && from !== to));
+    if (names.size === 0)
       return;
-    }
 
-    // Rename source-specific configuration key in source-config.toml if present.
     const cached: SourceConfigList | undefined = AppConfig.get_source_configs();
-    if (cached && cached[old_source_normalized]) {
+    const configured = cached ? [...names].filter(([from]) => cached[from]) : [];
+    if (configured.length > 0) {
       const source_configs: SourceConfigList = { ...cached };
-      source_configs[new_source_normalized] = source_configs[old_source_normalized];
-      delete source_configs[old_source_normalized];
+      for (const [from, to] of configured) {
+        source_configs[to] = source_configs[from];
+        delete source_configs[from];
+      }
       DirTool.update_toml(path.join(Workspace.get_workspace(), Constants.OBI_SOURCE_CONFIG_FILE), source_configs);
     }
 
-    // Keep dependency.json in sync with source rename.
-    await DependencyList.rename_source(old_source_normalized, new_source_normalized);
+    await DependencyList.rename_sources(names);
+    CompiledObjectList.rename_sources_in_object_list(names);
 
-    // Keep object-list.json (compiled-object-list) in sync with source rename.
-    OBITools.rename_source_in_object_list(old_source_normalized, new_source_normalized);
-
-    // Build packages containing the source; one that can't be read doesn't stop the others
-    const packages = new BuildPackageStore(Workspace.get_workspace()).rename_source_everywhere(old_source_normalized, new_source_normalized);
+    // A package that can't be read doesn't stop the others
+    const packages = new BuildPackageStore(Workspace.get_workspace()).rename_sources_everywhere(names);
     if (packages.changed.length > 0)
-      logger.info(`Renamed ${old_source_normalized} in build packages: ${packages.changed.join(', ')}`);
+      logger.info(`Renamed ${[...names.keys()].join(', ')} in build packages: ${packages.changed.join(', ')}`);
     if (packages.errors.length > 0) {
       logger.warn(`Build packages not updated: ${packages.errors.join('; ')}`);
       vscode.window.showWarningMessage(vscode.l10n.t('{0} build package(s) could not be updated: {1}', packages.errors.length, packages.errors[0]));
     }
 
-    // Update source-infos entry.
-    LocalSourceList.rename_source_info(old_source_normalized, new_source_normalized);
+    LocalSourceList.rename_source_infos(names);
   }
 
 
@@ -498,7 +491,7 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
     }
 
     await DependencyList.remove_source(source);
-    OBITools.set_source_hash(source, undefined);
+    CompiledObjectList.set_source_hash(source, undefined);
 
     const packages = new BuildPackageStore(Workspace.get_workspace()).remove_source_everywhere(source);
     if (packages.changed.length > 0)
@@ -517,7 +510,7 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
 
 
 
-  public register(context: vscode.ExtensionContext): any {
+  public register(context: vscode.ExtensionContext): void {
     // setup
     const options: vscode.TreeViewOptions<SourceListItem> = {
       treeDataProvider: this,
@@ -597,14 +590,12 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
     });
     
     register_command(context, 'obi.source-filter.add-source-member', async (item: SourceListItem) => {
-      const source_member = await this.add_new_source_member(item);
+      await this.add_new_source_member(item);
       this.refresh();
-      //Why ??? if (source_member)
-      //  SourceListConfig.render(context, source_member);
     });
 
     register_command(context, 'obi.source-filter.add-source-file', async (item: SourceListItem) => {
-      const source_file = await this.add_new_source_file(item);
+      await this.add_new_source_file(item);
       this.refresh();
     });
 
@@ -647,27 +638,19 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
 
 
 
-  private static get_values_by_key(source_list: source.IQualifiedSource[], key: 'source-lib' | 'source-file' | 'source-member', lib?: string, file?: string): any[] {
+  /** The different values of a level (libraries, files of a library or members of a file), members with their description */
+  private static get_values_by_key(source_list: source.IQualifiedSource[], key: 'source-lib' | 'source-file' | 'source-member', lib?: string, file?: string): { value: string; description?: string }[] {
 
-    let result: any[] = [];
-    let item: any = {};
-    const seen = new Set<unknown>();
+    const result: { value: string; description?: string }[] = [];
+    const seen = new Set<string>();
 
-    for (let i = 0; i < source_list.length; i++) {
-      const element = source_list[i];
+    for (const element of source_list) {
       const value = element[key];
-      item = {};
-      item[key] = value;
       // No item for the missing levels of an empty folder
       if (!value || seen.has(value) || lib && lib != element['source-lib'] || file && file != element['source-file'])
         continue;
       seen.add(value);
-
-      if (key == 'source-member')
-        item['description'] = element.description;
-
-      item[key] = element[key];
-      result.push(item);
+      result.push(key == 'source-member' ? { value, description: element.description } : { value });
     }
 
     return result;

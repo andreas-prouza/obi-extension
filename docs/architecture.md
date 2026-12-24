@@ -17,7 +17,7 @@ Rules for the OBI extension. [CONTRIBUTING.md](../CONTRIBUTING.md) has the setup
 * `src/shared/` has pure code and imports nothing from `extension/` or `webview/`.
 * `src/extension/` is the logic (config, SSH, build, files), `src/webview/` the pages and views.
 * `src/extension.ts` and `src/file_callbacks.ts` only wire them together.
-* TypeScript strict mode, no new `any`. Logic that doesn't need VS Code goes into a module without a `vscode` import, so it can be unit-tested.
+* TypeScript strict mode, no `any` (ESLint error). `src/shared/CompileList.ts` is generated from the schema of the build list: change the schema and run `npm run generate:types`. Logic that doesn't need VS Code goes into a module without a `vscode` import, so it can be unit-tested.
 * `npm run check:repo` counts the modules in import cycles. The baseline may only go down ([module-structure.md](features/module-structure.md)). It also checks the layers: `src/shared` imports nothing from `src/extension` or `src/webview` (and `vscode` only as a type), `src/extension` nothing from `src/webview` ([layer-imports.md](features/done/layer-imports.md)).
 
 
@@ -32,7 +32,7 @@ Packages have to meet these criteria:
 If no package meets the criteria, ask how to proceed.  
 Also list which criteria were not met.
 
-Front-end libraries of the webviews are installed with npm as well. `scripts/copy-vendor.js` copies only the files that are used to `out/vendor`, so `npm audit` and Dependabot cover them.
+Front-end libraries of the webviews are installed with npm as well. `scripts/copy-vendor.js` copies only the files that are used to `out/vendor`, so `npm audit` and Dependabot cover them. After an update of `bootstrap`, `bootstrap-table` or `tom-select`, `TablePages.test.ts` uses the pages with them in a real webview; for the look, compare the screenshots ([scripts/screenshots](../scripts/screenshots/README.md)).
 
 ## Reviewed packages
 
@@ -43,9 +43,9 @@ Every package that was checked against the criteria, with the values at the time
 | Package | Repository | Stars | Forks | Checked | Result | Used for |
 |---|---|---|---|---|---|---|
 | `jquery` 3.7.1 | jquery/jquery | 59,909 | 20,527 | 2026-10-23 | ✅ | bootstrap-table (webviews) |
-| `bootstrap` 5.3.3 | twbs/bootstrap | 175,007 | 78,521 | 2026-10-23 | ✅ | table layout of the webviews |
-| `bootstrap-table` 1.23.2 | wenzhixin/bootstrap-table | 11,808 | 4,337 | 2026-10-23 | ✅ | tables of the webviews |
-| `tom-select` 2.4.3 | orchidjs/tom-select | 2,238 | 175 | 2026-10-23 | ✅ | source selection with search |
+| `bootstrap` 5.3.9 | twbs/bootstrap | 175,663 | 78,592 | 2026-12-24 | ✅ | table layout of the webviews |
+| `bootstrap-table` 1.28.0 | wenzhixin/bootstrap-table | 11,806 | 4,325 | 2026-12-24 | ✅ | tables of the webviews |
+| `tom-select` 2.7.0 | orchidjs/tom-select | 2,251 | 174 | 2026-12-24 | ✅ | source selection with search |
 | `@vscode/codicons` | microsoft/vscode-codicons | 1,173 | 214 | 2026-10-23 | ✅ | icons of the webviews |
 | `@vscode/webview-ui-toolkit` 1.4.0 | microsoft/vscode-webview-ui-toolkit | 2,108 | 159 | 2026-10-23 | ⚠️ archived (since 2024) | only custom build summary templates that use its components (`out/webview/custom_toolkit.js`, loaded only then); deprecated for them. Replacement: [dependency-hygiene.md](features/dependency-hygiene.md#4-replace-the-deprecated-webview-toolkit) |
 | `@vscode-elements/elements` 2.5.1 | vscode-elements/elements | 458 | 47 | 2026-10-23 | ✅ (candidate) | replacement for the webview UI toolkit, not migrated yet |

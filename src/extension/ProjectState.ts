@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import { OBITools } from './utilities/OBITools';
+import { LocalObi } from './obi/LocalObi';
+import { ProjectSetup } from './obi/ProjectSetup';
 import { BranchBuildConfig } from './config/BranchBuildConfig';
 import { AppConfig, ConfigGeneral } from './config/AppConfig';
 import { Constants } from '../shared/Constants';
@@ -91,7 +92,7 @@ export class ProjectState {
     if (!context || !hooks)
       return;
 
-    const contains = OBITools.contains_obi_project();
+    const contains = Workspace.contains_obi_project();
     await vscode.commands.executeCommand('setContext', 'obi.contains_obi_project', contains);
     if (!contains) {
       await vscode.commands.executeCommand('setContext', 'obi.valid-config', false);
@@ -118,14 +119,14 @@ export class ProjectState {
 
     let error: unknown;
     try {
-      OBITools.self_check();
+      ProjectSetup.self_check();
     }
     catch (e: unknown) {
       error = e;
     }
 
     await vscode.commands.executeCommand('setContext', 'obi.valid-config', error === undefined);
-    await vscode.commands.executeCommand('setContext', 'obi.run_native', OBITools.without_local_obi());
+    await vscode.commands.executeCommand('setContext', 'obi.run_native', LocalObi.without_local_obi());
     // [branch-build] active: the command "Branch libraries" (spec 4.6)
     await vscode.commands.executeCommand('setContext', 'obi.branch-build', BranchBuildConfig.is_active());
 

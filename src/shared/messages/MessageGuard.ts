@@ -3,6 +3,7 @@
 // No vscode imports: this module is unit-tested in plain Node and its types are used by the webview scripts.
 
 import * as path from 'path';
+import { FORBIDDEN_KEYS, is_valid_config_key } from '../DictTools';
 import { is_valid_source_path } from '../ShellQuote';
 
 
@@ -23,7 +24,6 @@ type FieldsOf<S extends Shape> = { [K in RequiredKeys<S>]: GuardType<S[K]> } & {
 export type MessageOf<T extends Record<string, Shape>> = { [C in keyof T & string]: { command: C } & FieldsOf<T[C]> }[keyof T & string];
 
 
-const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_DEPTH = 32;
 
 
@@ -32,7 +32,6 @@ export const is_non_empty_string: Guard<string> = (v): v is string => typeof v =
 export const is_number: Guard<number> = (v): v is number => typeof v === 'number' && Number.isFinite(v);
 export const is_boolean: Guard<boolean> = (v): v is boolean => typeof v === 'boolean';
 export const is_string_array: Guard<string[]> = (v): v is string[] => Array.isArray(v) && v.every(is_string);
-export const is_unknown: Guard<unknown> = (v): v is unknown => true;
 
 
 export function optional<T>(guard: Guard<T>): OptionalGuard<T> {
@@ -83,8 +82,7 @@ export const is_index: Guard<number> = (v): v is number => Number.isInteger(v) &
 
 
 /** Key of a config table (variable, command, language, …): no prototype keys, not starting with "__" */
-export const is_config_key: Guard<string> = (v): v is string =>
-  typeof v === 'string' && v.length > 0 && v.length <= 256 && !FORBIDDEN_KEYS.has(v) && !v.startsWith('__');
+export const is_config_key: Guard<string> = (v): v is string => typeof v === 'string' && is_valid_config_key(v);
 
 
 /** Paths of config values, e.g. 'general|source-dir': at most 1000, each with 2–8 parts that are config keys */

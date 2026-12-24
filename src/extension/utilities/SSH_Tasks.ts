@@ -28,7 +28,7 @@ export interface StreamOptions {
   /** Every output line, as soon as it arrives */
   on_line?: (line: string, stream: 'stdout' | 'stderr') => void;
   token?: vscode.CancellationToken;
-  /** The command prints OBI_PID:<pid> first (get_remote_obi_cmd); on cancel this process is stopped with SIGTERM */
+  /** The command prints OBI_PID:<pid> first (get_remote_run_cmd); on cancel this process is stopped with SIGTERM */
   report_pid?: boolean;
 }
 

@@ -4,26 +4,23 @@ import { logger } from '../../../utilities/Logger';
 import { getSourceProperties } from './properties';
 import { ExtendedSourceProcessingList } from '../../../config/EspConfig';
 import { BuildListContext } from './context';
+import { BuildConfig, BuildStep, EspConfig, EspRule, EspStep, SourceProperties } from '../../../../shared/BuildConfig';
 
 /**
  * The ESP rules used for the build list, as in the OBI backend (get_extended_steps): the user file of the active
  * profile if it has any content, otherwise the project file. The files are not merged.
  */
-export function getActiveExtendedSourcesConfig(): any {
+export function getActiveExtendedSourcesConfig(): Required<EspConfig> {
   const user_config = new ExtendedSourceProcessingList(true);
   const config = user_config.has_content ? user_config : new ExtendedSourceProcessingList();
   return {
     extended_source_processing: config.extended_source_processing || [],
-    // Condition names already reported as unknown: once per build list, not once per source
     unknown_conditions: new Set<string>()
   };
 }
 
-export function getSteps(source: string, appConfig: any, extended_sources_config: any, ctx?: BuildListContext): Array<string | object> {
-  let initSteps: Array<string | object> = [];
-  if (appConfig.global?.steps?.['*ALL']) {
-    initSteps = appConfig.global.steps['*ALL'];
-  }
+export function getSteps(source: string, appConfig: BuildConfig, extended_sources_config: EspConfig, ctx?: BuildListContext): BuildStep[] {
+  const initSteps = appConfig.global?.steps?.['*ALL'] || [];
 
   const extendedSteps = getExtendedSteps(source, appConfig, extended_sources_config, ctx);
   if (extendedSteps) {
@@ -39,8 +36,8 @@ export function getSteps(source: string, appConfig: any, extended_sources_config
  * Steps of [global.steps] for a source, as in the backend (get_global_steps): a key that is the source name,
  * else the first key that matches it as a pattern (fnmatch, e.g. "mylib/*"), else the key of its type ("rpgle.pgm").
  */
-function getGlobalSteps(source: string, appConfig: any): Array<string | object> {
-  const steps: Record<string, Array<string | object>> = appConfig.global?.steps ?? {};
+function getGlobalSteps(source: string, appConfig: BuildConfig): string[] {
+  const steps = appConfig.global?.steps ?? {};
   if (Object.prototype.hasOwnProperty.call(steps, source))
     return steps[source];
   for (const key of Object.keys(steps)) {
@@ -52,8 +49,8 @@ function getGlobalSteps(source: string, appConfig: any): Array<string | object> 
 
 
 
-function getExtendedSteps(source: string, appConfig: any, extended_sources_config: any, ctx?: BuildListContext): Array<string | object> | null {
-  if (!extended_sources_config?.extended_source_processing) {
+function getExtendedSteps(source: string, appConfig: BuildConfig, extended_sources_config: EspConfig, ctx?: BuildListContext): BuildStep[] | null {
+  if (!extended_sources_config.extended_source_processing) {
     return null;
   }
   // "Activate extended source processing" on the config page; on by default, as in the Python OBI
@@ -63,7 +60,7 @@ function getExtendedSteps(source: string, appConfig: any, extended_sources_confi
   }
 
   const sourceProperties = getSourceProperties(appConfig, source, ctx);
-  let resultSteps: Array<string | object> = [];
+  const resultSteps: BuildStep[] = [];
   let allowMultipleMatches = true;
 
   for (const sourceConfigEntry of extended_sources_config.extended_source_processing) {
@@ -72,7 +69,7 @@ function getExtendedSteps(source: string, appConfig: any, extended_sources_confi
         throw new Error(`Multiple extended source processing entries found for ${source}`);
       }
       allowMultipleMatches = sourceConfigEntry.allow_multiple_matches ?? true;
-      const steps = getStepsFromCurrentEsp(sourceConfigEntry, source, appConfig, sourceProperties);
+      const steps = getStepsFromCurrentEsp(sourceConfigEntry, source, appConfig);
       resultSteps.push(...steps);
     }
   }
@@ -81,13 +78,12 @@ function getExtendedSteps(source: string, appConfig: any, extended_sources_confi
 }
 
 function getStepsFromCurrentEsp(
-  sourceConfigEntry: any,
+  sourceConfigEntry: EspRule,
   source: string,
-  appConfig: any,
-  sourceProperties: any
-): Array<string | object> {
+  appConfig: BuildConfig
+): BuildStep[] {
   const steps = sourceConfigEntry.steps || [];
-  const newSteps: Array<string | object> = [];
+  const newSteps: BuildStep[] = [];
 
   for (const step of steps) {
     if (typeof step === 'string') {
@@ -103,7 +99,7 @@ function getStepsFromCurrentEsp(
     const add_default_steps: boolean = step.add_default_steps ?? raw_cmd.length === 0;
     const { cmd: _cmd, ...step_without_cmd } = step;
 
-    let stepsToAppend: any[] = [];
+    let stepsToAppend: EspStep[] = [];
     if (raw_cmd.length > 0) {
       stepsToAppend.push({ cmd: raw_cmd });
     }
@@ -123,7 +119,7 @@ function getStepsFromCurrentEsp(
   return newSteps;
 }
 
-function matchSourceConditions(sourceConfigEntry: any, source: string, sourceProperties: any, reported?: Set<string>): boolean {
+function matchSourceConditions(sourceConfigEntry: EspRule, source: string, sourceProperties: SourceProperties, reported?: Set<string>): boolean {
   return match_conditions(sourceConfigEntry.conditions, Boolean(sourceConfigEntry.use_regex), source, sourceProperties, name => {
     if (reported?.has(name))
       return;

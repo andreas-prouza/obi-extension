@@ -127,7 +127,7 @@ The check runs when VS Code starts, when `dependency.json` changes (also while y
 
 A quick fix changes the open file like an edit (with undo); save it to apply it. The file is written in the same format as the dependency editor writes it.
 
-To hide the findings, uncheck **Dependency check** in [Filter diagnostics](building.md#filter-diagnostics).
+To hide the findings, uncheck **Dependency check** in [Filter diagnostics](building.md#filter-diagnostics). The check still runs: its messages then say that the problems are hidden, with a button that opens the filter.
 
 
 ## Detecting dependencies

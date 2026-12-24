@@ -16,9 +16,7 @@ const is_filter_list: Guard<SourceFilterEntry[]> = (v): v is SourceFilterEntry[]
   optional(is_boolean)(entry['use-regex']) && optional(is_boolean)(entry['show-empty-folders']));
 
 export const SOURCE_FILTER_REQUESTS = {
-  save_config: { data: is_filter_list },
-  delete_filter: { lib: is_string, file: is_string, member: is_string },
-  add_filter: { lib: is_string, file: is_string, member: is_string, regex: is_boolean, show_empty_folders: is_boolean },
+  save_config: { data: is_filter_list },   // the whole table, also for Add and Delete
 };
 
 export type SourceFilterRequest = MessageOf<typeof SOURCE_FILTER_REQUESTS>;

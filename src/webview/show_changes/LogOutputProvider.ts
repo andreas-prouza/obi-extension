@@ -27,7 +27,7 @@ export class LogOutputProvider implements vscode.FileSystemProvider {
     return LogOutputProvider._instance!;
   }
 
-  public static async showOutput(log_type: string, level: number, source: any, cmd_index: any) {
+  public static async showOutput(log_type: string, level: number, source: string, cmd_index: number) {
 
     const content = LogOutput.get_log_content(Workspace.get_workspace_uri(), log_type, level, source, cmd_index);
     if (!content) {

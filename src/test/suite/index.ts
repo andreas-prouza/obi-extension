@@ -2,6 +2,7 @@ import * as path from 'path';
 import * as v8 from 'v8';
 import Mocha from 'mocha';
 import { glob } from 'glob';
+import { file_watcher_started } from './workspace_fixture';
 
 export function run(): Promise<void> {
     // Create the mocha instance
@@ -16,7 +17,9 @@ export function run(): Promise<void> {
     return new Promise((c, e) => {
         // Find all files ending in .test.js
         glob('**/**.test.js', { cwd: testsRoot })
-            .then(files => {
+            .then(async files => {
+                await file_watcher_started();
+
                 // Add files to the mocha instance, in a fixed order: glob returns them in file system order, which
                 // differs between glob versions and machines, and a test may depend on the window state of an earlier one
                 files.sort().forEach(f => mocha.addFile(path.resolve(testsRoot, f)));

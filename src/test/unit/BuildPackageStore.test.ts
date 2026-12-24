@@ -115,12 +115,12 @@ suite('BuildPackageStore', () => {
   });
 
 
-  test('rename_source_everywhere changes only packages containing the source', () => {
+  test('rename_sources_everywhere changes only packages containing one of the sources', () => {
     const s = store();
     s.create('p1', undefined, ['lib/q/old.pgm', 'lib/q/x.pgm']);
     write(s, 'p2.json', '{"sources":["lib/q/x.pgm"]}');
     write(s, 'bad.json', '{');
-    const result = s.rename_source_everywhere('lib/q/old.pgm', 'lib/q/new.pgm');
+    const result = s.rename_sources_everywhere(new Map([['lib/q/old.pgm', 'lib/q/new.pgm'], ['lib/q/other.pgm', 'lib/q/other2.pgm']]));
     assert.deepStrictEqual(result.changed, ['p1']);
     assert.strictEqual(result.errors.length, 1);
     assert.match(result.errors[0], /^bad: /);

@@ -41,7 +41,7 @@ The list on the left has the sections **Configuration** (connection, paths, OBI 
 
 * Each value has its label on top and, where it helps, an explanation below.
 * **Required** values are marked. While one is missing, a banner names it (click a name to go to the field), and its section and scope get a red dot.
-* *Unsaved changes* shows until you click **Save** (top right). The file icon next to it opens the TOML file of the scope.
+* *Unsaved changes* shows until you click **Save** (top right); then *✓ Saved* takes its place. Adding or deleting an entry (e.g. a variable, command or rule) saves all unsaved changes too. If saving fails, the page keeps what you entered. The file icon next to it opens the TOML file of the scope.
 
 In a multi-root workspace, OBI works with the first folder that contains an OBI project (`.obi/etc/app-config.toml`). If there are several, it says so once. **OBI: Switch project folder** (Command Palette, status bar menu, or the button of that message) picks another one: OBI remembers it for this workspace and reloads the window, so all OBI views start with that project. It isn't possible while a build or another operation runs. Working with several projects at the same time is not supported.
 

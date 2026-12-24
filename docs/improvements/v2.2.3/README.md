@@ -41,5 +41,5 @@ All bug items (R1–R8) are done; see the list above.
 
 ### PR2. 🟡 Spec lifecycle doesn't match the workflow
 * **Where:** [../README.md#workflow](../README.md#workflow), [docs/features/](../../features/), [docs/bugfix/](../../bugfix/), [bugs.md](../../bugs.md)
-* **Current:** The workflow says finished specs move to `done/`; 50 of 63 specs in `docs/features/` and 28 of 30 in `docs/bugfix/` are finished and still there. `bugs.md` mixes fixed and open entries.
-* **Proposal:** Either move finished specs to `done/` or drop the rule and rely on the status. Separate open and fixed bugs.
+* **Current:** Finished specs are in `done/` (2026-12-21). `bugs.md` still mixes fixed and open entries (open: 24, 30, 31, 33, 34).
+* **Proposal:** Separate open and fixed bugs.

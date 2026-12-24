@@ -125,6 +125,11 @@ suite('OBI tools for AI assistants', () => {
     CompileDiagnostics['get_collection']().set(uri, [diagnostic]);
     assert.strictEqual(await LanguageModelTools.run('obi_compile_errors', {}), `Compile messages of the last build (IBM i compiler, 1):\n- ${HELLO}:5 error RNF7030: X is not defined.`);
     assert.match(await LanguageModelTools.run('obi_compile_errors', { source: OTHER }), /No compile messages for/);
+
+    // Messages hidden with Filter diagnostics: their number, per source
+    sinon.stub(CompileDiagnostics, 'hidden_counts').returns(new Map([[source_file(OTHER), 2]]));
+    assert.match(await LanguageModelTools.run('obi_compile_errors', { source: OTHER }), /^No compile messages shown for .*\n2 more compile message\(s\) are hidden/);
+    assert.doesNotMatch(await LanguageModelTools.run('obi_compile_errors', { source: HELLO }), /hidden/);
   });
 
   test('build history and build log; the command is never in the output', async () => {

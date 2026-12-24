@@ -57,7 +57,7 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 * **Status:** ✅ fixed (Unreleased): `viewItem == buildHistoryBuild`, documented in building.md
 
 ## 7. 🔴 Extended source processing rules created by the UI never match
-* **Where:** [app_config_tools.ts:114-128](../src/extension/obi/compile_list/modules/app_config_tools.ts#L114-L128), sample [extended-source-processing-config.toml](../test-workspace-active/.obi/etc/extended-source-processing-config.toml)
+* **Where:** [app_config_tools.ts:114-128](../src/extension/obi/compile_list/modules/app_config_tools.ts#L114-L128), sample `extended-source-processing-config.toml`
 * **Current:** the code only knows the condition `SOURCE_FILE_NAMES` (plural); UI and sample write `SOURCE_FILE_NAME`. Unknown conditions return `false`, so the rule never applies.
   The `TARGET_LIB` condition passes an array to `minimatch` (probably throws, needs verification).
 * **Expected:** align condition names; handle arrays.
@@ -111,7 +111,7 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 * **Status:** ✅ fixed (Unreleased): same order as the OBI backend, the settings of the source win; documented in configuration.md
 
 ## 15. 🟠 Empty sources are always shown as changed
-* **Where:** [files.ts:62-65](../src/extension/obi/compile_list/modules/files.ts#L62-L65) vs [DirTool.ts:500](../src/extension/utilities/DirTool.ts#L500)
+* **Where:** `files.ts` (removed since) vs [DirTool.ts:500](../src/extension/utilities/DirTool.ts#L500)
 * **Current:** show changes hashes an empty file as `''`, reset compiled object list uses the real MD5.
 * **Expected:** same hash function everywhere.
 * **Status:** ✅ fixed (Unreleased): one hash implementation (real MD5 also for empty files); see [source-hashing.md](features/done/source-hashing.md)
@@ -168,8 +168,8 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 ## 24. 🟡 Dead configuration keys
 * `general.use-remote-obi` (sample TOMLs) and the label "Use remote OBI (show changes)" are not read anywhere.
 * `global.settings.general.USE_ESP` ([AppConfig.ts](../src/extension/config/AppConfig.ts)) is declared but unused.
-* Remote build list generation (`-a create` on IBM i, [OBICommands.ts:158-169](../src/extension/obi/OBICommands.ts#L158-L169)) is unreachable because `run_build_process` is always called with `false`.
-* **Status:** partly fixed (Unreleased): `use-remote-obi` removed from the template; `USE_ESP` is not dead (the Python OBI reads it) and is now honored by the TypeScript build list too. The unreachable remote build list generation is open (decision: remove or offer it).
+* Remote build list generation (`-a create` on IBM i, `OBICommands.generate_build_script`) is unreachable because `run_build_process` is always called with `false`.
+* **Status:** ✅ fixed (Unreleased): `use-remote-obi` removed from the template; `USE_ESP` is not dead (the Python OBI reads it) and is now honored by the TypeScript build list too. The unreachable remote build list generation is removed; *Preview* creates the list with the local OBI or in the extension.
 
 ## 25. 🟡 Sample `build-output-dir` differs from default
 * **Status:** ✅ no change in the extension: the extension and the backend read the key of the project config, and without it both use `.obi/build-output`. The template's `objects` sub folder is a choice of new projects. Fixed in the backend: `module/results.py` used `build-output` without the key
@@ -183,7 +183,7 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 
 ## 27. 🟡 `LocaleText` writes into the installed extension
 * **Status:** ✅ fixed (Unreleased): missing keys are logged once; `LocaleText` was replaced by `vscode.l10n` (see [localisation.md](features/done/localisation.md))
-* **Where:** [LocaleText.ts:53-56](../src/extension/utilities/LocaleText.ts#L53-L56)
+* **Where:** `LocaleText.ts` (removed since)
 * **Current:** missing keys are written back into `package.nls.json` inside the extension folder at runtime.
 * **Expected:** log missing keys instead.
 
@@ -193,7 +193,7 @@ Severity: 🔴 high (data loss / security / feature unusable), 🟠 medium (wron
 
 ## 29. 🟡 Command ID prefix in `CLAUDE.md`
 * **Status:** ✅ fixed: `CLAUDE.md` says `obi.`
-* `CLAUDE.md` says `obi-`, the code uses `obi.`. Tracked in [command-id-naming-convention.md](features/command-id-naming-convention.md).
+* `CLAUDE.md` says `obi-`, the code uses `obi.`. Tracked in [command-id-naming-convention.md](features/done/command-id-naming-convention.md).
 
 
 # Open notes

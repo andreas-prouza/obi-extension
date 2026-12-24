@@ -13,12 +13,13 @@ import { DeploymentConfig } from '../../webview/deployment/DeploymentConfig';
 import { BuildSummary } from '../../webview/show_changes/BuildSummary';
 import { DeploymentWatcher } from '../../webview/deployment/DeploymentWatcher';
 import { DirTool } from '../../extension/utilities/DirTool';
+import { CompileList } from '../../shared/CompileList';
 import { reset_workspace } from './workspace_fixture';
 
 
 const fake_webview = { asWebviewUri: (uri: vscode.Uri) => uri, cspSource: 'vscode-resource:' } as unknown as vscode.Webview;
 
-function completed_list(custom_data?: Record<string, unknown>): Record<string, unknown> {
+function completed_list(custom_data?: Record<string, unknown>): CompileList {
   return {
     timestamp: '2026-11-04T10:00:00.000000',
     compiles: [{ level: 1, sources: [{ source: 'lib/qrpglesrc/a.rpgle.pgm', cmds: [{ cmd: 'CRTBNDRPG', status: 'success', joblog: 'LOG', stdout: 'SPOOL' }] }] }],
@@ -159,7 +160,7 @@ suite('i-Releaser deployment from the build summary', () => {
     sinon.restore();
     sinon.stub(AppConfig, 'attributes_missing').returns(false);
     const unfinished = completed_list();
-    (unfinished.compiles as { sources: { cmds: { status: string }[] }[] }[])[0].sources[0].cmds[0].status = 'failed';
+    unfinished.compiles[0].sources[0].cmds[0].status = 'failed';
     sinon.stub(BuildSummary, 'get_compile_list').returns(unfinished);
     assert.ok(!render().includes('id="start_deployment"'), 'build not completed');
   });

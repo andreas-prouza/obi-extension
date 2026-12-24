@@ -146,7 +146,7 @@ export class DependencyCheck {
     const findings = check_dependencies(depends_on, files, DependencyCheck.supported_types());
     DependencyCheck.found = findings.length;
     // Hidden with Filter diagnostics: checked anyway (the count, the result of OBI: Check dependencies)
-    if (!ExtensionSettings.diagnostics_shown().has('dependencyCheck'))
+    if (DependencyCheck.hidden())
       return findings;
     const locations = locate_dependency_json(text) ?? [];
     const position = position_finder(text);
@@ -206,8 +206,27 @@ export class DependencyCheck {
       vscode.window.showInformationMessage(vscode.l10n.t('{0} has no problems.', name));
       return;
     }
+    if (DependencyCheck.hidden()) {
+      await DependencyCheck.warn_hidden(vscode.l10n.t('{0} problems in {1}.', findings.length, name));
+      return;
+    }
     await vscode.commands.executeCommand('workbench.actions.view.problems');
     vscode.window.showWarningMessage(vscode.l10n.t('{0} problems in {1}: see the Problems view.', findings.length, name));
+  }
+
+
+  /** Hidden with Filter diagnostics: the Problems view doesn't have the findings */
+  private static hidden(): boolean {
+    return !ExtensionSettings.diagnostics_shown().has('dependencyCheck');
+  }
+
+
+  /** A warning about hidden findings: says so, and its button opens the filter instead of an empty Problems view */
+  private static async warn_hidden(text: string): Promise<void> {
+    const filter = vscode.l10n.t('Filter diagnostics');
+    const choice = await vscode.window.showWarningMessage(`${text} ${vscode.l10n.t('The problems are hidden with Filter diagnostics.')}`, filter);
+    if (choice === filter)
+      await vscode.commands.executeCommand('obi.filterDiagnostics');
   }
 
 
@@ -217,10 +236,13 @@ export class DependencyCheck {
     if (errors.length === 0)
       return;
     const file = DependencyCheck.dependency_file();
+    const text = vscode.l10n.t('{0} has {1} errors: sources that depend on a changed source may be missing from the build list.', file ? path.relative(Workspace.get_workspace(), file) : 'dependency.json', errors.length);
+    if (DependencyCheck.hidden()) {
+      await DependencyCheck.warn_hidden(text);
+      return;
+    }
     const show = vscode.l10n.t('Show problems');
-    const choice = await vscode.window.showWarningMessage(
-      vscode.l10n.t('{0} has {1} errors: sources that depend on a changed source may be missing from the build list.', file ? path.relative(Workspace.get_workspace(), file) : 'dependency.json', errors.length),
-      show);
+    const choice = await vscode.window.showWarningMessage(text, show);
     if (choice === show)
       await vscode.commands.executeCommand('workbench.actions.view.problems');
   }

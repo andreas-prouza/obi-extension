@@ -5,7 +5,7 @@ import { BuildSummary } from '../../webview/show_changes/BuildSummary';
 import { OBIConfiguration } from '../../webview/controller/OBIConfiguration';
 import { OBISourceDependency } from '../../webview/controller/OBISourceDependency';
 import { OBIController } from '../../webview/controller/OBIController';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { DependencyList } from '../../extension/obi/Dependency';
@@ -18,7 +18,7 @@ suite('Webview messages are validated', () => {
 
   test('build summary: no file reading, no paths outside the source folder, no prototype keys', () => {
     const open = sinon.stub(vscode.workspace, 'openTextDocument');
-    const write = sinon.stub(OBITools, 'write_compile_list');
+    const write = sinon.stub(BuildListFile, 'write_compile_list');
     sinon.stub(BuildSummary, 'get_compile_list').returns({ compiles: [], timestamp: 'x' });
 
     BuildSummary.on_message({ command: 'file_content', path: '/etc/passwd' });
@@ -43,10 +43,12 @@ suite('Webview messages are validated', () => {
 
     handle({ command: 'save_config', target: 'user', data: JSON.parse('{"general":{"__proto__":{"polluted":true}}}') });
     handle({ command: 'save_config', target: 'other', data: {} });
-    handle({ command: 'add_global_variable', user_project: 'user', key: '__proto__', value: 'x' });
-    handle({ command: 'add_global_cmd', user_project: 'user', key: 'constructor', value: 'x' });
+    handle({ command: 'save_config', target: 'user', data: JSON.parse('{"global":{"variables":{"__proto__":"x"}}}') });
+    handle({ command: 'save_config', target: 'user', data: { global: { cmds: { constructor: 'x' } } } });
+    handle({ command: 'delete_global_variable', user_project: 'user', key: '__proto__' });
+    handle({ command: 'delete_global_cmd', user_project: 'user', key: 'constructor' });
     handle({ command: 'delete_esp_block', user_project: 'user', index: -1 });
-    handle({ command: 'add_source_config', source: 'lib/f/a;rm -rf ~' });
+    handle({ command: 'delete_source_config', source: 'lib/f/a;rm -rf ~' });
     handle({ command: 'project_save', data: {} });
     assert.ok(update_toml.notCalled);
     assert.strictEqual(({} as Record<string, unknown>).polluted, undefined);

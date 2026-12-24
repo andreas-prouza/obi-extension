@@ -3,14 +3,16 @@ import * as path from 'path';
 import assert from 'assert';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { GitInfo } from '../../extension/utilities/GitInfo';
+import { reset_workspace } from './workspace_fixture';
 
 
 suite('GitInfo', () => {
 
     const ws = Workspace.get_workspace();
 
+    // Also removes .git: the fixture has none
     setup(async () => {
-        await fs.emptyDir(ws);
+        await reset_workspace();
     });
 
 

@@ -36,10 +36,10 @@ suite('Missing or broken files do not break views', () => {
     fs.writeFileSync(path.join(Workspace.get_workspace(), Constants.CHANGED_OBJECT_LIST), '{"new-objects": [');
     fs.writeFileSync(path.join(Workspace.get_workspace(), Constants.DEPENDEND_OBJECT_LIST), '["lib/qrpglesrc/a.rpgle.pgm", 4]');
 
-    const list = BuildSummary['get_object_list'](Workspace.get_workspace_uri());
+    const list = BuildSummary['get_object_list']()!;
     assert.deepStrictEqual(list.new_sources, []);
     assert.deepStrictEqual(list.changed_sources, []);
-    assert.deepStrictEqual(list.dependend_sources.map((s: { source: string }) => s.source), ['lib/qrpglesrc/a.rpgle.pgm']);
+    assert.deepStrictEqual(list.dependend_sources.map(s => s.source), ['lib/qrpglesrc/a.rpgle.pgm']);
   });
 
 
@@ -63,7 +63,7 @@ suite('Missing or broken files do not break views', () => {
 
   test('log of an unknown source, level or command is empty', () => {
     const get_compile_list = sinon.stub(BuildSummary, 'get_compile_list').returns({
-      timestamp: 'x', compiles: [{ level: 1, sources: [{ source: 'a', cmds: [{ joblog: 'LOG' }] }] }]
+      timestamp: 'x', compiles: [{ level: 1, sources: [{ source: 'a', cmds: [{ cmd: 'CRTBNDRPG', joblog: 'LOG' }] }] }]
     });
     const uri = Workspace.get_workspace_uri();
 

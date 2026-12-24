@@ -21,7 +21,7 @@ import { GIT_ENV, PULL_ARGS, PullResult, parse_pull_output, pull_result, remote_
  *   with the setting obi.backend.autoUpdateRemote;
  * * both with the Update button that is shown after a run of an older backend.
  *
- * The local folder is passed in by the callers (OBITools.get_local_obi_dir), so this module doesn't import OBITools.
+ * The local folder is passed in by the callers (LocalObi.get_local_obi_dir).
  */
 export class BackendUpdate {
 

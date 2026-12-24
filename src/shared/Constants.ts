@@ -16,7 +16,6 @@ export class Constants {
 
   public static readonly EXTENSION_ROOT: string = find_extension_root(__dirname);
   public static readonly HTML_TEMPLATE_DIR: string = path.join(Constants.EXTENSION_ROOT, 'asserts', 'templates');
-  public static readonly OBI_DIR: string = ".obi";
   public static readonly OBI_CONFIGS_DIR: string = ".obi/etc";
   public static readonly OBI_APP_CONFIG_DIR: string = `${Constants.OBI_CONFIGS_DIR}`;
   public static readonly SOURCE_FILTER_FOLDER_NAME: string = '.obi/source-list';

@@ -44,7 +44,8 @@ suite('Templates', () => {
       const html = fs.readFileSync(file, 'utf8');
       for (const th of html.match(/<th\b[^>]*data-filter-control="input"[^>]*>/g) ?? []) {
         columns++;
-        assert.ok(th.includes('data-filter-custom-search="obi_cell_text_search"'), `${path.relative(Constants.HTML_TEMPLATE_DIR, file)}: ${th}`);
+        for (const attribute of ['data-filter-custom-search="obi_cell_text_search"', 'data-sorter="obi_cell_text_sort"'])
+          assert.ok(th.includes(attribute), `${path.relative(Constants.HTML_TEMPLATE_DIR, file)}: ${th}`);
       }
     }
     assert.ok(columns >= 4, 'the source filter table and source infos pages have text filters');

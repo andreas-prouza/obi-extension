@@ -93,14 +93,6 @@ export function branch_args(branch: string | undefined): string[] {
 }
 
 
-/** Status bar text: `#337 → #aa_337, #bb_337` or `main libraries` */
-export function context_label(context: BuildContext): { ticket?: string; libs: string } {
-  if (context.mode === 'branch')
-    return { ticket: context.ticket ?? undefined, libs: context.libs.join(', ') };
-  return { libs: '' };
-}
-
-
 export interface GuardInput {
   /** [i-releaser] main-branch of deployment.toml; empty: rule D1 is off */
   main_branch: string;

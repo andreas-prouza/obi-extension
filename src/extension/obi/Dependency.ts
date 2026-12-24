@@ -36,7 +36,7 @@ export class DependencyList {
     DependencyList.loadPromise = (async () => {
       try {
         const config = AppConfig.get_app_config();
-        DependencyList.dependency_list = DirTool.get_json(path.join(Workspace.get_workspace(), config.general['dependency-list'])) || {};
+        DependencyList.dependency_list = DirTool.get_json<Dependencies>(path.join(Workspace.get_workspace(), config.general['dependency-list'])) || {};
       } catch (error) {
         logger.error(`Error loading dependency list: ${error}`);
         DependencyList.dependency_list = {};
@@ -57,7 +57,7 @@ export class DependencyList {
   public static get_dependencies_now(): Dependencies {
     if (!DependencyList.dependency_list) {
       try {
-        DependencyList.dependency_list = DirTool.get_json(path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['dependency-list'])) || {};
+        DependencyList.dependency_list = DirTool.get_json<Dependencies>(path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['dependency-list'])) || {};
       }
       catch (error) {
         logger.warn(`Dependency list not readable: ${error}`);
@@ -69,63 +69,55 @@ export class DependencyList {
 
 
 
-  public static save_dependency_list(dependency_list: Dependencies): void {
+  private static file(): string {
+    return path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['dependency-list']);
+  }
 
-    const config = AppConfig.get_app_config();
-    DirTool.update_json(path.join(Workspace.get_workspace(), config.general['dependency-list']), dependency_list);
+
+  /**
+   * Every change of dependency.json goes through here: `change` gets its current content, not the cache, which the file watcher reloads with a delay
+   * (e.g. after a git pull). It changes that list and returns whether there is something to save. The cache follows
+   * only after the file was written, so a failed save (it throws) leaves both as they were.
+   */
+  public static change(change: (dependency_list: Dependencies) => boolean): void {
+
+    const content = DirTool.read_json_strict<Dependencies>(DependencyList.file());
+    // An empty file and [] (created by old versions) are an empty list
+    const dependency_list: Dependencies = content && !Array.isArray(content) ? content : {};
+
+    if (change(dependency_list))
+      DirTool.update_json(DependencyList.file(), dependency_list);
     DependencyList.dependency_list = dependency_list;
   }
 
 
-
-  
-  public static async add_dependency(source: string, type: number, new_source: string): Promise<void> {
-
-    let dependency_list: Dependencies = await DependencyList.get_dependencies();
-
-    // Add dependency to current source
-    if (type == 1) {
-      if (!dependency_list[source])
-        dependency_list[source] = [];
-      dependency_list[source].push(new_source);
-    }
-
-    // Add current source as dependency to other source
-    if (type == 2) {
-      if (!dependency_list[new_source])
-        dependency_list[new_source] = [];
-      dependency_list[new_source].push(source);
-    }
-
-    DependencyList.save_dependency_list(dependency_list);
+  /** The entry a row of the dependency editor stands for. Type 1: `other` is a dependency of `source`; 2: the other way round */
+  private static entry(source: string, type: number, other: string): { key: string; value: string } {
+    return type == 1 ? { key: source, value: other } : { key: other, value: source };
   }
 
 
+  /** Not written if the dependency is already listed */
+  public static async add_dependency(source: string, type: number, new_source: string): Promise<void> {
+    const { key, value } = DependencyList.entry(source, type, new_source);
+    DependencyList.change(dependency_list => {
+      if (dependency_list[key]?.includes(value))
+        return false;
+      dependency_list[key] = [...dependency_list[key] ?? [], value];
+      return true;
+    });
+  }
 
+
+  /** Not written if the dependency isn't listed */
   public static async delete_dependency(source: string, type: number, new_source: string): Promise<void> {
-    let dependency_list: Dependencies = await DependencyList.get_dependencies();
-
-    let key: string|undefined = undefined;
-    let value: string|undefined = undefined;
-
-    if (type == 1) {
-      key = source;
-      value = new_source;
-    }
-
-    if (type == 2) {
-      key = new_source;
-      value = source;
-    }
-
-    if (key && value && dependency_list[key]) {
-      const i = dependency_list[key].indexOf(value);
-      if (i > -1) {
-        dependency_list[key].splice(i, 1);
-      }
-    }
-
-    DependencyList.save_dependency_list(dependency_list);
+    const { key, value } = DependencyList.entry(source, type, new_source);
+    DependencyList.change(dependency_list => {
+      if (!dependency_list[key]?.includes(value))
+        return false;
+      dependency_list[key] = dependency_list[key].filter(dependency => dependency !== value);
+      return true;
+    });
   }
 
 
@@ -138,51 +130,39 @@ export class DependencyList {
 
   /** A deleted source: its own entry and every reference to it are removed. Not written if it isn't in the list. */
   public static async remove_source(source: string): Promise<void> {
-    const dependency_list: Dependencies = await DependencyList.get_dependencies();
-    let changed = false;
-    const updated: Dependencies = {};
-    for (const [next_source, dependencies] of Object.entries(dependency_list)) {
-      if (next_source === source) {
+    DependencyList.change(dependency_list => {
+      let changed = source in dependency_list;
+      delete dependency_list[source];
+      for (const [key, dependencies] of Object.entries(dependency_list)) {
+        if (!dependencies.includes(source))
+          continue;
+        dependency_list[key] = dependencies.filter(dependency => dependency !== source);
         changed = true;
-        continue;
       }
-      const remaining = dependencies.filter(dependency => dependency !== source);
-      changed ||= remaining.length !== dependencies.length;
-      updated[next_source] = remaining;
-    }
-    if (changed)
-      DependencyList.save_dependency_list(updated);
+      return changed;
+    });
   }
 
 
-  public static async rename_source(old_source: string, new_source: string): Promise<void> {
-    if (old_source === new_source) {
-      return;
-    }
+  /**
+   * Renamed sources (old → new name): their own entries (merged with an existing one of the new name) and every
+   * reference to them. The order is kept. Written once for all of them; not written if none is in the list.
+   */
+  public static async rename_sources(names: ReadonlyMap<string, string>): Promise<void> {
+    const renamed = (name: string) => names.get(name) ?? name;
 
-    // The file, not the cache: the file watcher reloads it with a delay, and a stale cache would be written back
-    await DependencyList.load_dependencies();
-    const dependency_list: Dependencies = await DependencyList.get_dependencies();
-    const updated_dependency_list: Dependencies = {};
+    DependencyList.change(dependency_list => {
+      const entries = Object.entries(dependency_list);
+      if (!entries.some(([source, dependencies]) => [source, ...dependencies].some(name => renamed(name) !== name)))
+        return false;
 
-    for (const [source, dependencies] of Object.entries(dependency_list)) {
-      const next_source = source === old_source ? new_source : source;
-      const next_dependencies = dependencies.map((dep) => dep === old_source ? new_source : dep);
-
-      if (!updated_dependency_list[next_source]) {
-        updated_dependency_list[next_source] = [];
+      const updated: Dependencies = {};
+      for (const [source, dependencies] of entries) {
+        updated[renamed(source)] = [...new Set([...updated[renamed(source)] ?? [], ...dependencies.map(renamed)])];
+        delete dependency_list[source];
       }
-      updated_dependency_list[next_source].push(...next_dependencies);
-    }
-
-    for (const source of Object.keys(updated_dependency_list)) {
-      updated_dependency_list[source] = Array.from(new Set(updated_dependency_list[source]));
-    }
-
-    DependencyList.save_dependency_list(updated_dependency_list);
+      Object.assign(dependency_list, updated);
+      return true;
+    });
   }
-
-
-
-
 }

@@ -98,7 +98,7 @@ export class CompileDiagnostics {
 
       const shown = CompileDiagnostics.shown;
       if (!shown) {
-        const compile_list = DirTool.get_json(path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['compile-list']), false);
+        const compile_list = DirTool.get_json<CompileListLike>(path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['compile-list']), false);
         CompileDiagnostics.load_for_compile_list(compile_list, CompileDiagnostics.evfevent_root());
         return;
       }
@@ -198,6 +198,18 @@ export class CompileDiagnostics {
     const result: [vscode.Uri, readonly vscode.Diagnostic[]][] = [];
     CompileDiagnostics.collection?.forEach((uri, diagnostics) => { result.push([uri, diagnostics]); });
     return result;
+  }
+
+
+  /** Number of messages per file that are hidden with Filter diagnostics; only files with hidden ones */
+  public static hidden_counts(): Map<string, number> {
+    const kinds = ExtensionSettings.diagnostics_shown();
+    const hidden = new Map<string, number>();
+    // As in show(): in a copybook of several sources, the messages of the last one count
+    for (const messages of CompileDiagnostics.by_source.values())
+      for (const [file, list] of messages)
+        hidden.set(file, list.filter(message => !kinds.has(message.level)).length);
+    return new Map([...hidden].filter(([, count]) => count > 0));
   }
 
 

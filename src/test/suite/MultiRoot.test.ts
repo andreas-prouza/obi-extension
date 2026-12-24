@@ -5,7 +5,8 @@ import * as path from 'path';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { ProjectState } from '../../extension/ProjectState';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { LocalObi } from '../../extension/obi/LocalObi';
+import { ProjectSetup } from '../../extension/obi/ProjectSetup';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { Constants } from '../../shared/Constants';
@@ -46,7 +47,7 @@ suite('Multi-root workspaces', () => {
 
     assert.strictEqual(Workspace.get_workspace(), project.uri.fsPath);
     assert.strictEqual(Workspace.get_workspace_uri().fsPath, project.uri.fsPath);
-    assert.strictEqual(OBITools.contains_obi_project(), true);
+    assert.strictEqual(Workspace.contains_obi_project(), true);
   });
 
 
@@ -55,7 +56,7 @@ suite('Multi-root workspaces', () => {
     open(first, folder('second', false));
 
     assert.strictEqual(Workspace.get_workspace(), first.uri.fsPath);
-    assert.strictEqual(OBITools.contains_obi_project(), false);
+    assert.strictEqual(Workspace.contains_obi_project(), false);
   });
 
 
@@ -64,8 +65,8 @@ suite('Multi-root workspaces', () => {
     open(first, folder('second', true));
     assert.strictEqual(Workspace.get_workspace(), first.uri.fsPath);
 
-    sinon.stub(OBITools, 'self_check');
-    sinon.stub(OBITools, 'without_local_obi').returns(true);
+    sinon.stub(ProjectSetup, 'self_check');
+    sinon.stub(LocalObi, 'without_local_obi').returns(true);
     sinon.stub(AppConfig, 'get_app_config').returns({ attributes_missing: () => false } as unknown as AppConfig);
     sinon.stub(vscode.commands, 'executeCommand').resolves(undefined);
     const info = sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);

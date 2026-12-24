@@ -8,7 +8,7 @@ import { show_log } from './utilities/Logger';
 import { LastBuild, StatusState, render_status, summarize_build } from './utilities/StatusText';
 import { ExtensionSettings } from './utilities/ExtensionSettings';
 import { BranchBuild } from './obi/BranchBuild';
-import { OBITools } from './utilities/OBITools';
+import { BuildListFile } from './obi/BuildListFile';
 import { branch_mismatch, build_context_of } from '../shared/BranchBuild';
 
 
@@ -133,7 +133,7 @@ export class StatusBar {
   private static branch_build_state(): StatusState['branch_build'] {
     if (!BranchBuild.is_active())
       return undefined;
-    const context = build_context_of(OBITools.get_compile_list(Workspace.get_workspace_uri()));
+    const context = build_context_of(BuildListFile.get_compile_list(Workspace.get_workspace_uri()));
     if (!context)
       return { mode: 'none', libs: [] };
     return { mode: context.mode, ticket: context.ticket ?? undefined, libs: context.libs, created_on_other_branch: branch_mismatch(context, BranchBuild.current_branch()) };

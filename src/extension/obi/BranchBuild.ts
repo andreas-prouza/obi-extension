@@ -4,7 +4,7 @@ import * as path from 'path';
 import { BranchBuildConfig } from '../config/BranchBuildConfig';
 import { AppConfig } from '../config/AppConfig';
 import { GitInfo } from '../utilities/GitInfo';
-import { OBITools } from '../utilities/OBITools';
+import { LocalObi } from './LocalObi';
 import { SSH_Tasks } from '../utilities/SSH_Tasks';
 import { Workspace } from '../utilities/Workspace';
 import { DirTool } from '../utilities/DirTool';
@@ -45,7 +45,7 @@ export class BranchBuild {
 
   /** OBI_BACKEND_VERSION of the local OBI; undefined if it can't be read */
   public static local_backend_version(): number | undefined {
-    const dir = OBITools.get_local_obi_dir();
+    const dir = LocalObi.get_local_obi_dir();
     if (!dir)
       return undefined;
     try {
@@ -71,7 +71,7 @@ export class BranchBuild {
   public static check_local_backend(): void {
     if (!BranchBuild.is_active())
       return;
-    if (OBITools.without_local_obi() || !AppConfig.get_app_config().general['local-obi-dir'])
+    if (LocalObi.without_local_obi() || !AppConfig.get_app_config().general['local-obi-dir'])
       throw new BranchBuildRefusal(vscode.l10n.t('Branch builds need the local OBI (local-obi-dir). Without it, the build would go into the main libraries.'));
     const version = BranchBuild.local_backend_version();
     if (version !== undefined && version < BRANCH_BUILD_BACKEND_VERSION)
@@ -80,7 +80,7 @@ export class BranchBuild {
 
 
   public static local_too_old_text(): string {
-    return vscode.l10n.t('The local OBI is too old for branch builds. Update it in {0} (e.g. git pull).', OBITools.get_local_obi_dir() ?? '');
+    return vscode.l10n.t('The local OBI is too old for branch builds. Update it in {0} (e.g. git pull).', LocalObi.get_local_obi_dir() ?? '');
   }
 
 

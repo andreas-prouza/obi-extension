@@ -5,8 +5,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { NodeSSH } from 'node-ssh';
 import { SSH_Tasks } from '../../extension/utilities/SSH_Tasks';
-import { OBICommands } from '../../extension/obi/OBICommands';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { AppConfig } from '../../extension/config/AppConfig';
@@ -95,10 +95,10 @@ suite('Transfers report failures', () => {
   test('if compile-list.json cannot be downloaded, neither history nor object-builds.json are written', async () => {
     sinon.stub(SSH_Tasks, 'getRemoteFile').rejects(new Error('No such file'));
     const get_dir = sinon.stub(SSH_Tasks, 'download_build_results').resolves([]);
-    const write_compile_list = sinon.spy(OBITools, 'write_compile_list');
+    const write_compile_list = sinon.spy(BuildListFile, 'write_compile_list');
     const update_json = sinon.spy(DirTool, 'update_json');
 
-    await assert.rejects(() => OBICommands.get_remote_build_output(), /Build results could not be downloaded/);
+    await assert.rejects(() => RemoteBuild.get_remote_build_output(), /Build results could not be downloaded/);
     assert.ok(get_dir.notCalled);
     assert.ok(write_compile_list.notCalled);
     assert.ok(update_json.notCalled);
@@ -153,7 +153,7 @@ suite('Transfers report failures', () => {
     sinon.stub(NodeSSH.prototype, 'execCommand').resolves({ code: 0, stdout: '/home/MAX', stderr: '', signal: null });
     const put_files = sinon.stub(NodeSSH.prototype, 'putFiles').resolves();
 
-    await OBICommands.transfer_build_list({ report: () => undefined });
+    await RemoteBuild.transfer_build_list({ report: () => undefined });
 
     const uploaded = put_files.getCalls().flatMap(call => call.args[0].map((file: { remote: string }) => file.remote));
     assert.ok(uploaded.some(remote => remote.endsWith('/.obi/tmp/changed-object-list.json')), uploaded.join(', '));
@@ -176,7 +176,7 @@ suite('Transfers report failures', () => {
     };
     sinon.stub(NodeSSH.prototype, 'requestSFTP').resolves(sftp as never);
 
-    await OBICommands.transfer_build_list({ report: () => undefined });
+    await RemoteBuild.transfer_build_list({ report: () => undefined });
 
     assert.strictEqual(written.length, 1);
     assert.ok(written[0].remote.endsWith('/.obi/build-output/compile-list.json'), written[0].remote);

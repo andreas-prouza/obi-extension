@@ -4,6 +4,7 @@ import * as path from 'path';
 import { mergeSourcesIntoCompileList, resetDependentStatuses } from '../../extension/obi/compile_list/modules/add_sources';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { AppConfig } from '../../extension/config/AppConfig';
+import { CompileList, CompileSource } from '../../shared/CompileList';
 import { reset_workspace } from './workspace_fixture';
 
 
@@ -12,10 +13,7 @@ const B = 'prouzalib/qrpglesrc/b.rpgle.pgm';
 const C = 'prouzalib/qrpglesrc/c.rpgle.pgm';
 const D = 'prouzalib/qrpglesrc/d.rpgle.pgm';
 
-interface Source { source: string; status?: string; cmds: { cmd: string; status: string }[] }
-interface CompileList { compiles: { level: number; sources: Source[] }[] }
-
-const source = (name: string, status?: string): Source => ({ source: name, status, cmds: [{ cmd: `old ${name}`, status: status === 'success' ? 'success' : 'new' }] });
+const source = (name: string, status?: string): CompileSource => ({ source: name, status, cmds: [{ cmd: `old ${name}`, status: status === 'success' ? 'success' : 'new' }] });
 const levels = (list: CompileList) => list.compiles.map(level => [level.level, level.sources.map(item => item.source)]);
 const entry = (list: CompileList, name: string) => list.compiles.flatMap(level => level.sources).find(item => item.source === name);
 

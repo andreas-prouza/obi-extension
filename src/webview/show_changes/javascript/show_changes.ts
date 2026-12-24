@@ -4,13 +4,13 @@ import { typed_post } from "../../tools/javascript/post";
 import { keep_ui_state } from "../../tools/javascript/ui_state";
 import type { BuildSummaryRequest } from "../../../shared/messages/BuildSummaryMessages";
 // Expose showAlert to the global scope for inline HTML handlers
-(window as any).showAlert = showAlert;
+window.showAlert = showAlert;
 
 
 
 const vscode = acquireVsCodeApi();
 // Custom build summary templates post save_custom_data with window.vscode
-(window as any).vscode = vscode;
+window.vscode = vscode;
 const post = typed_post<BuildSummaryRequest>(vscode);
 
 let loaded: boolean = false;

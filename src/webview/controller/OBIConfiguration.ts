@@ -4,12 +4,14 @@ import { Disposable, Webview, WebviewPanel, window, Uri, ViewColumn } from "vsco
 import { getUri } from "../../extension/utilities/getUri";
 import { DirTool } from '../../extension/utilities/DirTool';
 import { Constants } from '../../shared/Constants';
+import { LocalObi } from '../../extension/obi/LocalObi';
 import { OBITools } from '../../extension/utilities/OBITools';
-import { AppConfig, ConfigCompileSettings, SourceConfigList } from '../../extension/config/AppConfig';
+import { AppConfig, ConfigConnection, SourceConfigList } from '../../extension/config/AppConfig';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { OBISourceConfiguration } from './OBISourceConfiguration';
 import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { ExtendedSourceProcessing, ExtendedSourceProcessingList, Step } from '../../extension/config/EspConfig';
+import { EspRule } from '../../shared/BuildConfig';
 import { CONFIGURATION_REQUESTS, ConfigurationRequest } from '../../shared/messages/ConfigurationMessages';
 import { is_plain_object, parse_message } from '../../shared/messages/MessageGuard';
 import { logger } from '../../extension/utilities/Logger';
@@ -26,7 +28,8 @@ import { with_obi_icon } from '../PanelIcon';
 /** Tables of app-config.toml whose values the user config can override */
 const APP_CONFIG_TABLES = ['connection', 'general', 'global'];
 
-
+/** What the page sends when saving: only the values of its fields */
+type ConfigChanges = Omit<Partial<AppConfig>, 'connection'> & { connection?: Partial<ConfigConnection>; 'branch-build'?: unknown };
 
 
 export class OBIConfiguration {
@@ -99,7 +102,7 @@ export class OBIConfiguration {
     const user = config.connection['ssh-user'];
     const current_profile = Workspace.get_current_profile() || 'default';
 
-    const error_text = OBITools.check_local_obi();
+    const error_text = LocalObi.check_local_obi();
 
     const pwd = await context.secrets.get(`obi|${current_profile}|${host}|${user}`);
 
@@ -169,11 +172,37 @@ export class OBIConfiguration {
       OBIConfiguration.handle_message(message);
     }
     catch (e) {
-      // The page sends "reload" after a change, except after these: a failure must not affect the next save
-      if (OBIConfiguration.currentPanel && message.command !== 'add_source_config' && message.command !== 'delete_source_config')
+      if (OBIConfiguration.currentPanel)
         OBIConfiguration.currentPanel._save_state = 'failed';
       DirTool.show_save_error(e);
     }
+  }
+
+
+  /**
+   * Adding or deleting an entry. The page saves its unsaved changes first; if that failed, the change is skipped:
+   * the page keeps its input, and its next save would overwrite an entry it doesn't show.
+   */
+  private static is_page_change(message: ConfigurationRequest): boolean {
+    return /^(add|delete)_/.test(message.command);
+  }
+
+
+  /** The page is shown with the content of the files. After a failed save it keeps what was entered, so it can be saved again. */
+  private static show_saved(): void {
+    const page = OBIConfiguration.currentPanel;
+    if (page?._save_state === 'failed')
+      page._save_state = undefined;
+    else
+      OBIConfiguration.update();
+  }
+
+
+  /** "Saved" in the header bar. Save writes several files: only if none of them failed. */
+  private static mark_saved(): void {
+    const page = OBIConfiguration.currentPanel;
+    if (page && page._save_state !== 'failed')
+      page._save_state = 'saved';
   }
 
 
@@ -195,6 +224,12 @@ export class OBIConfiguration {
 
     OBIConfiguration.save_ui_state(OBIConfiguration._context, message.panel, message.panel_tab);
 
+    if (OBIConfiguration.is_page_change(message) && OBIConfiguration.currentPanel?._save_state === 'failed') {
+      if (message.command === 'delete_ssh_password')
+        OBIConfiguration.show_saved();   // no reload follows
+      return;
+    }
+
     switch (message.command) {
 
       case "save_config":
@@ -213,7 +248,7 @@ export class OBIConfiguration {
         break;
 
       case "delete_ssh_password":
-        OBIConfiguration._context.secrets.delete(OBIConfiguration.get_password_key()).then(() => OBIConfiguration.update());
+        OBIConfiguration._context.secrets.delete(OBIConfiguration.get_password_key()).then(() => OBIConfiguration.show_saved());
         break;
 
       case "add_language_attribute": {
@@ -225,49 +260,10 @@ export class OBIConfiguration {
         break;
       }
 
-      case "add_language_settings": {
-        const config = OBIConfiguration.config_of(message.user_project, workspaceUri);
-        if (config.global.settings && config.global.settings.language)
-          config.global.settings.language[message.language] = new ConfigCompileSettings();
-
-        OBIConfiguration.save_config(message.user_project == 'user', workspaceUri, config);
-        break;
-      }
-
-      case "add_global_variable": {
-        const config = OBIConfiguration.config_of(message.user_project, workspaceUri);
-        if (!config.global.variables)
-          config.global.variables = {};
-        config.global.variables[message.key] = message.type == 'list' ? message.value.split(/\r?\n/) : message.value;
-        OBIConfiguration.save_config(message.user_project == 'user', workspaceUri, config);
-        break;
-      }
-
       case "delete_global_variable": {
         const config = OBIConfiguration.config_of(message.user_project, workspaceUri);
         if (config.global.variables)
           delete config.global.variables[message.key];
-        OBIConfiguration.save_config(message.user_project == 'user', workspaceUri, config);
-        break;
-      }
-
-      case "add_global_cmd": {
-        const config = OBIConfiguration.config_of(message.user_project, workspaceUri);
-        config.global.cmds = { ...config.global.cmds, [message.key]: message.value };
-        OBIConfiguration.save_config(message.user_project == 'user', workspaceUri, config);
-        break;
-      }
-
-      case "add_compile_cmd": {
-        const config = OBIConfiguration.config_of(message.user_project, workspaceUri);
-        config.global['compile-cmds'] = { ...config.global['compile-cmds'], [message.key]: message.value };
-        OBIConfiguration.save_config(message.user_project == 'user', workspaceUri, config);
-        break;
-      }
-
-      case "add_global_step": {
-        const config = OBIConfiguration.config_of(message.user_project, workspaceUri);
-        config.global.steps = { ...config.global.steps, [message.key]: message.value.split('\n') };
         OBIConfiguration.save_config(message.user_project == 'user', workspaceUri, config);
         break;
       }
@@ -302,23 +298,12 @@ export class OBIConfiguration {
 
       case "delete_source_config":
         OBIConfiguration.delete_source_config(message.source);
-        OBIConfiguration.update();
+        OBIConfiguration.mark_saved();
         break;
 
-      case "add_source_config":
-        OBIConfiguration.add_source_config(message.source);
-        OBIConfiguration.update();
+      case "reload":
+        OBIConfiguration.show_saved();
         break;
-
-      case "reload": {
-        // After a failed save the page keeps what was entered, so it can be saved again
-        const page = OBIConfiguration.currentPanel;
-        if (page?._save_state === 'failed')
-          page._save_state = undefined;
-        else
-          OBIConfiguration.update();
-        break;
-      }
 
       case "add_esp_block": {
         const esp_block = new ExtendedSourceProcessing();
@@ -326,7 +311,7 @@ export class OBIConfiguration {
         esp_block.steps = [{add_default_steps: true, properties: {"TARGET_LIB": "PROUZALIB", "JOB_CCSID": "1141"}}];
         const esp_config = new ExtendedSourceProcessingList(message.user_project == 'user');
         esp_config.add_new_esp_block(esp_block);
-        OBIConfiguration.update();
+        OBIConfiguration.mark_saved();
         break;
       }
 
@@ -334,7 +319,7 @@ export class OBIConfiguration {
         const esp_config = new ExtendedSourceProcessingList(message.user_project == 'user');
         esp_config.extended_source_processing.splice(message.index, 1);
         esp_config.save_to_file();
-        OBIConfiguration.update();
+        OBIConfiguration.mark_saved();
         break;
       }
 
@@ -342,7 +327,7 @@ export class OBIConfiguration {
         const esp_config = new ExtendedSourceProcessingList(message.user_project == 'user');
         esp_config.extended_source_processing[message.esp_index]?.steps.splice(message.step_index, 1);
         esp_config.save_to_file();
-        OBIConfiguration.update();
+        OBIConfiguration.mark_saved();
         break;
       }
 
@@ -350,12 +335,12 @@ export class OBIConfiguration {
         const esp_config = new ExtendedSourceProcessingList(message.user_project == 'user');
         esp_config.extended_source_processing[message.index]?.steps.push(new Step());
         esp_config.save_to_file();
-        OBIConfiguration.update();
+        OBIConfiguration.mark_saved();
         break;
       }
 
       case "save_esp": {
-        const esp_config = new ExtendedSourceProcessingList(message.user_project == 'user', message.data);
+        const esp_config = new ExtendedSourceProcessingList(message.user_project == 'user', message.data as EspRule[]);
         esp_config.save_to_file();
         break;
       }
@@ -406,16 +391,6 @@ export class OBIConfiguration {
 
 
 
-  private static add_source_config(source: string) {
-    const file = path.join(Workspace.get_workspace(), Constants.OBI_SOURCE_CONFIG_FILE);
-    const source_configs: SourceConfigList = DirTool.read_toml_strict<SourceConfigList>(file) ?? {};
-    source_configs[source] = {"source-cmds": {}, settings: {}, steps: []};
-    DirTool.update_toml(file, source_configs);
-  }
-
-
-
-
   private static delete_source_config(source: string) {
     const file = path.join(Workspace.get_workspace(), Constants.OBI_SOURCE_CONFIG_FILE);
     const source_configs: SourceConfigList = DirTool.read_toml_strict<SourceConfigList>(file) ?? {};
@@ -430,7 +405,7 @@ export class OBIConfiguration {
    * `unset` (user config only): paths like 'general|source-dir' of values that are removed from the file,
    * so the project value applies again.
    */
-  public static save_config(isUser: boolean, workspaceUri: Uri, data: any, unset: string[] = []) {
+  public static save_config(isUser: boolean, workspaceUri: Uri, data: ConfigChanges, unset: string[] = []) {
 
     // App config
     let toml_file = path.join(workspaceUri.fsPath, Constants.OBI_APP_CONFIG_FILE);
@@ -453,17 +428,16 @@ export class OBIConfiguration {
     if (typeof data['connection'] === 'object' && data['connection'] !== null && !Array.isArray(data['connection'])) {
       Object.assign(new_config.connection, data['connection']);
     }
-    const mergeRecursive = (target: any, source: any) => {
+    const mergeRecursive = (target: Record<string, unknown>, source: Record<string, unknown>) => {
       for (const key in source) {
       // TOML tables from smol-toml have no prototype, so call hasOwnProperty via Object.prototype
       if (Object.prototype.hasOwnProperty.call(source, key) && !['__proto__', 'constructor', 'prototype'].includes(key)) {
-        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-        if (!target[key]) {
-          Object.assign(target, { [key]: {} });
-        }
-        mergeRecursive(target[key], source[key]);
+        const value = source[key];
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          target[key] ||= {};
+          mergeRecursive(target[key] as Record<string, unknown>, value as Record<string, unknown>);
         } else {
-        Object.assign(target, { [key]: source[key] });
+          target[key] = value;
         }
       }
       }
@@ -475,7 +449,7 @@ export class OBIConfiguration {
     }
     if ('global' in data && typeof data.global === 'object' && data.global !== null) {
       delete new_config.global.variables;
-      mergeRecursive(new_config.global, data.global);
+      mergeRecursive(new_config.global as unknown as Record<string, unknown>, data.global as unknown as Record<string, unknown>);
       //new_config['global'] = data['global'];
     }
     if (data['global'] && data['global']['variables'])
@@ -498,15 +472,12 @@ export class OBIConfiguration {
 
     DirTool.update_toml(toml_file, new_config);
     AppConfig.reset();
-    // Save writes both files: "Saved" only if none of them failed
-    const page = OBIConfiguration.currentPanel;
-    if (page && page._save_state !== 'failed')
-      page._save_state = 'saved';
+    OBIConfiguration.mark_saved();
 
     // A configuration that became valid shows the OBI views, without reloading the window
     ProjectState.update().catch((e: unknown) => show_error(vscode.l10n.t('OBI could not be started'), e));
 
-    OBITools.check_local_obi();
+    LocalObi.check_local_obi();
 }
   
 

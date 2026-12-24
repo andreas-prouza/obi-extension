@@ -5,12 +5,12 @@ Findings from a code review of v1.3.3 (2026-10-22): tests, build, CI, dependenci
 Severity: 🔴 high · 🟠 medium · 🟡 low. See [README.md](README.md) for how this list is maintained.
 
 Already tracked elsewhere and not repeated here:
-* Strict TypeScript / `any` → [features/strict-typescript.md](../features/strict-typescript.md)
+* Strict TypeScript / `any` → [features/done/strict-typescript.md](../features/done/strict-typescript.md)
 * `catch (e: any)` → [features/typed-error-handling.md](../features/done/typed-error-handling.md)
-* Large multi-responsibility files → [features/split-god-object-files.md](../features/split-god-object-files.md)
+* Large multi-responsibility files → [features/done/split-god-object-files.md](../features/done/split-god-object-files.md)
 * Missing tests for dependencies, merging, paths and SSH → [features/test-coverage.md](../features/done/test-coverage.md)
 * `console.log` → [features/replace-console-log-with-logger.md](../features/done/replace-console-log-with-logger.md)
-* Command ID prefix → [features/command-id-naming-convention.md](../features/command-id-naming-convention.md)
+* Command ID prefix → [features/command-id-naming-convention.md](../features/done/command-id-naming-convention.md)
 
 
 ## M1. 🔴 `npm test` cannot run
@@ -26,7 +26,7 @@ Already tracked elsewhere and not repeated here:
 * **Proposal:**
   * Add `mocha` + `@types/mocha` and fix the 4 compile errors.
   * Keep only one runner.
-  * Let `pretest` run only the type check. Make lint a separate CI step that starts with the current error count as a baseline (or downgrades `no-explicit-any` to a warning until [strict-typescript.md](../features/strict-typescript.md) is done).
+  * Let `pretest` run only the type check. Make lint a separate CI step that starts with the current error count as a baseline (or downgrades `no-explicit-any` to a warning until [strict-typescript.md](../features/done/strict-typescript.md) is done).
 
 
 ## M2. 🟠 Compiling the tests overwrites the extension bundle
@@ -84,13 +84,13 @@ Already tracked elsewhere and not repeated here:
 * **Current:**
   * Almost all logic lives in classes with only static members that hold mutable global state.
   * `shared/` imports from `extension/` and `webview/`, and utilities call UI code (`Workspace.change_profile` → `OBIConfiguration.update()`).
-  * Naming mixes `snake_case` and `camelCase` (`get_app_config` vs. `getBuildOrder`).
+  * Naming mixes `snake_case` and `camelCase` (`get_app_config` vs. `getBuildPlan`).
   * The folder `asserts` is presumably meant to be `assets`.
 * **Proposal:**
   * Define a dependency direction (`shared` ← `extension` ← `webview`).
   * Replace UI calls from utilities with events (`vscode.EventEmitter`, e.g. `onDidChangeProfile`).
   * Document one naming convention in [CLAUDE.md](../../CLAUDE.md).
-  * Pairs with [split-god-object-files.md](../features/split-god-object-files.md).
+  * Pairs with [split-god-object-files.md](../features/done/split-god-object-files.md).
 
 
 ## M8. 🟡 Hard-coded list of removable command parameters

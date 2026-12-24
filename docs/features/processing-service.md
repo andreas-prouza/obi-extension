@@ -9,7 +9,7 @@ Related: [remote-build-output-and-cancel.md](done/remote-build-output-and-cancel
 
 # Current situation
 
-* *Run build* runs `main.py -a run` on the IBM i through `SSH_Tasks.execute_streaming` ([OBICommands.ts `execute_remote_build`](../../src/extension/obi/OBICommands.ts)). The build is bound to that SSH session.
+* *Run build* runs `main.py -a run` on the IBM i through `SSH_Tasks.execute_streaming` ([RemoteBuild.ts `execute_remote_build`](../../src/extension/obi/RemoteBuild.ts)). The build is bound to that SSH session.
 * If the session ends (network, VS Code closed or reloaded, laptop goes to sleep), the extension loses the build: no progress, no download of the results, no way to reconnect. The build may be stopped with the session.
 * Progress is the elapsed time and the last output line. Per-source progress was left as follow-up in [remote-build-output-and-cancel.md §3](done/remote-build-output-and-cancel.md#3-per-source-progress-needs-the-python-obi), because the backend had no machine-readable progress.
 * Compile messages (Problems view), joblogs and spool output only arrive after the whole build.
@@ -77,7 +77,7 @@ The processing service runs the build independent of the SSH session. One servic
 | `cancelled` | `BuildOutput.finished('cancelled')`, `StatusBar.show_cancelled()`, no error message |
 | `failed` | Error "The build on the IBM i failed: {error}" with *Show output*; results are downloaded anyway (partial) |
 
-`OBICommands.do_rerun_build`, `run_build` and `run_single_build` all go through `run_build_process`, so they get the service without own changes.
+`OBICommands.do_rerun_build`, `run_build` and `run_single_build` all go through `RemoteBuild.run_build_process`, so they get the service without own changes.
 
 ## 3. Following a job (`JobFollower`)
 
@@ -216,7 +216,7 @@ Unchanged: without `local-obi-dir`, `create` still runs in the SSH session befor
 | `src/webview/jobs/JobsProvider.ts` | Jobs view, `obi-job:` documents | yes |
 
 Changes:
-* `OBICommands.run_build_process` / `execute_remote_build`: branch for the service
+* `RemoteBuild.run_build_process` / `execute_remote_build`: branch for the service
 * `SSH_Tasks.execute_capture(cmd)`: returns `{ code, stdout, stderr }` without throwing on an exit code
 * `StatusText` / `StatusBar`: progress
 * `extension.ts`: register the view and the document provider; reconnect check in `start_project_services`

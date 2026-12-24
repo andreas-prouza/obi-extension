@@ -7,15 +7,8 @@ import { Workspace } from '../../../utilities/Workspace';
 import { DirTool } from '../../../utilities/DirTool';
 import { logger } from '../../../utilities/Logger';
 import { Constants } from '../../../../shared/Constants';
-
-
-export function getBuildOrder(
-  dependencyDict: Record<string, string[]>,
-  targetList: string[] = [],
-  appConfig?: any
-): any {
-  return getBuildPlan(dependencyDict, targetList, appConfig).tree;
-}
+import { BuildConfig } from '../../../../shared/BuildConfig';
+import { CompileLevel, CompileList } from '../../../../shared/CompileList';
 
 
 /** Graph of dependency.json; dependents without source file are skipped */
@@ -29,12 +22,9 @@ export function create_dependency_graph(dependencyDict: Record<string, string[]>
 export function getBuildPlan(
   dependencyDict: Record<string, string[]>,
   targetList: string[] = [],
-  appConfig?: any
-): { tree: any; dependents: string[] } {
-  
-  if (!appConfig) {
-    appConfig = AppConfig.get_app_config();
-  }
+  appConfig: BuildConfig = AppConfig.get_app_config()
+): { tree: CompileList; dependents: string[] } {
+
   const ws = Workspace.get_workspace();
   const graph = create_dependency_graph(dependencyDict);
 
@@ -44,7 +34,7 @@ export function getBuildPlan(
   const levels = graph.build_levels(targetList);
   DirTool.write_json(path.join(ws, '.obi/tmp/objects_tree.json'), Object.fromEntries(levels.flatMap(level => level.sources).map(source => [source, dependencyDict[source] ?? []])));
 
-  let targetTree: { level: number; sources: { source: string; cmds: unknown[] }[] }[] =
+  let targetTree: CompileLevel[] =
     levels.map(level => ({ level: level.level, sources: level.sources.map(source => ({ source: source, cmds: [] })) }));
 
   // Optional, as in the OBI backend

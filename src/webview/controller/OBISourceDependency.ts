@@ -4,7 +4,6 @@ import { getUri } from "../../extension/utilities/getUri";
 import { DirTool } from '../../extension/utilities/DirTool';
 import { normalize_source_name } from '../../extension/utilities/SourcePath';
 import { logger } from '../../extension/utilities/Logger';
-import * as path from 'path';
 import { Constants } from '../../shared/Constants';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { AppConfig, SourceConfig, SourceConfigList } from '../../extension/config/AppConfig';
@@ -25,7 +24,6 @@ export class OBISourceDependency {
   public static currentPanel: OBISourceDependency | undefined;
   private readonly _panel: WebviewPanel;
   private _disposables: Disposable[] = [];
-  private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
   public static source: string;
 
@@ -57,7 +55,6 @@ export class OBISourceDependency {
    */
   public static async render(context: vscode.ExtensionContext, extensionUri: Uri, source_config: string) {
 
-    OBISourceDependency._context = context;
     OBISourceDependency._extensionUri = extensionUri;
     OBISourceDependency.source = normalize_source_name(source_config);
     if (OBISourceDependency.source !== source_config)
@@ -93,16 +90,16 @@ export class OBISourceDependency {
 
     const local_source_list: string[] = await LocalSourceList.get_source_list();
     const dependencies: Dependencies = await DependencyList.get_dependencies();
-    let dependencies_1: string[] = [];
-    let dependencies_2: string[] = [];
+    const dependencies_1: { source: string; file: string }[] = [];
+    const dependencies_2: { source: string; file: string }[] = [];
 
     for (const dep of dependencies[OBISourceDependency.source] || []) {
-      dependencies_1.push({"source": dep, "file": DirTool.get_encoded_source_URI(dep)} as any);
+      dependencies_1.push({"source": dep, "file": DirTool.get_encoded_source_URI(dep)});
     }
 
     for (const [source, deps] of Object.entries(dependencies)) {
       if (deps.includes(OBISourceDependency.source)) {
-        dependencies_2.push({"source": source, "file": DirTool.get_encoded_source_URI(source)} as any);
+        dependencies_2.push({"source": source, "file": DirTool.get_encoded_source_URI(source)});
       }
     }
     

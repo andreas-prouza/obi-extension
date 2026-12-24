@@ -1,6 +1,6 @@
 /**
- * What the build commands (OBICommands) need from the views in src/webview. extension.ts registers it, so
- * src/extension imports nothing from src/webview (layers, import cycles; check-repo.js). Until it is registered
+ * What the build commands (OBICommands, PreviewBuild, RemoteBuild) need from the views in src/webview. extension.ts
+ * registers it, so src/extension imports nothing from src/webview (layers, import cycles; check-repo.js). Until it is registered
  * (e.g. in tests, which use their own copy of the modules), nothing is shown.
  */
 export interface BuildViews {
@@ -20,4 +20,15 @@ export interface BuildViews {
   apply_history_retention(keep: string): Promise<unknown>;
   /** Selects a build in the build history view */
   reveal_history_build(history_dir_name: string): Promise<void>;
+}
+
+
+/** The views registered by extension.ts */
+export class RegisteredViews {
+
+  public static current: BuildViews | undefined;
+
+  public static register(views: BuildViews): void {
+    RegisteredViews.current = views;
+  }
 }

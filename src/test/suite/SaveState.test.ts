@@ -9,7 +9,7 @@ import { SourceListConfig } from '../../webview/source_list/SourceListConfig';
 import { SourceListProvider } from '../../webview/source_list/SourceListProvider';
 import { DeploymentConfig } from '../../webview/deployment/DeploymentConfig';
 import { ProjectState } from '../../extension/ProjectState';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { LocalObi } from '../../extension/obi/LocalObi';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { Constants } from '../../shared/Constants';
 import { reset_workspace } from './workspace_fixture';
@@ -64,7 +64,7 @@ suite('Config pages: "Saved" in the header bar', () => {
     info = sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
     error = sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
     sinon.stub(ProjectState, 'update').resolves();
-    sinon.stub(OBITools, 'check_local_obi').returns(undefined as never);
+    sinon.stub(LocalObi, 'check_local_obi').returns(undefined as never);
     sinon.stub(SourceListProvider, 'source_list_provider').value({ refresh: () => undefined });
   });
 
@@ -129,8 +129,9 @@ suite('Config pages: "Saved" in the header bar', () => {
     assert.strictEqual(save_errors().length, 2);
     assert.strictEqual(config.html, 'opened', 'not rendered again');
 
-    // Adding a source config fails too (no reload follows): the next save still shows "Saved"
-    config_page.onReceiveMessage({ command: 'add_source_config', source: 'lib/qrpglesrc/new.rpgle.pgm' });
+    // Deleting a source config fails too: the next save still shows "Saved"
+    config_page.onReceiveMessage({ command: 'delete_source_config', source: 'lib/qrpglesrc/new.rpgle.pgm' });
+    config_page.onReceiveMessage({ command: 'reload' });
     assert.strictEqual(save_errors().length, 3);
     sinon.assert.calledTwice(save_config);
     save_config.resetBehavior();

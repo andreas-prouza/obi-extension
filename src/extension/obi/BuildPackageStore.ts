@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
   BUILD_PACKAGE_DIR, BuildPackage, package_file_name, package_name_of_file, parse_build_package, serialize_build_package,
-  validate_package_name, with_source_renamed, with_sources, without_sources
+  validate_package_name, with_sources, with_sources_renamed, without_sources
 } from '../../shared/BuildPackage';
 import { get_error_message } from '../../shared/Errors';
 import { write_file_atomic } from '../utilities/AtomicFile';
@@ -170,7 +170,7 @@ export class BuildPackageStore {
   }
 
 
-  /** Removes a (deleted) source from all packages; like rename_source_everywhere for the result */
+  /** Removes a (deleted) source from all packages; like rename_sources_everywhere for the result */
   public remove_source_everywhere(source: string): { changed: string[]; errors: string[] } {
     const changed: string[] = [];
     const errors: string[] = [];
@@ -188,15 +188,15 @@ export class BuildPackageStore {
 
 
   /**
-   * Renames a source in all packages that contain it; the others are not written. Packages whose file can't be
+   * Renames sources (old → new name) in all packages that contain one of them; the others are not written. Packages whose file can't be
    * read are left unchanged and reported in `errors`.
    */
-  public rename_source_everywhere(old_source: string, new_source: string): { changed: string[]; errors: string[] } {
+  public rename_sources_everywhere(names: ReadonlyMap<string, string>): { changed: string[]; errors: string[] } {
     const changed: string[] = [];
     const errors: string[] = [];
     for (const name of this.names()) {
       try {
-        if (this.update(name, pkg => with_source_renamed(pkg, old_source, new_source)))
+        if (this.update(name, pkg => with_sources_renamed(pkg, names)))
           changed.push(name);
       }
       catch (e) {

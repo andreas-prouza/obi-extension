@@ -46,7 +46,7 @@ suite('Webview panels keep their place', () => {
 
 
   test('a new log panel opens where the previous one was', async () => {
-    sinon.stub(BuildSummary, 'get_compile_list').returns({ compiles: [{ level: 1, sources: [{ source: 'a', cmds: [{ joblog: 'LOG' }] }] }] });
+    sinon.stub(BuildSummary, 'get_compile_list').returns({ compiles: [{ level: 1, sources: [{ source: 'a', cmds: [{ cmd: 'CRTBNDRPG', joblog: 'LOG' }] }] }] });
     LogOutput.render(Workspace.get_workspace_uri(), 'joblog', 1, 'a', 0);
     LogOutput.currentPanel!['_panel'].reveal(vscode.ViewColumn.Two);
     await in_column(LogOutput.currentPanel!['_panel'], vscode.ViewColumn.Two);

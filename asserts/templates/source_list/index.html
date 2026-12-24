@@ -42,7 +42,7 @@
               {% if source_list|length > 0 %}
                   {% for key, value in source_list[0] %}
                     {% if key != 'path' %}
-                      <th data-field="{{ key }}" data-sortable="true" {% if key in ['status', 'source-lib', 'source-file'] %}data-filter-control="select"{% else %}data-filter-control="input" data-filter-custom-search="obi_cell_text_search"{% endif %}  data-filter-control-container="#filter">{{ global_stuff['get_text'](key) | safe }}</th>
+                      <th data-field="{{ key }}" data-sortable="true" {% if key in ['status', 'source-lib', 'source-file'] %}data-filter-control="select"{% else %}data-filter-control="input" data-filter-custom-search="obi_cell_text_search" data-sorter="obi_cell_text_sort"{% endif %}  data-filter-control-container="#filter">{{ global_stuff['get_text'](key) | safe }}</th>
                     {% endif %}
                   {% endfor %}
               {% endif %}

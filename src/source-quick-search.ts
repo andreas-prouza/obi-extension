@@ -6,7 +6,7 @@ import { ISourceInfos } from './shared/Source';
 
 
 export async function sourceQuickSearch() {
-    const quickPick: any = vscode.window.createQuickPick();
+    const quickPick = vscode.window.createQuickPick();
     quickPick.placeholder = 'Search for a source by name or description...';
     quickPick.matchOnDescription = true;
     const sourceInfoList: ISourceInfos = await LocalSourceList.get_source_info_list();
@@ -14,7 +14,7 @@ export async function sourceQuickSearch() {
         return { label: key, description: (value || {}).description || '' };
     });
 
-    quickPick.onDidChangeSelection((selection: any) => {
+    quickPick.onDidChangeSelection(selection => {
         if (selection[0]) {
             // With local-base-dir, like the other views
             const filePath = path.join(DirTool.get_local_source_dir(), selection[0].label);

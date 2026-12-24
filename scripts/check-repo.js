@@ -45,7 +45,7 @@ function check_command_registration() {
 
 
 // Layers (CLAUDE.md → Architecture): src/shared is pure code (no extension/, webview/, no runtime import of vscode),
-// src/extension imports nothing from src/webview (extension.ts wires them together, e.g. OBICommands.register_views)
+// src/extension imports nothing from src/webview (extension.ts wires them together, e.g. RegisteredViews.register)
 function check_layers() {
   const layer_of = file => path.relative(SRC, file).split(path.sep)[0];
   for (const file of ts_files(SRC)) {
@@ -241,7 +241,15 @@ function check_l10n() {
 }
 
 
+// Types generated from the JSON schemas are up to date (npm run generate:types)
+function check_generated_types() {
+  for (const file of require('./generate-types').outdated_types())
+    findings.push(`${file}: doesn't match its JSON schema, run npm run generate:types`);
+}
+
+
 check_command_registration();
+check_generated_types();
 check_templates();
 check_l10n();
 check_layers();

@@ -136,7 +136,7 @@ suite('Config cache and file watcher callbacks', () => {
 
 
   test('the watched globs: new build folders and history compile lists, no other history files', async function () {
-    this.timeout(15000);
+    this.timeout(30000);   // longer than all the waiting below, so a missing event is reported by its assertion
     const events: string[] = [];
     fs.mkdirSync(in_workspace(Constants.BUILD_HISTORY_DIR), { recursive: true });
     const watchers = HealthyWatchdog.WATCHED_FILES.map(glob => {

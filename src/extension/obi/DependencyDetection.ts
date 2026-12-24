@@ -250,23 +250,18 @@ export class DependencyDetection {
     const done = await OperationLock.run('Update dependencies', async () => {
       try {
         if (add.length > 0 || remove.length > 0) {
-          const file = path.join(Workspace.get_workspace(), AppConfig.get_app_config().general['dependency-list']);
-          const current: unknown = DirTool.file_exists(file) ? DirTool.read_json_strict(file) : {};
-          const updated: Dependencies = {};
-          for (const [key, list] of Object.entries(typeof current === 'object' && current !== null ? current : {}))
-            updated[key] = Array.isArray(list) ? [...list] : list;
-          for (const [source, dependency] of add) {
-            updated[source] ??= [];
-            if (!updated[source].includes(dependency))
-              updated[source].push(dependency);
-          }
-          for (const [source, dependency] of remove) {
-            if (Array.isArray(updated[source]))
-              updated[source] = updated[source].filter(entry => entry !== dependency);
-          }
-          if (!DirTool.file_exists(file))
-            DirTool.write_json(file, {});
-          DependencyList.save_dependency_list(updated);
+          DependencyList.change(dependency_list => {
+            for (const [source, dependency] of add) {
+              dependency_list[source] ??= [];
+              if (!dependency_list[source].includes(dependency))
+                dependency_list[source].push(dependency);
+            }
+            for (const [source, dependency] of remove) {
+              if (Array.isArray(dependency_list[source]))
+                dependency_list[source] = dependency_list[source].filter(entry => entry !== dependency);
+            }
+            return true;
+          });
         }
 
         if (ignore.length > 0) {

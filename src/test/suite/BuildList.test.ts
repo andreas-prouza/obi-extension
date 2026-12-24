@@ -6,7 +6,8 @@ import { AppConfig } from '../../extension/config/AppConfig';
 import { DirTool } from '../../extension/utilities/DirTool';
 import { createBuildList } from '../../extension/obi/compile_list/createBuildList';
 import { find_unresolved_placeholders } from '../../extension/obi/compile_list/modules/cmd_parameters';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { CurrentSourceHashes } from '../../extension/utilities/CurrentSourceHashes';
+import { PreviewBuild } from '../../extension/obi/PreviewBuild';
 import { Constants } from '../../shared/Constants';
 import { DependencyList } from '../../extension/obi/Dependency';
 import { reset_workspace } from './workspace_fixture';
@@ -67,7 +68,7 @@ suite('Changed sources are detected with one hash run', () => {
       'prouzalib/qrpglesrc/hello.rpgle.pgm': 'old-hash'
     });
 
-    const sources = await OBITools.generate_source_change_lists();
+    const sources = await PreviewBuild.generate_source_change_lists();
 
     assert.deepStrictEqual(sources, ['prouzalib/qrpglesrc/hello.rpgle.pgm']);
     const changed = DirTool.read_json_strict<{ 'changed-sources': string[] }>(path.join(ws(), Constants.CHANGED_OBJECT_LIST));
@@ -84,10 +85,10 @@ suite('Changed sources are detected with one hash run', () => {
     await DependencyList.load_dependencies();   // the file watcher does this in the extension
     DirTool.write_json(object_builds(), { 'prouzalib/qrpglesrc/user.rpgle.pgm': 'unchanged-is-irrelevant' });
 
-    const hashes = await OBITools.retrieve_current_source_hashes();
+    const hashes = await CurrentSourceHashes.retrieve();
     DirTool.write_json(object_builds(), { 'prouzalib/qrpglesrc/user.rpgle.pgm': hashes['prouzalib/qrpglesrc/user.rpgle.pgm'] });
 
-    const sources = await OBITools.generate_source_change_lists();
+    const sources = await PreviewBuild.generate_source_change_lists();
     assert.deepStrictEqual(sources, ['prouzalib/qrpglesrc/hello.rpgle.pgm', 'prouzalib/qrpglesrc/user.rpgle.pgm']);
     assert.deepStrictEqual(DirTool.read_json_strict(path.join(ws(), Constants.DEPENDEND_OBJECT_LIST)), ['prouzalib/qrpglesrc/user.rpgle.pgm']);
   });
@@ -108,7 +109,7 @@ suite('Changed sources are detected with one hash run', () => {
   test('the user ESP file replaces the project file when it has content, as in the OBI backend', async () => {
     const ws = Workspace.get_workspace();
     const rule = (step: string) => `[[extended_source_processing]]\nuse_regex = false\nsteps = ["${step}"]\n[extended_source_processing.conditions]\nSOURCE = ["*"]\n`;
-    const steps = () => getActiveExtendedSourcesConfig().extended_source_processing.map((esp: { steps: { step?: string }[] }) => esp.steps[0].step);
+    const steps = () => getActiveExtendedSourcesConfig().extended_source_processing.map(esp => (esp.steps?.[0] as { step?: string }).step);
     await fse.outputFile(path.join(ws, Constants.EXTENDED_SOURCE_PROCESS_CONFIG), rule('global.cmds.project'));
 
     assert.deepStrictEqual(steps(), ['global.cmds.project'], 'no user file');
@@ -131,7 +132,7 @@ suite('Changed sources are detected with one hash run', () => {
   test('ESP rules of the project form match: a list is compared with the source name, the variable name does not matter', () => {
     const general = AppConfig.get_app_config().general;
     const config = { general, global: { settings: { general: {} }, steps: { 'rpgle.pgm': ['global.cmds.normal'] } } };
-    const esp = (conditions: object) => ({ extended_source_processing: [{ conditions, use_regex: false, steps: ['global.cmds.esp'] }] });
+    const esp = (conditions: Record<string, unknown>) => ({ extended_source_processing: [{ conditions, use_regex: false, steps: ['global.cmds.esp'] }] });
     const source = 'prouzalib/qrpglesrc/hello.rpgle.pgm';
 
     assert.deepStrictEqual(getSteps(source, config, esp({ SOURCE_FILE_NAME: ['prouza*.pgm'] })), ['global.cmds.esp']);

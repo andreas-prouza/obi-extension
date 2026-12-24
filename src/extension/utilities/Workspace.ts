@@ -23,7 +23,7 @@ export class Workspace {
 
   private static readonly _settings = new CachedFiles<WorkspaceSettings>(
     () => [path.join(Workspace.get_workspace(), Constants.OBI_WORKSPACE_SETTINGS_FILE)],
-    files => DirTool.get_json(files[0], false) ?? {}
+    files => DirTool.get_json<WorkspaceSettings>(files[0], false) ?? {}
   );
   /** Profile of the last change_profile, to tell external edits of workspace-settings.json from our own */
   private static _active_profile: string | undefined;
@@ -51,6 +51,11 @@ export class Workspace {
 
   public static get_obi_folders(): vscode.WorkspaceFolder[] {
     return obi_folders();
+  }
+
+
+  public static contains_obi_project(): boolean {
+    return obi_folders().length > 0;
   }
 
 

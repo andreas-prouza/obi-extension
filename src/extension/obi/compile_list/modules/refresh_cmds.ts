@@ -3,21 +3,17 @@
 
 import { createHash } from 'crypto';
 import { DependencyGraph } from './dependency_graph';
+import { CompileCmd, CompileList, CompileSource } from '../../../../shared/CompileList';
 
 
 /** First version of the OBI backend with the action `refresh_cmds` */
 export const REFRESH_CMDS_BACKEND_VERSION = 7;
 
-export interface ListCmd { cmd?: unknown; status?: unknown; ignore?: unknown; [key: string]: unknown }
-export interface ListSource { source: string; status?: unknown; cmds?: ListCmd[]; variables?: unknown; [key: string]: unknown }
-export interface ListLevel { level: number; sources: ListSource[]; [key: string]: unknown }
-export interface List { compiles: ListLevel[]; config_stamp?: string; [key: string]: unknown }
-
 /** Commands and variables of a source, as the configuration generates them now */
-export interface FreshSource { cmds: { cmd: string; properties?: unknown }[]; variables?: unknown }
+export interface FreshSource { cmds: { cmd: string; properties?: Record<string, unknown> }[]; variables?: Record<string, unknown> }
 
 export interface RefreshResult {
-  compile_list: List;
+  compile_list: CompileList;
   /** Sources whose commands were replaced */
   changed_sources: string[];
   /** Commands that are new or have another text, plus commands that are no longer generated */
@@ -54,7 +50,7 @@ export function config_stamp(parts: Record<string, unknown>): string {
 }
 
 
-function is_success(entry: ListSource): boolean {
+function is_success(entry: CompileSource): boolean {
   if (entry.status === 'success')
     return true;
   return (entry.cmds?.length ?? 0) > 0 && entry.cmds!.every(cmd => cmd.status === 'success');
@@ -64,7 +60,7 @@ function is_success(entry: ListSource): boolean {
  * For a command the user edited (after the last update from the configuration): the text it had before the first
  * edit, i.e. what the configuration generated then. Undefined for a command that isn't edited.
  */
-export function edit_baseline(cmd: ListCmd | undefined): string | undefined {
+export function edit_baseline(cmd: CompileCmd | undefined): string | undefined {
   const history = Array.isArray(cmd?.['change-history']) ? (cmd['change-history'] as unknown[]).filter(is_object) : [];
   let last_refresh = -1;
   history.forEach((change, index) => { if (change['type'] === 'cmd-refresh') last_refresh = index; });
@@ -72,7 +68,7 @@ export function edit_baseline(cmd: ListCmd | undefined): string | undefined {
   return first_edit ? String(first_edit['original'] ?? '') : undefined;
 }
 
-function sources_of(list: List): ListSource[] {
+function sources_of(list: CompileList): CompileSource[] {
   return (Array.isArray(list.compiles) ? list.compiles : []).flatMap(level => Array.isArray(level?.sources) ? level.sources : []);
 }
 
@@ -83,10 +79,10 @@ function sources_of(list: List): ListSource[] {
  * with a changed command must be built again, and so must its successful dependents (as after editing a command).
  * Sources with an edited command are only updated with `update_edited`. The given list is not changed.
  */
-export function merge_refreshed_cmds(compile_list: List, fresh: Record<string, FreshSource>, dependency_dict: Record<string, string[]>,
+export function merge_refreshed_cmds(compile_list: CompileList, fresh: Record<string, FreshSource>, dependency_dict: Record<string, string[]>,
                                      update_edited: boolean, now: string = new Date().toISOString()): RefreshResult {
 
-  const list: List = JSON.parse(JSON.stringify(compile_list));
+  const list: CompileList = JSON.parse(JSON.stringify(compile_list));
   const result: RefreshResult = { compile_list: list, changed_sources: [], changed_cmds: 0, reset: [], edited_skipped: [], ignore_dropped: 0, no_cmds: [], missing: [] };
 
   for (const entry of sources_of(list)) {
@@ -104,7 +100,7 @@ export function merge_refreshed_cmds(compile_list: List, fresh: Record<string, F
     let changed = Math.max(0, old_cmds.length - generated.cmds.length);   // no longer generated
     let dropped = 0;
     let edit_lost = old_cmds.slice(generated.cmds.length).some(cmd => edit_baseline(cmd) !== undefined);
-    const cmds: ListCmd[] = generated.cmds.map((cmd, index) => {
+    const cmds: CompileCmd[] = generated.cmds.map((cmd, index) => {
       const old = old_cmds[index];
       const baseline = edit_baseline(old);
       // An edited command stays as long as the configuration still generates the text it was edited from
@@ -113,10 +109,10 @@ export function merge_refreshed_cmds(compile_list: List, fresh: Record<string, F
       changed++;
       if (old?.ignore === true)
         dropped++;
-      const replaced: ListCmd = { cmd: cmd.cmd, status: 'new', properties: is_object(cmd.properties) ? cmd.properties : {} };
+      const replaced: CompileCmd = { cmd: cmd.cmd, status: 'new', properties: is_object(cmd.properties) ? cmd.properties : {} };
       if (baseline !== undefined) {
         edit_lost = true;
-        replaced['change-history'] = [...(old!['change-history'] as unknown[]), { type: 'cmd-refresh', original: old!.cmd, timestamp: now }];
+        replaced['change-history'] = [...(old!['change-history'] ?? []), { type: 'cmd-refresh', original: old!.cmd, timestamp: now }];
       }
       return replaced;
     });
@@ -157,7 +153,7 @@ export function merge_refreshed_cmds(compile_list: List, fresh: Record<string, F
 
 
 /** The commands of the given sources as text, one block per source: the two sides of the "Show changes" diff */
-export function cmds_text(compile_list: List, sources: string[]): string {
+export function cmds_text(compile_list: CompileList, sources: string[]): string {
   const wanted = new Set(sources);
   return sources_of(compile_list)
     .filter(entry => wanted.has(entry.source))

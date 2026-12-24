@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { NodeSSH, SSHExecCommandResponse } from 'node-ssh';
 import { SSH_Tasks } from '../../extension/utilities/SSH_Tasks';
 import { Workspace } from '../../extension/utilities/Workspace';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { RemoteProject } from '../../extension/obi/RemoteProject';
 import { UserCancelledError } from '../../shared/Errors';
 import { logger } from '../../extension/utilities/Logger';
 
@@ -128,7 +128,7 @@ suite('SSH_Tasks remote paths and commands', () => {
 
 
   test('first transfer (no project on the IBM i): only .obi/etc and the build output, no question, nothing deleted', async () => {
-    sinon.stub(OBITools, 'check_remote_basics').resolves(false);
+    sinon.stub(RemoteProject, 'check_remote_basics').resolves(false);
     const transfer = sinon.stub(SSH_Tasks, 'transfer_dir').resolves();
     const cleanup = sinon.stub(SSH_Tasks, 'cleanup_directory').resolves(true);
     const warning = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
@@ -136,7 +136,7 @@ suite('SSH_Tasks remote paths and commands', () => {
 
     const ws = Workspace.get_workspace();
     fs.mkdirSync(path.join(ws, '.obi', 'build-output'), { recursive: true });
-    assert.strictEqual(await OBITools.check_remote(), true);
+    assert.strictEqual(await RemoteProject.check_remote(), true);
     assert.deepStrictEqual(transfer.getCalls().map(call => call.args[0]), [`${ws}/.obi/etc`, `${ws}/.obi/build-output`]);
     assert.ok(transfer.getCalls().every(call => call.args[1].endsWith(call.args[0].slice(ws.length))));
     assert.ok(cleanup.notCalled);
@@ -146,20 +146,20 @@ suite('SSH_Tasks remote paths and commands', () => {
 
 
   test('first transfer fails: error shown, check_remote reports failure', async () => {
-    sinon.stub(OBITools, 'check_remote_basics').resolves(false);
+    sinon.stub(RemoteProject, 'check_remote_basics').resolves(false);
     sinon.stub(SSH_Tasks, 'transfer_dir').rejects(new Error('connection lost'));
     sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
     const error_message = sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
 
-    assert.strictEqual(await OBITools.check_remote(), false);
+    assert.strictEqual(await RemoteProject.check_remote(), false);
     assert.ok(error_message.calledWithMatch(sinon.match(/Transfer to the IBM i failed/)));
   });
 
 
   test('project on the IBM i: no transfer', async () => {
-    sinon.stub(OBITools, 'check_remote_basics').resolves(true);
+    sinon.stub(RemoteProject, 'check_remote_basics').resolves(true);
     const transfer = sinon.stub(SSH_Tasks, 'transfer_dir').resolves();
-    assert.strictEqual(await OBITools.check_remote(), true);
+    assert.strictEqual(await RemoteProject.check_remote(), true);
     assert.ok(transfer.notCalled);
   });
 

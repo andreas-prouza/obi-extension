@@ -1,5 +1,6 @@
 import assert from 'assert';
-import { List, ListCmd, canonical_json, cmds_text, config_stamp, edit_baseline, merge_refreshed_cmds } from '../../extension/obi/compile_list/modules/refresh_cmds';
+import { canonical_json, cmds_text, config_stamp, edit_baseline, merge_refreshed_cmds } from '../../extension/obi/compile_list/modules/refresh_cmds';
+import { CompileCmd, CompileList } from '../../shared/CompileList';
 
 
 const TBL = 'lib/qsqlsrc/t.sqltable.file';
@@ -10,9 +11,9 @@ const OTHER = 'lib/qrpglesrc/other.rpgle.pgm';
 /** PGM uses SRV, SRV uses TBL; OTHER is on its own */
 const DEPENDENCIES = { [PGM]: [SRV], [SRV]: [TBL] };
 
-const ok = (cmd: string, extra: Partial<ListCmd> = {}): ListCmd => ({ cmd, status: 'success', joblog: 'J', ...extra });
+const ok = (cmd: string, extra: Partial<CompileCmd> = {}): CompileCmd => ({ cmd, status: 'success', joblog: 'J', ...extra });
 
-const built = (): List => ({
+const built = (): CompileList => ({
   compiles: [
     { level: 1, sources: [{ source: TBL, status: 'success', hash: 'h', variables: { TGTRLS: 'V7R4M0' }, cmds: [ok('RUNSQLSTM T')] }] },
     { level: 2, sources: [{ source: SRV, status: 'success', cmds: [ok('CRTRPGMOD SRV TGTRLS(V7R4M0)'), ok('CRTSRVPGM SRV')] }] },
@@ -31,7 +32,7 @@ const fresh = () => ({
   [OTHER]: { cmds: [{ cmd: 'CRTBNDRPG OTHER' }] },
 });
 
-const source = (list: List, name: string) => list.compiles.flatMap(level => level.sources).find(entry => entry.source === name)!;
+const source = (list: CompileList, name: string) => list.compiles.flatMap(level => level.sources).find(entry => entry.source === name)!;
 
 
 suite('Build list: update the commands from the configuration', () => {
@@ -104,7 +105,7 @@ suite('Build list: update the commands from the configuration', () => {
 
   suite('edited commands', () => {
 
-    const edited = (): List => {
+    const edited = (): CompileList => {
       const list = built();
       list.compiles[1].sources[0].cmds![0] = ok('CRTRPGMOD SRV TGTRLS(V7R4M0) DBGVIEW(*ALL)', {
         'change-history': [{ type: 'cmd-change', original: 'CRTRPGMOD SRV TGTRLS(V7R4M0)', user: 'u', timestamp: 't' }],

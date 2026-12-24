@@ -25,13 +25,8 @@ export class SourceInfos {
   public static currentPanel: SourceInfos|undefined;
   private readonly _panel: WebviewPanel;
   private _disposables: Disposable[] = [];
-  private static _context: vscode.ExtensionContext;
-  private static _extensionUri: Uri;
   private static _edit_infos: boolean;
   public static source_list_file: string;
-
-  private static source_list_infos: source.ISourceInfos|undefined = undefined;
-  private static loadPromise: Promise<void> | undefined = undefined;
 
 
   /**
@@ -42,7 +37,6 @@ export class SourceInfos {
    */
   private constructor(panel: WebviewPanel, extensionUri: Uri) {
     this._panel = panel;
-    SourceInfos._extensionUri = extensionUri;
 
     // Set an event listener to listen for when the panel is disposed (i.e. when the user closes
     // the panel or when the panel is closed programmatically)
@@ -60,7 +54,6 @@ export class SourceInfos {
    */
   public static async render(context: vscode.ExtensionContext, edit_infos: boolean) {
 
-    SourceInfos._context = context;
     SourceInfos._edit_infos = edit_infos;
 
     // The new panel opens where the old one was (the user may have moved it to another editor group)
@@ -112,7 +105,6 @@ export class SourceInfos {
     if (!panel)
       return;
 
-    //panel._panel.webview.html = await SourceInfos.generate_html(SourceInfos._extensionUri, SourceInfos.currentPanel?._panel.webview);
     SourceListProvider.source_list_provider.refresh();
   }
 
@@ -123,8 +115,6 @@ export class SourceInfos {
     const message = parse_message('Source infos', raw, SOURCE_INFOS_REQUESTS, text => logger.warn(text));
     if (!message)
       return;
-
-    const config: AppConfig = AppConfig.get_app_config();
 
     const workspaceUri =
     Workspace.find_workspace_uri();

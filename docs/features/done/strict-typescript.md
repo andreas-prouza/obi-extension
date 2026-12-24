@@ -1,4 +1,4 @@
-**Status:** ready (strict mode and the two checks are on; 116 `any` left)
+**Status:** finished (Unreleased)
 
 # Current situation
 
@@ -9,7 +9,7 @@
 `dependency.ts`, `add_sources.ts`, `BuildSummary.ts`, `AppConfig.ts`, ...),
 including on public function return types (e.g. `get_compile_list(): any | undefined`).
 
-This contradicts [CLAUDE.md](../../CLAUDE.md), which states "TypeScript strict mode, no `any`".
+This contradicts [CLAUDE.md](../../../CLAUDE.md), which states "TypeScript strict mode, no `any`".
 
 # New feature
 
@@ -26,5 +26,7 @@ This contradicts [CLAUDE.md](../../CLAUDE.md), which states "TypeScript strict m
 
 ## Status
 
-* Finished: `"strict": true`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, without exemptions. No cast was added to silence an error in production code, except the result of `override_dict` in `AppConfig.load_configs`.
-* Open: 116 explicit `any` (ESLint warnings, counted in the baseline). Most are the compile list and the config in `compile_list/modules`. Types derived from `compile-list.schema.json` ([json-schemas.md](json-schemas.md), step 4) would remove most of them. `CLAUDE.md` says "no `any`", so this stays open.
+* Finished: `"strict": true`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, without exemptions. Casts are only where data from outside gets its type: files, checked messages of the pages and the result of `override_dict` in `AppConfig.load_configs`.
+* Finished: no `any` left, and ESLint reports a new one as an error (`no-explicit-any`). The build list has the types of [CompileList.ts](../../../src/shared/CompileList.ts), generated from its schema ([json-schemas.md](../json-schemas.md), step 4); the configuration as the build list reads it is in [BuildConfig.ts](../../../src/shared/BuildConfig.ts).
+* `DirTool.get_json<T>` and `get_toml<T>` return what the caller expects; the content isn't checked. Without `T` the result is `unknown` (JSON) or a table of `unknown` (TOML).
+* `noUnusedLocals` is on as well.

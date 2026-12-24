@@ -1616,6 +1616,14 @@ textarea.obi-input {
   gap: 4px;
 }
 
+.kv-deps {
+  overflow: visible;   /* the suggestions of the source selection go beyond the list */
+}
+
+.kv-deps .kv-add {
+  border-radius: 0 0 5px 5px;
+}
+
 .kv-deps .kv {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

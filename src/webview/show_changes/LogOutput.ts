@@ -1,6 +1,5 @@
 
 import { Disposable, WebviewPanel, window, Uri, ViewColumn } from "vscode";
-import { Constants } from '../../shared/Constants';
 import { BuildSummary } from './BuildSummary';
 import { render_template } from '../Templates';
 import { with_obi_icon } from '../PanelIcon';

@@ -18,7 +18,6 @@ import { DirTool } from '../../extension/utilities/DirTool';
 import { ExtensionSettings } from '../../extension/utilities/ExtensionSettings';
 import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { logger } from '../../extension/utilities/Logger';
-import { OBITools } from '../../extension/utilities/OBITools';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { Constants } from '../../shared/Constants';
 import { secret_values } from '../../shared/Redact';
@@ -86,7 +85,7 @@ export class LanguageModelTools {
 
   /** Output of a tool; errors become text for the assistant (details only in the log) */
   public static async run(name: ToolName, raw_input: unknown, token?: vscode.CancellationToken): Promise<string> {
-    if (!OBITools.contains_obi_project())
+    if (!Workspace.contains_obi_project())
       return 'There is no OBI project in this workspace.';
     const input: Input = typeof raw_input === 'object' && raw_input !== null && !Array.isArray(raw_input) ? raw_input as Input : {};
     try {
@@ -161,7 +160,7 @@ export class LanguageModelTools {
     }
 
     // As createBuildList, but in memory: the user's build list and the files of .obi/tmp stay as they are
-    const built: Record<string, unknown> = DirTool.get_json(path.join(Workspace.get_workspace(), config.general['compiled-object-list']), false) || {};
+    const built: Record<string, unknown> = DirTool.get_json<Record<string, unknown>>(path.join(Workspace.get_workspace(), config.general['compiled-object-list']), false) || {};
     let changed: ChangedSources;
     if (scope.kind === 'sources')
       changed = classify_forced_sources(scope.sources, built);
@@ -208,9 +207,10 @@ export class LanguageModelTools {
       return problem;
     const severity = (value: vscode.DiagnosticSeverity): CompileMessage['severity'] =>
       value === vscode.DiagnosticSeverity.Error ? 'error' : value === vscode.DiagnosticSeverity.Warning ? 'warning' : 'info';
+    const name_of = (file: string) => DirTool.to_obi_source(file) ?? DirTool.to_workspace_relative(file) ?? path.basename(file);
     const messages: CompileMessage[] = [];
     for (const [uri, diagnostics] of CompileDiagnostics.all()) {
-      const name = DirTool.to_obi_source(uri.fsPath) ?? (DirTool.to_workspace_relative(uri.fsPath) ?? path.basename(uri.fsPath));
+      const name = name_of(uri.fsPath);
       if (source && name !== source)
         continue;
       for (const diagnostic of diagnostics)
@@ -222,7 +222,8 @@ export class LanguageModelTools {
           text: diagnostic.message,
         });
     }
-    return compile_errors_text(messages, source);
+    const hidden = [...CompileDiagnostics.hidden_counts()].filter(([file]) => !source || name_of(file) === source).reduce((sum, [, count]) => sum + count, 0);
+    return compile_errors_text(messages, source, hidden);
   }
 
 

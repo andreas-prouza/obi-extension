@@ -1,4 +1,6 @@
 import { typed_post } from "../../tools/javascript/post";
+import { NewRow, is_valid_row, new_entry, refuse_row } from "../../tools/javascript/newEntry";
+import { parse_setting_field } from "../../../shared/FormFields";
 import type { SourceConfigRequest } from "../../../shared/messages/SourceConfigMessages";
 
 
@@ -15,18 +17,23 @@ window.addEventListener("load", main);
 function main() {
 
   document.getElementById("save_config")?.addEventListener("click", () => {
-    save_config();
-    reload();
+    if (save_config())
+      reload();
   });
-  document.getElementById("add_source_setting")?.addEventListener("click", add_source_setting);
+  // Add button: saving includes what was entered in the rows for a new entry
+  for (const [button, row] of Object.entries(new_rows()))
+    document.getElementById(button)?.addEventListener("click", () => {
+      if (row.key.value.trim() === '')
+        refuse_row(row);
+      else if (save_config())
+        reload();
+    });
   
   let app_elements = document.getElementsByClassName(`delete_source_setting`);
   for (let i = 0; i < app_elements.length; i++) {
     const key = app_elements[i].getAttribute('key') || '';
     app_elements[i].addEventListener('click', () => {delete_source_setting(key);});
   }
-
-  document.getElementById("add_source_cmd")?.addEventListener("click", add_source_cmd);
 
   // "Unsaved changes" as soon as a value changes
   document.querySelector('main')?.addEventListener('input', () => {
@@ -47,31 +54,10 @@ function main() {
 
 
 
-function add_source_setting() {
-  
-  save_config();
-
-  const key:string = (document.getElementById("new_source_setting_key") as TextField).value;
-  const value:string = (document.getElementById("new_source_setting_value") as TextField).value;
-  const type:string = (document.getElementById("new_source_setting_type") as HTMLSelectElement).value;
-
-
-  post({
-    command: "add_source_setting",
-    key: key,
-    value: value,
-    type: type
-  });
-
-  reload();
-
-}
-
-
-
 function delete_source_setting(key:string) {
   
-  save_config();
+  if (!save_config())
+    return;
 
   post({
     command: "delete_source_setting",
@@ -84,28 +70,10 @@ function delete_source_setting(key:string) {
 
 
 
-function add_source_cmd() {
-  
-  save_config();
-
-  const key:string = (document.getElementById("new_source_cmd_key") as TextField).value;
-  const value:string = (document.getElementById("new_source_cmd_value") as TextField).value;
-
-  post({
-    command: "add_source_cmd",
-    key: key,
-    value: value
-  });
-
-  reload();
-}
-
-
-
-
 function delete_source_cmd(key:string) {
   
-  save_config();
+  if (!save_config())
+    return;
 
   post({
     command: "delete_source_cmd",
@@ -148,7 +116,25 @@ type SourceCmds = {
 }
 
 
-function save_config() {
+/** Rows for a new entry, by the id of their Add button */
+function new_rows(): Record<'add_source_setting' | 'add_source_cmd', NewRow> {
+  const field = (id: string) => document.getElementById(id) as TextField;
+  return {
+    add_source_setting: { key: field('new_source_setting_key'), value: field('new_source_setting_value') },
+    add_source_cmd: { key: field('new_source_cmd_key'), value: field('new_source_cmd_value') }
+  };
+}
+
+
+/** False if a new entry has no (valid) name: then nothing is saved, and a message says so */
+function save_config(): boolean {
+
+  const rows = new_rows();
+  const invalid = Object.values(rows).find(row => !is_valid_row(row));
+  if (invalid) {
+    refuse_row(invalid);
+    return false;
+  }
 
   let app_elements = document.getElementsByClassName(`save_source_setting`);
   let source_settings: SourceSettings = {};
@@ -188,11 +174,12 @@ function save_config() {
   if (steps_value.length > 0) 
     steps = steps_value.split('\n');
 
+  const type = (document.getElementById("new_source_setting_type") as HTMLSelectElement).value;
   post({
     command: "save_config",
-    settings: source_settings,
-    source_cmds: source_cmds,
+    settings: { ...source_settings, ...new_entry(rows.add_source_setting, text => parse_setting_field(text, type)) },
+    source_cmds: { ...source_cmds, ...new_entry(rows.add_source_cmd, text => text) },
     steps: steps
   });
-  
+  return true;
 }

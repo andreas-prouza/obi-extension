@@ -24,7 +24,6 @@ export class OBISourceConfiguration {
   /** Result of the last save, until the page is rendered again: "Saved" in its header bar (tools/save_state.html) */
   private _save_state: 'saved' | 'failed' | undefined;
   private _disposables: Disposable[] = [];
-  private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
   public static source_config: string;
 
@@ -54,7 +53,6 @@ export class OBISourceConfiguration {
    */
   public static async render(context: vscode.ExtensionContext, extensionUri: Uri, source_config: string) {
 
-    OBISourceConfiguration._context = context;
     OBISourceConfiguration._extensionUri = extensionUri;
     OBISourceConfiguration.source_config = normalize_source_name(source_config);
     if (OBISourceConfiguration.source_config !== source_config)
@@ -136,16 +134,8 @@ export class OBISourceConfiguration {
     try {
       switch (message.command) {
 
-        case "add_source_cmd":
-          OBISourceConfiguration.add_source_cmd(message.key, message.value);
-          break;
-
         case "delete_source_cmd":
           OBISourceConfiguration.delete_source_cmd(message.key);
-          break;
-
-        case "add_source_setting":
-          OBISourceConfiguration.add_source_setting(message.key, message.type == 'list' ? message.value.split(/\r?\n/) : message.value);
           break;
 
         case "delete_source_setting":
@@ -188,16 +178,6 @@ export class OBISourceConfiguration {
   }
 
 
-  /** The entry of the current source, created if missing. */
-  private static current_entry(source_configs: SourceConfigList): SourceConfig {
-    const source_name: string = OBISourceConfiguration.source_config;
-    if (!source_configs[source_name])
-      source_configs[source_name] = {"source-cmds": {}, settings: {}, steps: []};
-    return source_configs[source_name];
-  }
-
-
-
   private static delete_source_setting(key:string) {
     const source_configs = OBISourceConfiguration.read_source_configs();
     const entry = source_configs[OBISourceConfiguration.source_config];
@@ -218,28 +198,6 @@ export class OBISourceConfiguration {
     if (entry && entry['source-cmds']){
       delete entry['source-cmds'][key];
     }
-
-    DirTool.update_toml(OBISourceConfiguration.source_config_file(), source_configs);
-  }
-
-
-
-  private static add_source_cmd(key:string, value:string) {
-    const source_configs = OBISourceConfiguration.read_source_configs();
-    const entry = OBISourceConfiguration.current_entry(source_configs);
-
-    entry['source-cmds'] = { ...(entry['source-cmds'] ?? {}), [key]: value };
-
-    DirTool.update_toml(OBISourceConfiguration.source_config_file(), source_configs);
-  }
-
-
-
-  private static add_source_setting(key:string, value: string | string[]) {
-    const source_configs = OBISourceConfiguration.read_source_configs();
-    const entry = OBISourceConfiguration.current_entry(source_configs);
-
-    entry.settings = { ...(entry.settings ?? {}), [key]: value };
 
     DirTool.update_toml(OBISourceConfiguration.source_config_file(), source_configs);
   }

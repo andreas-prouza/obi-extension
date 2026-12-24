@@ -13,7 +13,7 @@ export default defineConfig(
     // warnings than the baseline in package.json: lower that number whenever warnings are fixed, and switch
     // a rule back to "error" (remove it here) once it has no violations left.
     rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': 'warn',
       'prefer-const': 'warn',
       '@typescript-eslint/no-require-imports': 'warn',

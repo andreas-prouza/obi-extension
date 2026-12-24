@@ -202,13 +202,15 @@ export function without_sources(pkg: BuildPackage, sources: string[]): { pkg: Bu
 }
 
 
-/** The package with `old_source` renamed, or undefined if it doesn't contain it */
-export function with_source_renamed(pkg: BuildPackage, old_source: string, new_source: string): BuildPackage | undefined {
-  if (!pkg.sources.includes(old_source) || old_source === new_source)
+/** The package with the sources renamed (old → new name), or undefined if it contains none of them */
+export function with_sources_renamed(pkg: BuildPackage, names: ReadonlyMap<string, string>): BuildPackage | undefined {
+  const renamed = pkg.sources.filter(source => (names.get(source) ?? source) !== source);
+  if (renamed.length === 0)
     return undefined;
-  if (invalid_source_names([new_source]).length > 0)
-    throw new Error(`Invalid source name: ${new_source}`);
-  return { ...pkg, sources: sorted_sources(pkg.sources.map(source => source === old_source ? new_source : source)) };
+  const invalid = invalid_source_names(renamed.map(source => names.get(source) ?? source));
+  if (invalid.length > 0)
+    throw new Error(`Invalid source name: ${invalid.join(', ')}`);
+  return { ...pkg, sources: sorted_sources(pkg.sources.map(source => names.get(source) ?? source)) };
 }
 
 

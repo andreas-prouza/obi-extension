@@ -52,7 +52,7 @@ TOML files: VS Code has no built-in TOML schema support. Optionally provide `app
 
 ## 4. Types from the schema (optional)
 
-Generate TypeScript types for `compile-list.json` from the schema (e.g. `json-schema-to-typescript`, if it meets the criteria) and use them instead of `any` in `OBITools.get_compile_list` and friends (pairs with [strict-typescript.md](strict-typescript.md)).
+Generate TypeScript types for `compile-list.json` from the schema (e.g. `json-schema-to-typescript`, if it meets the criteria) and use them instead of `any` in `OBITools.get_compile_list` and friends (pairs with [strict-typescript.md](done/strict-typescript.md)).
 
 
 ## Status
@@ -60,7 +60,8 @@ Generate TypeScript types for `compile-list.json` from the schema (e.g. `json-sc
 * Finished: the four schemas in [asserts/schemas](../../asserts/schemas), registered with `jsonValidation`. An integration test confirms that VS Code reports a mistake in `dependency.json`.
 * The schemas allow additional keys and don't restrict `status`, because two implementations write these files; a newer Python OBI must not cause errors in the editor. `status` values are offered as `examples`.
 * Contract: the build list golden test ([BuildListGolden.test.ts](../../src/test/suite/BuildListGolden.test.ts), `test-resources/golden/compile-list.json`) is the fixture with the expected output, and a unit test validates it against the schema (`ajv`, development dependency).
-* **Open:** agreement with the Python OBI to use shared fixtures (step 3), so the folder `test-resources/contract/<case>` isn't created yet. Types generated from the schema (step 4, optional) and the TOML schema are not done.
+* Types (step 4): `npm run generate:types` ([generate-types.js](../../scripts/generate-types.js), no extra package) writes [CompileList.ts](../../src/shared/CompileList.ts) from `compile-list.schema.json`; `x-type-name` in the schema is the name of the interface. `check:repo` fails if the file doesn't match the schema.
+* **Open:** agreement with the Python OBI to use shared fixtures (step 3), so the folder `test-resources/contract/<case>` isn't created yet. The TOML schema (optional) is not done.
 
 
 # Tests

@@ -32,6 +32,8 @@ out/asserts/**
 out/obi-media/**
 CLAUDE.md
 CONTRIBUTING.md
+REVIEW.md
+.claude/**
 coverage/**
 .c8rc.json
 

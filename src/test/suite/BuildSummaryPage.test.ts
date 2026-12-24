@@ -6,7 +6,7 @@ import { Constants } from '../../shared/Constants';
 import { BuildSummary } from '../../webview/show_changes/BuildSummary';
 import { DependencyList } from '../../extension/obi/Dependency';
 import { DirTool } from '../../extension/utilities/DirTool';
-import { OBITools } from '../../extension/utilities/OBITools';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
 import { reset_workspace } from './workspace_fixture';
 import { Workspace } from '../../extension/utilities/Workspace';
 import * as path from 'path';
@@ -109,7 +109,7 @@ suite('Build summary page', () => {
       sinon.stub(BuildSummary as unknown as { changed_sources: () => string[] }, 'changed_sources').returns([a, b]);
       sinon.stub(DependencyList, 'get_dependencies').resolves({ [d]: [a], [e]: [d] });
       sinon.stub(DirTool, 'file_exists').returns(true);
-      write = sinon.stub(OBITools, 'write_compile_list');
+      write = sinon.stub(BuildListFile, 'write_compile_list');
       ask = sinon.stub(vscode.window, 'showInformationMessage');
     });
 

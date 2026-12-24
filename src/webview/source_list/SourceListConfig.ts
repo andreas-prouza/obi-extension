@@ -5,7 +5,6 @@ import { DirTool } from '../../extension/utilities/DirTool';
 import * as path from 'path';
 import { Constants } from '../../shared/Constants';
 import { OBITools } from '../../extension/utilities/OBITools';
-import { AppConfig } from '../../extension/config/AppConfig';
 import { Workspace } from '../../extension/utilities/Workspace';
 import * as source from '../../shared/Source';
 import { SourceListProvider } from './SourceListProvider';
@@ -26,7 +25,6 @@ export class SourceListConfig {
   /** Result of the last save, until the page is rendered again: "Saved" in its header bar (tools/save_state.html) */
   private _save_state: 'saved' | undefined;
   private _disposables: Disposable[] = [];
-  private static _context: vscode.ExtensionContext;
   private static _extensionUri: Uri;
   public static source_list_file: string;
 
@@ -57,7 +55,6 @@ export class SourceListConfig {
   public static async render(context: vscode.ExtensionContext, source_list_file: string) {
 
     const extensionUri = context.extensionUri;
-    SourceListConfig._context = context;
     SourceListConfig._extensionUri = extensionUri;
     SourceListConfig.source_list_file = source_list_file;
 
@@ -80,9 +77,7 @@ export class SourceListConfig {
 
   private static async generate_html(extensionUri: Uri, webview: Webview, saved: boolean = false): Promise<string> {
 
-    const config = AppConfig.get_app_config();
-
-    const source_list: source.IQualifiedSource[] = DirTool.get_json(path.join(Workspace.get_workspace(), Constants.SOURCE_FILTER_FOLDER_NAME, SourceListConfig.source_list_file)) || [];
+    const source_list = DirTool.get_json<source.IQualifiedSource[]>(path.join(Workspace.get_workspace(), Constants.SOURCE_FILTER_FOLDER_NAME, SourceListConfig.source_list_file)) || [];
 
     const html = render_template('source_list/source-filter-config.html', 
       {
@@ -129,25 +124,10 @@ export class SourceListConfig {
     if (!workspaceUri)
       return;
 
-    const command = message.command;
-
     try {
-      switch (command) {
-
-        case "save_config":
-          SourceListConfig.save_filter(message.data);
-          if (SourceListConfig.currentPanel)
-            SourceListConfig.currentPanel._save_state = 'saved';
-          break;
-
-        case "delete_filter":
-          SourceListConfig.delete_filter(message.lib, message.file, message.member);
-          break;
-
-        case "add_filter":
-          SourceListConfig.add_filter(message.lib, message.file, message.member, message.regex, message.show_empty_folders);
-          break;
-      }
+      SourceListConfig.save_filter(message.data);
+      if (SourceListConfig.currentPanel)
+        SourceListConfig.currentPanel._save_state = 'saved';
     }
     catch (e) {
       // Not reloaded: the page keeps what was entered, so it can be saved again after the file is fixed
@@ -157,40 +137,6 @@ export class SourceListConfig {
     SourceListConfig.update();
   }
 
-
-
-  private static delete_filter(lib: string, file: string, member: string) {
-
-    const json_file: string = path.join(Workspace.get_workspace(), Constants.SOURCE_FILTER_FOLDER_NAME, SourceListConfig.source_list_file);
-    const sl: source.IQualifiedSource[] = DirTool.read_json_strict<source.IQualifiedSource[]>(json_file) || [];
-
-    for (let i=0; i<sl.length; i++) {
-      if (sl[i]['source-lib'] == lib && sl[i]['source-file'] == file && sl[i]['source-member'] == member) {
-        sl.splice(i, 1);
-        i--;
-      }
-    }
-
-    DirTool.update_json(json_file, sl);
-  }
-
-
-  private static add_filter(lib: string, file: string, member: string, regex: boolean, show_empty_folders: boolean) {
-
-    const json_file: string = path.join(Workspace.get_workspace(), Constants.SOURCE_FILTER_FOLDER_NAME, SourceListConfig.source_list_file);
-    const sl: source.IQualifiedSource[] = DirTool.read_json_strict<source.IQualifiedSource[]>(json_file) || [];
-
-    // check if it already exist
-    for (let i=0; i<sl.length; i++) {
-      if (sl[i]['source-lib'] == lib && sl[i]['source-file'] == file && sl[i]['source-member'] == member) {
-        return;
-      }
-    }
-
-    sl.push({"source-lib": lib, "source-file": file, "source-member": member, 'use-regex': regex, "show-empty-folders": show_empty_folders});
-
-    DirTool.update_json(json_file, sl);
-  }
 
 
   private static save_filter(filter: source.IQualifiedSource[]) {

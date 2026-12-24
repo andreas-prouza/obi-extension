@@ -5,6 +5,7 @@ import { Constants } from '../../shared/Constants';
 import { Workspace, WorkspaceSettings } from '../utilities/Workspace';
 import { is_safe_profile_alias } from '../../shared/Profile';
 import { CachedFiles } from '../../shared/CachedFiles';
+import { EspRule } from '../../shared/BuildConfig';
 
 
 // Define the shape of a single step
@@ -16,8 +17,8 @@ export class Step {
     /** A command to run instead of a step; it wins over `step` (as in the OBI backend) */
     cmd?: string|undefined = undefined;
     
-    // Record<string, any> allows the free-text JSON properties we set up earlier
-    properties: Record<string, any> = {}; 
+    /** Free JSON, entered on the configuration page */
+    properties: Record<string, unknown> = {};
     
     // Optional because some steps don't have an exit_point_script
     exit_point_script?: string; 
@@ -29,7 +30,7 @@ export class ExtendedSourceProcessing {
     allow_multiple_matches: boolean = true;
     
     // Name: a variable of the source. A string is compared with its value, a list with the source name: {"SOURCE": ["mylib/*"]}
-    conditions: Record<string, any> = {}; 
+    conditions: Record<string, unknown> = {};
     
     steps: Step[] = [];
 }
@@ -41,7 +42,7 @@ export class ExtendedSourceProcessingList {
     file_path: string = '';
 
 
-    constructor(user_config: boolean = false, data?: any) {
+    constructor(user_config: boolean = false, data?: EspRule[]) {
 
         this.user_config = user_config;
 
@@ -52,7 +53,7 @@ export class ExtendedSourceProcessingList {
         this.file_path = file_path;
         const file_data = data ? { has_content: data.length > 0, blocks: data } : ExtendedSourceProcessingList.read_file(file_path);
         this.has_content = file_data.has_content;
-        this.extended_source_processing = file_data.blocks.map((esp: any) => ExtendedSourceProcessingList.convert_dict_to_ESP(esp));
+        this.extended_source_processing = file_data.blocks.map(esp => ExtendedSourceProcessingList.convert_dict_to_ESP(esp));
     }
 
 
@@ -63,10 +64,10 @@ export class ExtendedSourceProcessingList {
     has_content: boolean = false;
 
 
-    private static readonly _cache = new Map<string, CachedFiles<{ has_content: boolean; blocks: unknown[] }>>();
+    private static readonly _cache = new Map<string, CachedFiles<{ has_content: boolean; blocks: EspRule[] }>>();
 
     /** The blocks of an ESP file, read again only after a change */
-    private static read_file(file_path: string): { has_content: boolean; blocks: any[] } {
+    private static read_file(file_path: string): { has_content: boolean; blocks: EspRule[] } {
         const file = path.join(Workspace.get_workspace(), file_path);
         let cache = ExtendedSourceProcessingList._cache.get(file);
         if (!cache) {
@@ -82,13 +83,13 @@ export class ExtendedSourceProcessingList {
     }
 
 
-    private static convert_dict_to_ESP(dict: any): ExtendedSourceProcessing {
+    private static convert_dict_to_ESP(dict: EspRule): ExtendedSourceProcessing {
         const esp = new ExtendedSourceProcessing();
         // ?? instead of ||: false must stay false
         esp.use_regex = dict.use_regex ?? false;
         esp.allow_multiple_matches = dict.allow_multiple_matches ?? true;
         esp.conditions = dict.conditions || {};
-        esp.steps = (dict.steps || []).map((step: any) => {
+        esp.steps = (dict.steps || []).map(step => {
             const stepObj = new Step();
             // A plain name ("global.cmds.x"): only this step, as in the OBI backend
             if (typeof step === 'string') {

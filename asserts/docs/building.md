@@ -358,7 +358,7 @@ To hide messages of a severity, click **Filter diagnostics** (filter icon in the
 | Checkbox | What |
 |---|---|
 | `dependencyDetection` | In an RPG source: copybooks that aren't in its dependencies, and copybooks OBI can't find ([Detecting dependencies](dependencies.md#detecting-dependencies)). Counted for the open sources |
-| `dependencyCheck` | In `dependency.json`: wrong entries ([Checking dependencies](dependencies.md#checking-dependencies)). *OBI: Check dependencies* still checks and opens the Problems view |
+| `dependencyCheck` | In `dependency.json`: wrong entries ([Checking dependencies](dependencies.md#checking-dependencies)). Hidden, *OBI: Check dependencies* and *Preview build* still check, and their messages open this filter instead of the Problems view |
 
 All are checked by default. A change applies at once to what is already shown; hidden entries come back when you check them again. Quick fixes belong to the shown entries, so a hidden one has none. The OBI tools for [AI assistants](ai-assistants.md) get the shown compile messages only.
 

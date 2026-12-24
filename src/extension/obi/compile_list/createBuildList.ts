@@ -42,7 +42,7 @@ export async function createBuildList(scope: BuildScope = ALL_CHANGES, changed?:
     fs.rmSync(buildOutputDir, { recursive: true, force: true });
   }
 
-  const built: Record<string, unknown> = DirTool.get_json(buildListPath) || {};
+  const built: Record<string, unknown> = DirTool.get_json<Record<string, unknown>>(buildListPath) || {};
   let changedSourcesList: ChangedSources;
   if (scope.kind === 'sources') {
     changedSourcesList = classify_forced_sources(scope.sources, built);
@@ -63,7 +63,7 @@ export async function createBuildList(scope: BuildScope = ALL_CHANGES, changed?:
 
   GitInfo.attach_git_info(buildTargets, ws);
   if (scope.kind === 'sources' && scope.package)
-    buildTargets.package = scope.package;
+    buildTargets.package = { ...scope.package };
   const compile_list_file = path.join(ws, generalConfig['compile-list']);
   DirTool.write_json(compile_list_file, buildTargets);
   logger.debug(`${compile_list_file}: ${fs.statSync(compile_list_file).size} bytes`);

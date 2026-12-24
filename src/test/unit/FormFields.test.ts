@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { parse_dict_field, parse_list_field } from '../../shared/FormFields';
+import { parse_dict_field, parse_json_field, parse_list_field } from '../../shared/FormFields';
 
 
 suite('Multi-line fields of the configuration page', () => {
@@ -13,5 +13,12 @@ suite('Multi-line fields of the configuration page', () => {
   test('a table: key = value, the value may contain "=", broken lines skipped', () => {
     assert.deepStrictEqual(parse_dict_field('\n aaobj = AA \nnot a pair\n= no key\naadta=AA\nexpr = a=b'), { aaobj: 'AA', aadta: 'AA', expr: 'a=b' });
     assert.deepStrictEqual(parse_dict_field(''), {});
+  });
+
+  test('a JSON field: an object; empty is {}, anything else is refused', () => {
+    assert.deepStrictEqual(parse_json_field('{ "SOURCE": ["lib/*"] }'), { SOURCE: ['lib/*'] });
+    assert.deepStrictEqual(parse_json_field(' \n'), {});
+    for (const text of ['{ "SOURCE": [', "{'SOURCE': 'lib'}", '["lib/*"]', 'null', '1'])
+      assert.strictEqual(parse_json_field(text), undefined, text);
   });
 });

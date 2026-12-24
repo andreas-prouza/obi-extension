@@ -3,18 +3,15 @@ import { getSourceBuildCmds } from './build_cmds';
 import { getSourceVariables } from './properties';
 import { getActiveExtendedSourcesConfig } from './app_config_tools';
 import { BuildListContext, create_build_list_context } from './context';
+import { BuildConfig, EspConfig } from '../../../../shared/BuildConfig';
+import { CompileLevel, CompileList, CompileSource } from '../../../../shared/CompileList';
 
 // Same behaviour as `add_source` of the OBI backend (module/compile_list.py: merge_source), which the
 // extension calls instead when a local OBI is configured.
 
-interface CompileCmd { status?: string; [key: string]: unknown }
-interface CompileEntry { source: string; status?: string; hash?: unknown; cmds?: CompileCmd[]; [key: string]: unknown }
-interface CompileLevel { level: number; sources: CompileEntry[] }
-interface CompileList { compiles?: CompileLevel[]; timestamp?: string; [key: string]: unknown }
-
 
 /** Built successfully: status `success`, or all commands successful */
-function is_success(entry: CompileEntry): boolean {
+function is_success(entry: CompileSource): boolean {
   if (entry.status === 'success')
     return true;
   return (entry.cmds?.length ?? 0) > 0 && entry.cmds!.every(cmd => cmd.status === 'success');
@@ -22,7 +19,7 @@ function is_success(entry: CompileEntry): boolean {
 
 
 /** Resets an entry so it gets built again. Commands, their output and other keys (ignore, ...) are kept */
-function reset_entry(entry: CompileEntry): void {
+function reset_entry(entry: CompileSource): void {
   for (const cmd of entry.cmds ?? [])
     cmd.status = 'new';
   delete entry.status;
@@ -58,13 +55,13 @@ function calc_levels(dependency_dict: Record<string, string[]>, sources: Set<str
 
 
 /** Groups entries by level; the order within a level is kept, files (*.file) first */
-function rebuild_levels(entries: { fixed_level?: number; entry: CompileEntry }[], levels: Map<string, number>): CompileLevel[] {
-  const by_level = new Map<number, CompileEntry[]>();
+function rebuild_levels(entries: { fixed_level?: number; entry: CompileSource }[], levels: Map<string, number>): CompileLevel[] {
+  const by_level = new Map<number, CompileSource[]>();
   for (const { fixed_level, entry } of entries) {
     const level = fixed_level ?? levels.get(entry.source) ?? 1;
     by_level.set(level, [...(by_level.get(level) ?? []), entry]);
   }
-  const is_file = (entry: CompileEntry) => entry.source.split('.').pop() === 'file';
+  const is_file = (entry: CompileSource) => entry.source.split('.').pop() === 'file';
   return [...by_level.keys()].sort((a, b) => a - b).map(level => ({
     level,
     sources: [...by_level.get(level)!.filter(is_file), ...by_level.get(level)!.filter(entry => !is_file(entry))]
@@ -72,19 +69,19 @@ function rebuild_levels(entries: { fixed_level?: number; entry: CompileEntry }[]
 }
 
 
-function merge_source(compile_list: CompileList, source: string, dependency_dict: Record<string, string[]>, app_config: any,
-                      esp: unknown, ctx: BuildListContext): { added: string[]; reset: string[] } {
+function merge_source(compile_list: CompileList, source: string, dependency_dict: Record<string, string[]>, app_config: BuildConfig,
+                      esp: EspConfig, ctx: BuildListContext): { added: string[]; reset: string[] } {
 
   const copy_related = app_config.global?.settings?.general?.ALWAYS_TRANSFER_RELATED_COPYBOOKS === true;
-  const with_cmds = (entry: CompileEntry): CompileEntry => {
+  const with_cmds = (entry: CompileSource): CompileSource => {
     entry.cmds = getSourceBuildCmds(entry.source, app_config, esp, ctx);
     entry.variables = getSourceVariables(app_config, entry.source, ctx);
     return entry;
   };
 
   // Existing entries in list order (level, then position)
-  const existing: { level: number; entry: CompileEntry }[] = [];
-  const existing_by_source = new Map<string, CompileEntry>();
+  const existing: { level: number; entry: CompileSource }[] = [];
+  const existing_by_source = new Map<string, CompileSource>();
   for (const level_item of [...(compile_list.compiles ?? [])].sort((a, b) => a.level - b.level)) {
     for (const entry of level_item.sources ?? []) {
       existing.push({ level: level_item.level, entry });
@@ -96,10 +93,10 @@ function merge_source(compile_list: CompileList, source: string, dependency_dict
   const dependents = graph.affected_by([source]).sort();
   const added: string[] = [];
   const reset: string[] = [];
-  const new_entries: CompileEntry[] = [];
+  const new_entries: CompileSource[] = [];
 
   // The requested source: its commands are always generated again (the config may have changed)
-  const requested = existing_by_source.get(source) ?? { source };
+  const requested = existing_by_source.get(source) ?? { source, cmds: [] };
   if (existing_by_source.has(source))
     reset.push(source);
   else {
@@ -113,7 +110,7 @@ function merge_source(compile_list: CompileList, source: string, dependency_dict
   for (const dependent of dependents) {
     const entry = existing_by_source.get(dependent);
     if (!entry) {
-      new_entries.push(with_cmds({ source: dependent }));
+      new_entries.push(with_cmds({ source: dependent, cmds: [] }));
       new_dependents.push(dependent);
       added.push(dependent);
     }
@@ -133,7 +130,7 @@ function merge_source(compile_list: CompileList, source: string, dependency_dict
     for (const copybook of copybooks) {
       if (existing_by_source.has(copybook) || leveled.has(copybook))
         continue;
-      new_entries.push(with_cmds({ source: copybook }));
+      new_entries.push(with_cmds({ source: copybook, cmds: [] }));
       added.push(copybook);
     }
   }
@@ -152,11 +149,11 @@ function merge_source(compile_list: CompileList, source: string, dependency_dict
  * on level 0 (ALWAYS_TRANSFER_RELATED_COPYBOOKS), and the levels of the whole list are calculated again.
  */
 export function mergeSourcesIntoCompileList(
-  compileList: any,
+  compileList: CompileList,
   newSources: string[],
   dependencyDict: Record<string, string[]>,
-  appConfig: any
-): { compileList: any; added: string[]; reset: string[] } {
+  appConfig: BuildConfig
+): { compileList: CompileList; added: string[]; reset: string[] } {
 
   const ctx = create_build_list_context();
   const esp = getActiveExtendedSourcesConfig();
@@ -177,13 +174,13 @@ export function mergeSourcesIntoCompileList(
  * since their previous build result is stale. Commands and their output are kept.
  */
 export function resetDependentStatuses(
-  compileList: any,
+  compileList: CompileList,
   sourceNames: string[],
   dependencyDict: Record<string, string[]>
 ): string[] {
 
-  const existingEntries = new Map<string, CompileEntry>();
-  for (const level_item of (compileList as CompileList).compiles ?? []) {
+  const existingEntries = new Map<string, CompileSource>();
+  for (const level_item of compileList.compiles ?? []) {
     for (const source_item of level_item.sources ?? [])
       existingEntries.set(source_item.source, source_item);
   }

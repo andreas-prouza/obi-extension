@@ -1,7 +1,8 @@
-import { page_text } from "../../tools/javascript/alertBox";
+import { page_text, showAlert } from "../../tools/javascript/alertBox";
 import { init_source_select } from "../../tools/javascript/sourceSelect";
 import { typed_post } from "../../tools/javascript/post";
-import { parse_dict_field, parse_list_field } from "../../../shared/FormFields";
+import { NewRow, is_valid_row, new_entry, refuse_row } from "../../tools/javascript/newEntry";
+import { parse_dict_field, parse_json_field, parse_list_field, parse_setting_field } from "../../../shared/FormFields";
 import type { ConfigurationRequest } from "../../../shared/messages/ConfigurationMessages";
 import { keep_ui_state } from "../../tools/javascript/ui_state";
 
@@ -28,6 +29,18 @@ window.addEventListener("load", main);
 let panel: string|undefined;
 let panel_tab: string|undefined;
 
+type Scope = 'project' | 'user';
+
+/** Scopes with changes that aren't saved yet */
+const unsaved = new Set<Scope>();
+
+function mark_unsaved(scope: Scope): void {
+  unsaved.add(scope);
+  const dirty = document.getElementById('cfg_dirty');
+  if (dirty)
+    dirty.hidden = false;
+}
+
 
 
 function main() {
@@ -53,67 +66,43 @@ function main() {
     button.addEventListener("click", () => test_connection(button.dataset.target ?? ''));
 
   document.getElementById("delete_ssh_password")?.addEventListener("click", () => {
-    post({
-      command: "delete_ssh_password",
-      panel: panel,
-      panel_tab: panel_tab
-    });
+    (document.getElementById("user|SSH_PASSWORD") as HTMLInputElement).value = '';   // not stored before it is deleted
+    if (save_unsaved())
+      post({
+        command: "delete_ssh_password",
+        panel: panel,
+        panel_tab: panel_tab
+      });
   });
 
   // Add and delete in the tables; the buttons of each scope (config attribute) work on its own fields
-  for (const button of document.querySelectorAll<HTMLElement>('.add_global_cmd'))
-    button.addEventListener("click", () => {
-      add_global_cmd(button);
-      reload();
-    });
+  for (const scope of ['project', 'user'] as const)
+    for (const [button, row] of Object.entries(new_rows(scope)))
+      document.querySelector(`.${button}[config="${scope}"]`)?.addEventListener("click", () => add_entry(scope, row));
 
   for (const el of document.querySelectorAll<HTMLElement>('.delete_global_cmd'))
     el.addEventListener("click", () => {
       delete_global_cmd(el.getAttribute('project_user') ?? '', el.getAttribute('key')?.split('|')[2] ?? '');
-      reload();
-    });
-
-  for (const button of document.querySelectorAll<HTMLElement>('.add_compile_cmd'))
-    button.addEventListener("click", () => {
-      add_compile_cmd(button);
-      reload();
     });
 
   for (const el of document.querySelectorAll<HTMLElement>('.delete_compile_cmd'))
     el.addEventListener("click", () => {
       delete_compile_cmd(el.getAttribute('project_user') ?? '', el.getAttribute('key')?.split('|')[2] ?? '');
-      reload();
-    });
-
-  for (const button of document.querySelectorAll<HTMLElement>('.add_global_step'))
-    button.addEventListener("click", () => {
-      add_global_step(button);
-      reload();
     });
 
   for (const el of document.querySelectorAll<HTMLElement>('.delete_global_step'))
     el.addEventListener("click", () => {
       delete_global_step(el.getAttribute('project_user') ?? '', el.getAttribute('key')?.split('|')[2] ?? '');
-      reload();
     });
 
 
   // Add new attributes for language settings
-  for (const button of document.querySelectorAll<HTMLElement>('.add_language_settings'))
-    button.addEventListener('click', () => {
-      const config: string = button.getAttribute('config') ?? '';
-      const lang: string = (document.getElementById(`add_language_settings_name_${config}`) as HTMLInputElement | null)?.value ?? '';
-      add_language_settings(config, lang);
-      reload();
-    });
-
   document.getElementsByName(`language-settings-add-property`).forEach((e) => {
     e.addEventListener('click', () => {
       const attr: string = e.getAttribute('id_of_property') ?? '';
       const value: string = (document.getElementById(attr) as HTMLSelectElement | null)?.value ?? '';
       const config: string = e.getAttribute('config') ?? '';
       add_language_attribute(config, e.dataset.language ?? '', value);
-      reload();
     });
   });
 
@@ -134,12 +123,8 @@ function main() {
   }
 
   // "Unsaved changes" as soon as a value of the project or user config changes
-  for (const scope of ['project_cfg-view', 'user_cfg-view'])
-    document.getElementById(scope)?.addEventListener('input', () => {
-      const dirty = document.getElementById('cfg_dirty');
-      if (dirty)
-        dirty.hidden = false;
-    });
+  for (const scope of ['project', 'user'] as const)
+    document.getElementById(`${scope}_cfg-view`)?.addEventListener('input', () => mark_unsaved(scope));
 
   // Add new ESP block
   const new_esp_button = document.getElementsByClassName('add_new_esp_block');
@@ -148,7 +133,6 @@ function main() {
     el.addEventListener("click", (event) => {
       const config: string = el.getAttribute('data-config') ?? '';
       add_esp_block(config);
-      reload();
     });
   }
   
@@ -160,7 +144,6 @@ function main() {
       const config: string = (event.currentTarget as HTMLElement).getAttribute('data-config') ?? '';
       const index: number = parseInt((event.currentTarget as HTMLElement).getAttribute('data-index') ?? '0', 0);
       delete_esp_block(config, index);
-      reload();
     });
   }
 
@@ -173,7 +156,6 @@ function main() {
       const config: string = el.getAttribute('data-config') ?? '';
       const index: number = parseInt(el.getAttribute('data-index') ?? '0', 0);
       add_step_to_esp(config, index);
-      reload();
     });
   }
 
@@ -186,7 +168,6 @@ function main() {
         const espIndex: number = parseInt((event.currentTarget as HTMLElement).getAttribute('data-esp-index') ?? '0', 0);
         const stepIndex: number = parseInt((event.currentTarget as HTMLElement).getAttribute('data-esp-step-index') ?? '0', 0);
         delete_esp_step(config, espIndex, stepIndex);
-        reload();
       }
     );
   }
@@ -197,20 +178,9 @@ function main() {
   document.getElementById('delete_source_config')?.addEventListener("click", delete_source_config);
 
 
-  //----------------------------
-  // Add handler for global variable
-  //----------------------------
-  
-  for (const el of document.querySelectorAll<HTMLElement>('.add_global_variable'))
-    el.addEventListener("click", () => {
-      add_global_variable(el);
-      reload();
-    });
-
   for (const el of document.querySelectorAll<HTMLElement>('.delete_global_variable'))
     el.addEventListener("click", () => {
       delete_global_variable(el.getAttribute('project_user') ?? '', el.getAttribute('key')?.split('|')[2] ?? '');
-      reload();
     });
 
   
@@ -366,6 +336,7 @@ function init_overrides(): void {
     wrapper.querySelector('.override_toggle')?.addEventListener('click', () => {
       const overridden = !wrapper.classList.contains('overridden');
       set_overridden(wrapper, overridden);
+      mark_unsaved('user');
       if (overridden)
         override_field(wrapper)?.focus();
     });
@@ -381,39 +352,8 @@ function init_overrides(): void {
 
 
 
-function add_global_variable(e: HTMLElement) {
-  
-  const config: string = e.getAttribute('config') ?? '';
-  save_config(config);
-
-  const key:string = (document.getElementById(`new_global_variable_key_${config}`) as TextField).value;
-  const value:string = (document.getElementById(`new_global_variable_value_${config}`) as TextField).value;
-  const type:string = (document.getElementById(`new_global_variable_type_${config}`) as HTMLSelectElement).value;
-
-
-  post({
-    command: "add_global_variable",
-    panel: panel,
-    panel_tab: panel_tab,
-    user_project: config_target(config),
-    key: key,
-    value: value,
-    type: type
-  });
-
-  reload();
-
-}
-
-
-
-
 function delete_global_variable(config: string, key: string) {
-
-  
-  save_config(config);
-
-  post({
+  change_page({
     command: "delete_global_variable",
     panel: panel,
     panel_tab: panel_tab,
@@ -426,8 +366,7 @@ function delete_global_variable(config: string, key: string) {
 
 
 function add_esp_block(config: string) {
-  
-  post({
+  change_page({
     command: "add_esp_block",
     panel: panel,
     panel_tab: panel_tab,
@@ -438,8 +377,7 @@ function add_esp_block(config: string) {
 
 
 function add_step_to_esp(config: string, index: number) {
-  
-  post({
+  change_page({
     command: "add_esp_step",
     panel: panel,
     panel_tab: panel_tab,
@@ -451,8 +389,7 @@ function add_step_to_esp(config: string, index: number) {
 
 
 function delete_esp_block(config: string, index: number) {
-  
-  post({
+  change_page({
     command: "delete_esp_block",
     panel: panel,
     panel_tab: panel_tab,
@@ -464,8 +401,7 @@ function delete_esp_block(config: string, index: number) {
 
 
 function delete_esp_step(config: string, espIndex: number, stepIndex: number) {
-
-  post({
+  change_page({
     command: "delete_esp_step",
     panel: panel,
     panel_tab: panel_tab,
@@ -480,7 +416,6 @@ function delete_esp_step(config: string, espIndex: number, stepIndex: number) {
 
 
 function edit_source_config() {
-  
   const config_source_list = document.getElementById('config_source_list') as HTMLSelectElement;
   const key: string|null = config_source_list.value;
 
@@ -491,28 +426,11 @@ function edit_source_config() {
 
 }
 
-function add_source_config() {
-
-  const config_source_list = document.getElementById('new_config_source_list') as HTMLSelectElement;
-  const key: string|null = config_source_list.value;
-
-  post({
-    command: "add_source_config",
-    panel: panel,
-    panel_tab: panel_tab,
-    source: key
-  });
-
-}
-
-
-
 function delete_source_config() {
-
   const config_source_list = document.getElementById('config_source_list') as HTMLSelectElement;
   const key: string|null = config_source_list.value;
 
-  post({
+  change_page({
     command: "delete_source_config",
     panel: panel,
     panel_tab: panel_tab,
@@ -524,12 +442,7 @@ function delete_source_config() {
 
 
 function delete_global_cmd(config: string, key: string) {
-
-  
-  save_config(config);
-
-
-  post({
+  change_page({
     command: "delete_global_cmd",
     panel: panel,
     panel_tab: panel_tab,
@@ -542,11 +455,7 @@ function delete_global_cmd(config: string, key: string) {
 
 
 function delete_compile_cmd(config: string, key: string) {
-
-  
-  save_config(config);
-
-  post({
+  change_page({
     command: "delete_compile_cmd",
     panel: panel,
     panel_tab: panel_tab,
@@ -559,11 +468,7 @@ function delete_compile_cmd(config: string, key: string) {
 
 
 function delete_global_step(config: string, key: string) {
-  
-  
-  save_config(config);
-
-  post({
+  change_page({
     command: "delete_global_step",
     panel: panel,
     panel_tab: panel_tab,
@@ -574,79 +479,8 @@ function delete_global_step(config: string, key: string) {
 }
 
 
-function add_global_cmd(e: HTMLElement) {
-  
-  const config: string = e.getAttribute('config') ?? '';
-
-
-  save_config(config);
-
-  const key = document.getElementById(`new_global_cmd_key_${config}`) as TextField;
-  const value = document.getElementById(`new_global_cmd_value_${config}`) as TextField;
-
-  post({
-    command: "add_global_cmd",
-    panel: panel,
-    panel_tab: panel_tab,
-    user_project: config_target(config),
-    key: key.value,
-    value: value.value
-  });
-
-}
-
-
-
-function add_compile_cmd(e: HTMLElement) {
-  
-  const config: string = e.getAttribute('config') ?? '';
-
-
-  save_config(config);
-
-  const key = document.getElementById(`new_compile_cmd_key_${config}`) as TextField;
-  const value = document.getElementById(`new_compile_cmd_value_${config}`) as TextField;
-
-  post({
-    command: "add_compile_cmd",
-    panel: panel,
-    panel_tab: panel_tab,
-    user_project: config_target(config),
-    key: key.value,
-    value: value.value
-  });
-
-}
-
-
-function add_global_step(e: HTMLElement) {
-  
-  const config: string = e.getAttribute('config') ?? '';
-
-  save_config(config);
-
-  const key = document.getElementById(`new_global_step_key_${config}`) as TextField;
-  const value = document.getElementById(`new_global_step_value_${config}`) as TextField;
-
-  post({
-    command: "add_global_step",
-    panel: panel,
-    panel_tab: panel_tab,
-    user_project: config_target(config),
-    key: key.value,
-    value: value.value
-  });
-
-}
-
-
-
-
 function add_language_attribute(class_prefix: string, language: string, attribute: string) {
-  
-  save_config(class_prefix);
-
-  post({
+  change_page({
     command: "add_language_attribute",
     panel: panel,
     panel_tab: panel_tab,
@@ -656,23 +490,6 @@ function add_language_attribute(class_prefix: string, language: string, attribut
   });
 
 }
-
-
-
-function add_language_settings(class_prefix: string, language: string) {
-  
-  save_config(class_prefix);
-
-  post({
-    command: "add_language_settings",
-    panel: panel,
-    panel_tab: panel_tab,
-    user_project: config_target(class_prefix),
-    language: language
-  });
-
-}
-
 
 
 
@@ -692,24 +509,99 @@ function vaidate (element: HTMLInputElement): void {
 }
 
 
+/** Save button: both scopes, even if not all is filled in */
 function save_configs() {
+  if (save_scopes(['project', 'user']))
+    reload();
+}
 
-  // save even if it's not all finished
 
-  save_config('project');
-  save_config('user');
+/** False if a field can't be saved: then nothing is saved, and a message says so */
+function save_scopes(scopes: Scope[]): boolean {
+  if (!check_json_fields(scopes) || !check_new_rows(scopes))
+    return false;
+
+  for (const scope of scopes)
+    save_config(scope);
 
   const ssh_password = document.getElementById("user|SSH_PASSWORD") as HTMLInputElement;
-  if (ssh_password.value.length > 0)
+  if (scopes.includes('user') && ssh_password.value.length > 0)
     post({
       command: `save_ssh_password`,
       panel: panel,
       panel_tab: panel_tab,
       password: ssh_password.value
     });
+  return true;
+}
 
+
+/** Before something renders the page again from the files: what was entered but not saved would be lost */
+function save_unsaved(): boolean {
+  return save_scopes([...unsaved]);
+}
+
+
+/** Adds or deletes an entry in the files. If saving fails, the extension skips the change and the page keeps its input. */
+function change_page(request: ConfigurationRequest): void {
+  if (!save_unsaved())
+    return;
+  post(request);
   reload();
+}
 
+
+/** Rows for a new entry of the scope, by the class of their Add button */
+function new_rows(scope: Scope): Record<'add_global_variable' | 'add_global_cmd' | 'add_compile_cmd' | 'add_global_step' | 'add_language_settings', NewRow> {
+  const field = (id: string) => document.getElementById(`${id}_${scope}`) as TextField;
+  return {
+    add_global_variable: { key: field('new_global_variable_key'), value: field('new_global_variable_value') },
+    add_global_cmd: { key: field('new_global_cmd_key'), value: field('new_global_cmd_value') },
+    add_compile_cmd: { key: field('new_compile_cmd_key'), value: field('new_compile_cmd_value') },
+    add_global_step: { key: field('new_global_step_key'), value: field('new_global_step_value') },
+    add_language_settings: { key: field('add_language_settings_name') }
+  };
+}
+
+
+/** Add button: saving includes what was entered in the rows for a new entry */
+function add_entry(scope: Scope, row: NewRow): void {
+  if (row.key.value.trim() === '') {
+    refuse_row(row);
+    return;
+  }
+  unsaved.add(scope);
+  if (save_unsaved())
+    reload();
+}
+
+
+/** A value for a new entry without a (valid) name can't be saved. Shows the first one. */
+function check_new_rows(scopes: Scope[]): boolean {
+  for (const scope of scopes)
+    for (const row of Object.values(new_rows(scope))) {
+      if (is_valid_row(row))
+        continue;
+      show_tabs(`${scope}_cfg`, (panel_of(row.key) ?? '').replace(`${scope}_`, ''));
+      refuse_row(row);
+      return false;
+    }
+  return true;
+}
+
+
+/** Conditions and properties of the extended source processing have to be JSON objects. Shows the first one that isn't. */
+function check_json_fields(scopes: Scope[]): boolean {
+  for (const scope of scopes)
+    for (const field of document.querySelectorAll<TextField>(`#${scope}_cfg-view .json_field`)) {
+      if (parse_json_field(field.value))
+        continue;
+      show_tabs(`${scope}_cfg`, (panel_of(field) ?? '').replace(`${scope}_`, ''));
+      field.focus();
+      showAlert(page_text('obi_text_invalid_json', 'Nothing was saved: this field has to be a JSON object, e.g. {"NAME": "value"}.'), 'error');
+      return false;
+    }
+  return true;
 }
 
 
@@ -878,14 +770,6 @@ function save_esp(config:string) {
     const allow_multiple_matches = (document.getElementById(`${config}|esp|${block_loop}|allow_multiple_matches`) as Checkbox).checked;
     const conditions = (document.getElementById(`${config}|esp|${block_loop}|conditions`) as TextField).value;
 
-
-    let conditionsDict: Record<string, string> = {};
-    try {
-      conditionsDict = JSON.parse(conditions);
-    } catch (e) {
-      console.error("Failed to parse properties as JSON:", conditions, e);
-    }
-
     steps = [];
 
     for (let i = 0; i < steps_count; i++) {
@@ -893,20 +777,13 @@ function save_esp(config:string) {
       const add_default = (document.getElementById(`${config}|esp|${block_loop}|steps|${i}|add_default_steps`) as Checkbox).checked;
       const step = (document.getElementById(`${config}|esp|${block_loop}|steps|${i}|step`) as TextField).value;
       const properties = (document.getElementById(`${config}|esp|${block_loop}|steps|${i}|properties`) as TextField).value;
-      // Convert properties string to a valid dictionary
-      let propertiesDict: Record<string, string> = {};
-      try {
-        propertiesDict = JSON.parse(properties);
-      } catch (e) {
-        console.error("Failed to parse properties as JSON:", properties, e);
-      }
       const exit_point_script = (document.getElementById(`${config}|esp|${block_loop}|steps|${i}|exit_point_script`) as TextField).value;
       const cmd = (document.getElementById(`${config}|esp|${block_loop}|steps|${i}|cmd`) as TextField | null)?.value ?? '';
       steps.push({ add_default_steps: add_default, 
         step: step, 
         // Only written when set; a command wins over the step
         ...(cmd.trim().length > 0 ? { cmd: cmd } : {}),
-        properties: propertiesDict, 
+        properties: parse_json_field(properties) ?? {},
         exit_point_script: exit_point_script 
       });
     }
@@ -914,7 +791,7 @@ function save_esp(config:string) {
     results.push({ 
       use_regex: use_regex,
       allow_multiple_matches: allow_multiple_matches, 
-      conditions: conditionsDict, 
+      conditions: parse_json_field(conditions) ?? {},   // valid: check_json_fields
       steps: steps 
     });
   };
@@ -932,14 +809,15 @@ function save_esp(config:string) {
 
 
 
-function save_config(class_prefix:string) {
+function save_config(class_prefix: Scope) {
 
-  let app_config: any = {};
+  let app_config: Record<string, unknown> = {};
 
 
-  const global_cmds = get_global_cmds(class_prefix);
-  const global_steps = get_global_steps(class_prefix);
-  const compile_cmds = get_compile_cmds(class_prefix);
+  const rows = new_rows(class_prefix);
+  const global_cmds = { ...get_global_cmds(class_prefix), ...new_entry(rows.add_global_cmd, text => text) };
+  const global_steps = { ...get_global_steps(class_prefix), ...new_entry(rows.add_global_step, parse_list_field) };
+  const compile_cmds = { ...get_compile_cmds(class_prefix), ...new_entry(rows.add_compile_cmd, text => text) };
   save_esp(class_prefix);
 
   app_config['global'] = { cmds: global_cmds, steps: global_steps, 'compile-cmds': compile_cmds };
@@ -1008,15 +886,24 @@ function save_config(class_prefix:string) {
   }
 
 
-  if (class_prefix !== 'user' && class_prefix !== 'project')
-    return;   // source configs are saved on their own page
+  const type = (document.getElementById(`new_global_variable_type_${class_prefix}`) as HTMLSelectElement).value;
+  const variables = new_entry(rows.add_global_variable, text => parse_setting_field(text, type));
+  // {}: a new language has no settings yet, an existing one keeps its settings
+  const languages = new_entry(rows.add_language_settings, () => ({}));
+  if (Object.keys(variables).length > 0) {
+    const global = app_config['global'] as { variables?: Record<string, unknown> };
+    global.variables = { ...global.variables, ...variables };
+  }
+  if (Object.keys(languages).length > 0)
+    app_config = deepmerge(app_config, { global: { settings: { language: languages } } });
+
   post({
     command: 'save_config',
     target: class_prefix,
     panel: panel,
     panel_tab: panel_tab,
     data: app_config,
-    unset: class_prefix === 'user' ? unset : undefined
+    unset: class_prefix === 'user' ? unset.filter(path => !Object.keys(variables).some(key => path === `global|variables|${key}`)) : undefined
   });
 }
 

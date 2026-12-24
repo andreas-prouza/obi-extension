@@ -4,8 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as sinon from 'sinon';
 import { AppConfig } from '../../extension/config/AppConfig';
-import { OBITools } from '../../extension/utilities/OBITools';
-import { OBICommands } from '../../extension/obi/OBICommands';
+import { LocalObi } from '../../extension/obi/LocalObi';
 
 
 // Local programs run without a shell: environment variables in local-obi-dir
@@ -37,7 +36,7 @@ suite('local-obi-dir with environment variables', () => {
 
 
   test('the python path is resolved', () => {
-    const python = OBITools.get_local_obi_python_path();
+    const python = LocalObi.get_local_obi_python_path();
     assert.ok(python);
     assert.ok(python.startsWith(path.join(dir, 'obi')), python);
     assert.ok(fs.existsSync(python));
@@ -45,12 +44,12 @@ suite('local-obi-dir with environment variables', () => {
 
 
   test('main.py is resolved', () => {
-    const args = OBICommands.local_obi_args(config, 'create');
+    const args = LocalObi.local_obi_args(config, 'create');
     assert.strictEqual(args[2], path.join(dir, 'obi', 'main.py'));
   });
 
 
   test('get_local_obi_dir is resolved', () => {
-    assert.strictEqual(OBITools.get_local_obi_dir(), path.join(dir, 'obi'));
+    assert.strictEqual(LocalObi.get_local_obi_dir(), path.join(dir, 'obi'));
   });
 });

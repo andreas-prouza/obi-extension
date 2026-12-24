@@ -8,7 +8,10 @@ import { AppConfig } from '../../extension/config/AppConfig';
 import { BranchBuildConfig } from '../../extension/config/BranchBuildConfig';
 import { BranchBuild, BranchBuildRefusal } from '../../extension/obi/BranchBuild';
 import { BackendUpdate } from '../../extension/obi/BackendUpdate';
-import { OBICommands } from '../../extension/obi/OBICommands';
+import { BuildListFile } from '../../extension/obi/BuildListFile';
+import { LocalObi } from '../../extension/obi/LocalObi';
+import { PreviewBuild } from '../../extension/obi/PreviewBuild';
+import { ProjectSetup } from '../../extension/obi/ProjectSetup';
 import { OBITools } from '../../extension/utilities/OBITools';
 import { SSH_Tasks } from '../../extension/utilities/SSH_Tasks';
 import { Workspace } from '../../extension/utilities/Workspace';
@@ -25,6 +28,7 @@ import { ExtensionSettings } from '../../extension/utilities/ExtensionSettings';
 import { BuildPackage } from '../../shared/BuildPackage';
 import { manage_branch_libraries } from '../../extension/obi/BranchLibraries';
 import { BuildHistoryProvider } from '../../webview/build_history/BuildHistoryProvider';
+import { CompileList } from '../../shared/CompileList';
 
 
 const SECTION = `\n[branch-build]\nticket-pattern = '(?i)\\bproj[-_](\\d+)'\nlib-name = "#$(ENV)_$(TICKET)"\n\n[branch-build.env]\nprouzalib = "PZ"\n`;
@@ -45,8 +49,8 @@ suite('Branch build', () => {
   function local_obi_version(version: number): void {
     fs.mkdirSync(path.join(local_obi, 'module'), { recursive: true });
     fs.writeFileSync(path.join(local_obi, 'module', 'obi_constants.py'), `class OBIConstants:\n    OBI_BACKEND_VERSION = ${version}\n`);
-    sinon.stub(OBITools, 'without_local_obi').returns(false);
-    sinon.stub(OBITools, 'get_local_obi_dir').returns(local_obi);
+    sinon.stub(LocalObi, 'without_local_obi').returns(false);
+    sinon.stub(LocalObi, 'get_local_obi_dir').returns(local_obi);
     const config = AppConfig.get_app_config();
     sinon.stub(AppConfig, 'get_app_config').returns({ ...config, general: { ...config.general, 'local-obi-dir': local_obi }, attributes_missing: () => false } as unknown as AppConfig);
   }
@@ -77,7 +81,7 @@ suite('Branch build', () => {
   test('saving the user configuration on the config page keeps its other sections', () => {
     fs.writeFileSync(user_file(), '[connection]\nssh-user = "MAX"\n\n[branch-build]\nenabled = false\n');
     sinon.stub(ProjectState, 'update').resolves();
-    sinon.stub(OBITools, 'check_local_obi');
+    sinon.stub(LocalObi, 'check_local_obi');
     sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
 
     OBIConfiguration.save_config(true, Workspace.get_workspace_uri(), { connection: { 'remote-host': 'ibmi' } });
@@ -89,7 +93,7 @@ suite('Branch build', () => {
 
 
   test('feature off: no --branch, no checks, also without a local OBI', async () => {
-    sinon.stub(OBITools, 'without_local_obi').returns(true);
+    sinon.stub(LocalObi, 'without_local_obi').returns(true);
     sinon.stub(BranchBuild, 'current_branch').returns('PROJ-337-order');
     assert.deepStrictEqual(BranchBuild.args(), []);
     BranchBuild.check_local_backend();
@@ -102,7 +106,7 @@ suite('Branch build', () => {
     sinon.stub(BranchBuild, 'current_branch').returns('PROJ-337-order');
     assert.deepStrictEqual(BranchBuild.args(), ['--branch=PROJ-337-order']);
 
-    const without = sinon.stub(OBITools, 'without_local_obi').returns(true);
+    const without = sinon.stub(LocalObi, 'without_local_obi').returns(true);
     assert.throws(() => BranchBuild.check_local_backend(), (e: unknown) => e instanceof BranchBuildRefusal && /need the local OBI/.test(e.message));
     without.restore();
 
@@ -115,14 +119,14 @@ suite('Branch build', () => {
 
   test('B4: Preview build without a local OBI is refused before the fallback builds a list', async () => {
     on();
-    sinon.stub(OBITools, 'without_local_obi').returns(true);
-    sinon.stub(OBITools, 'self_check');
+    sinon.stub(LocalObi, 'without_local_obi').returns(true);
+    sinon.stub(ProjectSetup, 'self_check');
     const config = AppConfig.get_app_config();
     sinon.stub(AppConfig, 'get_app_config').returns({ ...config, attributes_missing: () => false } as unknown as AppConfig);
-    const fallback = sinon.stub(OBITools, 'generate_source_change_lists').resolves([]);
+    const fallback = sinon.stub(PreviewBuild, 'generate_source_change_lists').resolves([]);
     const error = sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
 
-    assert.strictEqual(await OBICommands['do_show_changes']({} as vscode.ExtensionContext), false);
+    assert.strictEqual(await PreviewBuild.create(), false);
     assert.ok(fallback.notCalled);
     assert.match(String(error.firstCall.args[0]), /need the local OBI/);
   });
@@ -183,8 +187,8 @@ suite('Branch build', () => {
 
   test('git of a list is the one of its creation: later writes keep it', () => {
     const file = path.join(ws(), 'list.json');
-    const list: Record<string, unknown> = { compiles: [], git: { branch: 'PROJ-337-order', commit: 'abc1234' } };
-    OBITools.write_compile_list(file, list);
+    const list: CompileList = { compiles: [], git: { branch: 'PROJ-337-order', commit: 'abc1234' } };
+    BuildListFile.write_compile_list(file, list);
     assert.deepStrictEqual(DirTool.read_json_strict<Record<string, unknown>>(file)?.['git'], { branch: 'PROJ-337-order', commit: 'abc1234' });
   });
 
@@ -250,7 +254,7 @@ suite('Branch build', () => {
     OBITools.ext_context = { workspaceState: { get: (key: string) => state.get(key), update: async (key: string, value: unknown) => { state.set(key, value); } } } as unknown as vscode.ExtensionContext;
     const names = sinon.stub(BuildPackageStore.prototype, 'names').returns(['other']);
     const info = sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
-    const offer = (branch: string) => (OBICommands as unknown as Record<string, (branch: string) => void>)['offer_branch_package'](branch);
+    const offer = (branch: string) => (PreviewBuild as unknown as Record<string, (branch: string) => void>)['offer_branch_package'](branch);
     try {
       offer('PROJ-337-order');
       offer('PROJ-337-order');
@@ -346,7 +350,7 @@ suite('Branch build', () => {
 
   test('U1, U2: the Branch build fields of the project tab are saved into app-config.toml', () => {
     sinon.stub(ProjectState, 'update').resolves();
-    sinon.stub(OBITools, 'check_local_obi');
+    sinon.stub(LocalObi, 'check_local_obi');
     sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
     const warning = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
     const section = () => DirTool.read_toml_strict<Record<string, Record<string, unknown>>>(project_file())?.['branch-build'];
@@ -402,7 +406,7 @@ suite('Branch build', () => {
 
     on();
     sinon.stub(ProjectState, 'update').resolves();
-    sinon.stub(OBITools, 'check_local_obi');
+    sinon.stub(LocalObi, 'check_local_obi');
     sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
     sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
     const fields = OBIConfiguration.branch_build_fields(AppConfig.get_project_app_config(Workspace.get_workspace_uri()) as unknown as Record<string, unknown>);

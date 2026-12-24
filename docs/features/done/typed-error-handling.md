@@ -21,4 +21,4 @@ shape (`.message`, `.stack`) is assumed rather than checked.
   `e instanceof Error` and falls back to `String(e)`
 * Update call sites (`logger.error(error, error.stack)`, `error.message`) to use the helper instead of
   assuming `Error` shape
-* This depends on / pairs with [strict-typescript.md](../strict-typescript.md)
+* This depends on / pairs with [strict-typescript.md](strict-typescript.md)

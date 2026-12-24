@@ -4,6 +4,11 @@ import * as vscode from 'vscode';
 import { BuildSummary } from './webview/show_changes/BuildSummary';
 import { OBIController } from './webview/controller/OBIController';
 import { SourceListItem, SourceListProvider } from './webview/source_list/SourceListProvider';
+import { CompiledObjectList } from './extension/obi/CompiledObjectList';
+import { LocalObi } from './extension/obi/LocalObi';
+import { ProjectSetup } from './extension/obi/ProjectSetup';
+import { RegisteredViews } from './extension/obi/BuildViews';
+import { RemoteProject } from './extension/obi/RemoteProject';
 import { OBICommands } from './extension/obi/OBICommands';
 import { OBITools } from './extension/utilities/OBITools';
 import { OBIConfiguration } from './webview/controller/OBIConfiguration';
@@ -93,7 +98,7 @@ export function activate(context: vscode.ExtensionContext) {
 	// Also without a project: this creates it
 	// The OBI views and commands appear without reloading the window
 	register_command(context, 'obi.initialize-folder', async () => {
-		if (await OBITools.initialize_folder())
+		if (await ProjectSetup.initialize_folder())
 			await ProjectState.update();
 	});
 
@@ -105,7 +110,7 @@ export function activate(context: vscode.ExtensionContext) {
 	ProjectState.init(context, { on_project_found: register_project_features, on_valid: start_project_services });
 
 	// The build commands show their results in the views: src/extension imports nothing from src/webview
-	OBICommands.register_views({
+	RegisteredViews.register({
 		run_finished: process => OBIController.run_finished(process),
 		last_build_changed: () => OBIController.update_build_summary_timestamp(),
 		show_build_summary: () => BuildSummary.render(context.extensionUri, Workspace.get_workspace_uri()),
@@ -115,12 +120,7 @@ export function activate(context: vscode.ExtensionContext) {
 		apply_history_retention: keep => BuildHistoryProvider.apply_retention(keep),
 		reveal_history_build: history_dir_name => BuildHistoryProvider.reveal_build(history_dir_name),
 	});
-	// Updating the build commands from the configuration needs the local OBI calls of OBICommands and the build summary
-	RefreshCommands.init(context, {
-		local_obi_python: () => OBICommands.local_obi_python(),
-		local_obi_args: (config, action, source, extra) => OBICommands.local_obi_args(config, action, source, extra),
-		list_changed: () => BuildSummary.update(),
-	});
+	RefreshCommands.init(context);
 	ProjectState.update().catch((e: unknown) => show_error(vscode.l10n.t('OBI could not be started'), e));
 }
 
@@ -155,7 +155,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(Workspace.on_did_change_profile(() => OBIConfiguration.update()));
 
 	try {
-		OBITools.migrate_project_files(context);
+		ProjectSetup.migrate_project_files(context);
 	}
 	catch (e: unknown) {
 		show_error(vscode.l10n.t('OBI could not update the project files'), e);
@@ -212,7 +212,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 
 	register_command(context, 'obi.reset-compiled-object-list', () => {
 		// Only available with workspaces
-		OBICommands.reset_compiled_object_list();
+		CompiledObjectList.reset_compiled_object_list();
 	});
 
 	register_command(context, 'obi.get-remote-build-results', () => {
@@ -278,17 +278,17 @@ function register_project_features(context: vscode.ExtensionContext): void {
 
 	register_command(context, 'obi.show_changes', () => {
 		// Only available with workspaces
-		OBICommands.show_changes(context);
+		OBICommands.show_changes();
 	});
 
 	register_command(context, 'obi.show_single_changes', () => {
 		// Only available with workspaces
-		OBICommands.show_single_changes(context);
+		OBICommands.show_single_changes();
 	});
 
 	register_command(context, 'obi.run_build', () => {
 		// Only available with workspaces
-		OBICommands.run_build(context);
+		OBICommands.run_build();
 	});
 
 	register_command(context, 'obi.rerun_build', () => {
@@ -303,7 +303,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 
 	register_command(context, 'obi.run_single_build', () => {
 		// Only available with workspaces
-		OBICommands.run_single_build(context);
+		OBICommands.run_single_build();
 	});
 
 	register_command(context, 'obi.add-source-to-build-summary', () => {
@@ -335,7 +335,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 
 	register_command(context, 'obi.transfer-all', () => {
 		// Only available with workspaces
-		OBITools.transfer_project_folder(false);
+		RemoteProject.transfer_project_folder(false);
 	});
 
 	const obi_controller_provider = new OBIController(context.extensionUri);
@@ -426,13 +426,13 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	register_command(context, 'obi.source.store-hash', async (item?: SourceListItem | vscode.Uri) => {
 		const source = source_of(item);
 		if (source)
-			await OBICommands.store_source_hash(source);
+			await CompiledObjectList.store_source_hash(source);
 	});
 
 	register_command(context, 'obi.source.remove-hash', async (item?: SourceListItem | vscode.Uri) => {
 		const source = source_of(item);
 		if (source)
-			await OBICommands.remove_source_hash(source);
+			await CompiledObjectList.remove_source_hash(source);
 	});
 
 	register_command(context, 'obi.clearDiagnostics', () => {
@@ -446,6 +446,7 @@ function register_project_features(context: vscode.ExtensionContext): void {
 	// Watch for file renames in the workspace
 	const renameListener = vscode.workspace.onDidRenameFiles(async event => {
 		const app_config = AppConfig.get_app_config();
+		const renamed: [string, string][] = [];
 
 		for (const renamedFile of event.files) {
 			const old_source = DirTool.to_obi_source(renamedFile.oldUri.fsPath);
@@ -461,14 +462,16 @@ function register_project_features(context: vscode.ExtensionContext): void {
 				? (fs.readdirSync(new_path, { recursive: true }) as string[]).filter(file => fs.statSync(path.join(new_path, file)).isFile())
 				: undefined;
 
-			for (const [from, to] of renamed_sources(old_source, new_source, files_in_folder, app_config.general['supported-object-types'] ?? [])) {
-				try {
-					await SourceListProvider.sync_renamed_source_member(from, to);
-				}
-				catch (e) {
-					DirTool.show_save_error(e);
-				}
-			}
+			for (const pair of renamed_sources(old_source, new_source, files_in_folder, app_config.general['supported-object-types'] ?? []))
+				renamed.push(pair);
+		}
+
+		// All at once: each project file is written once, also for a folder with thousands of sources
+		try {
+			await SourceListProvider.sync_renamed_sources(renamed);
+		}
+		catch (e) {
+			DirTool.show_save_error(e);
 		}
 
 		SourceListProvider.get_instance().refresh();
@@ -493,7 +496,7 @@ function start_project_services(context: vscode.ExtensionContext): void {
 	BuildHistoryProvider.apply_retention().catch((e: unknown) => logger.warn(`Build history retention failed: ${e}`));
 	LocalSourceList.load_source_list();
 	// Setting obi.backend.autoUpdateLocal: git pull of the local OBI backend, once per session
-	BackendUpdate.update_local_on_start(OBITools.get_local_obi_dir()).catch((e: unknown) => logger.warn(`Updating the local OBI backend failed: ${e}`));
+	BackendUpdate.update_local_on_start(LocalObi.get_local_obi_dir()).catch((e: unknown) => logger.warn(`Updating the local OBI backend failed: ${e}`));
 }
 
 

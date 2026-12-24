@@ -45,7 +45,7 @@
     <span class="obi-muted save-hint">{{ global_stuff['get_text']('Saving rewrites the TOML file: comments in it are not kept.') | safe }}</span>
   </div>
 
-  <div id="error_text" class="cfg-banner error" show="{%if error_text | length > 0 %}true{% else %}false{% endif %}"><span class="codicon codicon-error"></span><span>{{ error_text | safe }}</span></div>
+  <div id="error_text" class="cfg-banner error" show="{%if error_text | length > 0 %}true{% else %}false{% endif %}"><span class="codicon codicon-error"></span><span>{{ error_text }}</span></div>
   <div id="still_missing" class="cfg-banner warning" hidden><span class="codicon codicon-warning"></span><span><b>{{ global_stuff['get_text']('Required values are missing:') | safe }}</b> <span id="still_missing_list"></span></span></div>
 
   <section class="scope-view" id="project_cfg-view">

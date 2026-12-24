@@ -1,6 +1,7 @@
 import assert from 'assert';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
+import { RegisteredViews } from '../../extension/obi/BuildViews';
 import { OBICommands } from '../../extension/obi/OBICommands';
 import { BuildViews } from '../../extension/obi/BuildViews';
 
@@ -10,7 +11,7 @@ suite('Build commands and views', () => {
 
   teardown(() => {
     sinon.restore();
-    OBICommands['views'] = undefined;
+    RegisteredViews.current = undefined;
   });
 
 
@@ -26,11 +27,11 @@ suite('Build commands and views', () => {
       apply_history_retention: async () => 0,
       reveal_history_build: async () => undefined,
     };
-    OBICommands.register_views(views);
+    RegisteredViews.register(views);
     sinon.stub(vscode.window, 'activeTextEditor').value(undefined);
     sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
 
-    assert.strictEqual(await OBICommands.show_single_changes({} as vscode.ExtensionContext), false);
+    assert.strictEqual(await OBICommands.show_single_changes(), false);
     assert.deepStrictEqual(calls, ['run_finished show_changes']);
   });
 
@@ -39,6 +40,6 @@ suite('Build commands and views', () => {
     sinon.stub(vscode.window, 'activeTextEditor').value(undefined);
     sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
 
-    assert.strictEqual(await OBICommands.show_single_changes({} as vscode.ExtensionContext), false);
+    assert.strictEqual(await OBICommands.show_single_changes(), false);
   });
 });

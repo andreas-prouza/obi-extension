@@ -5,7 +5,7 @@ import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 import { AppConfig } from '../../extension/config/AppConfig';
 import { Constants } from '../../shared/Constants';
-import { OBICommands } from '../../extension/obi/OBICommands';
+import { RemoteBuild } from '../../extension/obi/RemoteBuild';
 import { Workspace } from '../../extension/utilities/Workspace';
 import { BuildSummary } from '../../webview/show_changes/BuildSummary';
 import { reset_workspace } from './workspace_fixture';
@@ -41,7 +41,7 @@ suite('Build history config snapshot', () => {
 
   test('the history gets config.json without secret* variables, the compile list no config', () => {
     const ws = Workspace.get_workspace();
-    const dir_name = OBICommands.write_build_history(ws, { ...compile_list }, config_for('builder', 'ibmi.example'));
+    const dir_name = RemoteBuild.write_build_history(ws, { ...compile_list }, config_for('builder', 'ibmi.example'));
     const dir = path.join(ws, Constants.BUILD_HISTORY_DIR, dir_name);
 
     const history_list = JSON.parse(fs.readFileSync(path.join(dir, 'compile-list.json'), 'utf8'));
@@ -58,7 +58,7 @@ suite('Build history config snapshot', () => {
 
   test('the build summary of a history entry shows the host of config.json', () => {
     const ws = Workspace.get_workspace();
-    const dir_name = OBICommands.write_build_history(ws, { ...compile_list }, config_for('builder', 'ibmi.example'));
+    const dir_name = RemoteBuild.write_build_history(ws, { ...compile_list }, config_for('builder', 'ibmi.example'));
     BuildSummary['_current_compile_output_folder'] = path.join(Constants.BUILD_HISTORY_DIR, dir_name);
 
     const html: string = BuildSummary['generate_html'](vscode.Uri.file(Constants.EXTENSION_ROOT), fake_webview);
@@ -69,7 +69,7 @@ suite('Build history config snapshot', () => {
   test('a history entry keeps the profile it was built with, the current build list shows the active one', () => {
     const ws = Workspace.get_workspace();
     const profile = sinon.stub(Workspace, 'get_current_profile').returns('dev');
-    const dir_name = OBICommands.write_build_history(ws, { ...compile_list }, config_for('builder', 'ibmi.example'));
+    const dir_name = RemoteBuild.write_build_history(ws, { ...compile_list }, config_for('builder', 'ibmi.example'));
     const history_list = JSON.parse(fs.readFileSync(path.join(ws, Constants.BUILD_HISTORY_DIR, dir_name, 'compile-list.json'), 'utf8'));
     assert.strictEqual(history_list.profile, 'dev');
 
