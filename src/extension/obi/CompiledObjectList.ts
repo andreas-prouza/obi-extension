@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as source from '../../shared/Source';
+import { rename_entries } from '../../shared/SourceRename';
 import { AppConfig } from '../config/AppConfig';
 import { CurrentSourceHashes } from '../utilities/CurrentSourceHashes';
 import { DirTool } from '../utilities/DirTool';
@@ -72,14 +73,8 @@ export class CompiledObjectList {
 
     const file: string = path.join(Workspace.get_workspace(), config.general['compiled-object-list']);
     const source_hash_list: source.ISource = DirTool.read_json_strict<source.ISource>(file) || {};
-    const renamed = [...names].filter(([old_source]) => old_source in source_hash_list);
 
-    for (const [old_source, new_source] of renamed) {
-      source_hash_list[new_source] ??= source_hash_list[old_source];
-      delete source_hash_list[old_source];
-    }
-
-    if (renamed.length > 0)
+    if (rename_entries(source_hash_list, names, true))
       DirTool.update_json(file, source_hash_list);
   }
 

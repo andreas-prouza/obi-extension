@@ -1,4 +1,18 @@
-## [Unreleased]
+## [2.5.3]
+
+### Changes
+* **Build summary shows a running build**: a box at the top says what the build does now, with the elapsed time, the latest output line, *Show build output* and *Cancel*. It stays in view when you scroll. Buttons and checkboxes that would change the build list are disabled until the build ends ([docs](asserts/docs/building.md#build-summary))
+* **Start i-Releaser workflow: warning when a deployment is still open**: if the build list already has a deployment that is neither finished nor canceled, OBI shows its status and advises to finish or cancel it first. *Open in i-Releaser* opens it, *Start anyway* starts another one ([docs](asserts/docs/building.md#i-releaser-deployment))
+* **Command titles**: the commands of the build history, the timeline and the diagnostics are written like the others (*Update build history* instead of *Update Build History*)
+* **German texts**: *Source-Filter* is written the same everywhere (before also *Source Filter* and *Quellfilter*)
+
+### Bugfixes
+* **Transfer all to remote → Only minimum** failed in a project without `.obi/build-output` (e.g. a fresh clone), after the folder on the IBM i was already deleted. Now only `.obi/etc` is uploaded then
+* **Renaming several sources in one step** (a to b and b to c, or swapped names) keeps the settings, description and hash of each. Before, the entries of one of them were lost
+* **OBI: Get last build results from IBM i** shows *Download results* as its progress title instead of *Run build*
+
+
+## [2.5.2]
 
 ### Security
 * **Configuration page**: the path of *Local OBI path* is shown as text in the error message. Before, HTML in it (from the configuration of a cloned project) became part of the page; scripts were already blocked

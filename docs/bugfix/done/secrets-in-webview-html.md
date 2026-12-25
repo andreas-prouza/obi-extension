@@ -7,9 +7,9 @@
 
 # Current situation
 
-* The config page reads the SSH password from `SecretStorage` ([OBIConfiguration.ts:109](../../../src/webview/controller/OBIConfiguration.ts#L109)) and passes it to the template as `SSH_PASSWORD` ([OBIConfiguration.ts:126](../../../src/webview/controller/OBIConfiguration.ts#L126)). [config_details.html:56-57](../../../asserts/templates/controller/config_details.html#L56-L57) renders it as `value="{{ SSH_PASSWORD }}"`. The secret is then part of the webview DOM, visible in webview devtools and readable by any script in the page.
-* The i-Releaser token takes the same route ([DeploymentConfig.ts:105-114](../../../src/webview/deployment/DeploymentConfig.ts#L105-L114), [deployment-config.html:29](../../../asserts/templates/deployment/deployment-config.html#L29)).
-* `DeploymentConfig.save_config` ([DeploymentConfig.ts:166-175](../../../src/webview/deployment/DeploymentConfig.ts#L166-L175)) stores `auth-token || ''`, so an empty field overwrites the stored token with an empty string.
+* The config page reads the SSH password from `SecretStorage` ([OBIConfiguration.ts:109](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L109)) and passes it to the template as `SSH_PASSWORD` ([OBIConfiguration.ts:126](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L126)). [config_details.html:56-57](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/controller/config_details.html#L56-L57) renders it as `value="{{ SSH_PASSWORD }}"`. The secret is then part of the webview DOM, visible in webview devtools and readable by any script in the page.
+* The i-Releaser token takes the same route ([DeploymentConfig.ts:105-114](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/deployment/DeploymentConfig.ts#L105-L114), [deployment-config.html:29](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/deployment/deployment-config.html#L29)).
+* `DeploymentConfig.save_config` ([DeploymentConfig.ts:166-175](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/deployment/DeploymentConfig.ts#L166-L175)) stores `auth-token || ''`, so an empty field overwrites the stored token with an empty string.
 
 
 # Fix

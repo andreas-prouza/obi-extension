@@ -7,6 +7,7 @@ import { logger } from './Logger';
 import { IQualifiedSource, ISourceInfos } from '../../shared/Source';
 import { Constants } from '../../shared/Constants';
 import { file_stamp } from '../../shared/CachedFiles';
+import { rename_entries } from '../../shared/SourceRename';
 import { InventoryEntry, apply_source_filters, is_supported, to_qualified, walk_sources } from './SourceInventory';
 
 
@@ -221,19 +222,17 @@ export class LocalSourceList {
     if (!infos || typeof infos !== 'object' || Array.isArray(infos))
       return;
 
-    const renamed = [...names].filter(([old_source]) => old_source in infos);
-    if (renamed.length === 0)
+    if (!rename_entries(infos, names))
       return;
-    for (const [old_source, new_source] of renamed) {
-      infos[new_source] = infos[old_source];
-      delete infos[old_source];
-    }
     DirTool.update_json(file, infos);
 
-    if (LocalSourceList.source_info_list) {
-      for (const [old_source, new_source] of renamed) {
-        LocalSourceList.source_info_list[new_source] = infos[new_source];
-        delete LocalSourceList.source_info_list[old_source];
+    const cached = LocalSourceList.source_info_list;
+    if (cached) {
+      for (const old_source of names.keys())
+        delete cached[old_source];
+      for (const new_source of names.values()) {
+        if (Object.hasOwn(infos, new_source))
+          cached[new_source] = infos[new_source];
       }
     }
   }

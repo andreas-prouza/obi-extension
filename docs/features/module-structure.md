@@ -11,7 +11,7 @@ Pairs with [split-god-object-files.md](done/split-god-object-files.md). Pure ref
 
 * **Circular imports and wrong direction**, for example:
   * `shared/AppConfig.ts` ↔ `extension/utilities/OBITools.ts` (AppConfig uses `OBITools.override_dict` and `get_local_obi_python_path`; OBITools uses AppConfig);
-  * `extension/utilities/Workspace.ts` imports the webview `OBIConfiguration` ([Workspace.ts:6](../../src/extension/utilities/Workspace.ts#L6)) to refresh it on profile change;
+  * `extension/utilities/Workspace.ts` imports the webview `OBIConfiguration` ([Workspace.ts:6](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/Workspace.ts#L6)) to refresh it on profile change;
   * `shared/ConstantsCallback.ts` imports tree providers from `webview/`;
   * `DirTool` imports `AppConfig` (for URIs) and `Workspace`.
 * **Global static state** in almost every class (`SSH_Tasks.context`, `OBITools.ext_context`, `BuildSummary._extensionUri`, `…currentPanel`). Tests can't create isolated instances.

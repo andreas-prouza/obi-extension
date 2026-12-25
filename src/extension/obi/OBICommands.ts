@@ -254,7 +254,7 @@ export class OBICommands {
 
     await vscode.window.withProgress({
       location: vscode.ProgressLocation.Notification,
-      title: vscode.l10n.t('Run build'),
+      title: vscode.l10n.t('Download results'),
     },
       async progress => {
         

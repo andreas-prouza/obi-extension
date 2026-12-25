@@ -9,7 +9,7 @@ Rule: [architecture.md → GUI](../../architecture.md#gui) ("Icons sollen soweit
 
 # Current situation
 
-* `SourceListItem` ([SourceListProvider.ts:633-660](../../../src/webview/source_list/SourceListProvider.ts#L633-L660)) uses `asserts/img/{light,dark}/edit.svg` for members and `error.svg` for members whose file is missing. The paths are built from `__filename`.
+* `SourceListItem` ([SourceListProvider.ts:633-660](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L633-L660)) uses `asserts/img/{light,dark}/edit.svg` for members and `error.svg` for members whose file is missing. The paths are built from `__filename`.
 * These SVGs are copies of codicons. They don't follow the product icon theme or theme colours.
 * `asserts/img/dark`, `light` and `light_old` contain 1,014 SVGs (6.8 MB). Only these two are referenced anywhere. `asserts/img/ext/logo.png` is the extension icon and stays.
 * The build history tree already uses `ThemeIcon` ([BuildHistoryProvider.ts](../../../src/webview/build_history/BuildHistoryProvider.ts)).

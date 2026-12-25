@@ -9,17 +9,17 @@ Related: [webview-bundling.md](webview-bundling.md), [dependency-hygiene.md](../
 
 # Current situation
 
-* None of the templates in [asserts/templates/](../../../asserts/templates/) sets a `Content-Security-Policy`. The nonce generated in `get_global_stuff` ([OBITools.ts:476](../../../src/extension/utilities/OBITools.ts#L476)) is put on the module scripts, but without a CSP it has no effect.
+* None of the templates in [asserts/templates/](../../../asserts/templates/) sets a `Content-Security-Policy`. The nonce generated in `get_global_stuff` ([OBITools.ts:476](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L476)) is put on the module scripts, but without a CSP it has no effect.
 * `getNonce()` ([getNonce.ts](../../../src/extension/utilities/getNonce.ts)) uses `Math.random()`.
 * Inline scripts and handlers that a strict CSP would block:
 
   | Template | Inline code |
   |---|---|
-  | [configuration.html:120-123](../../../asserts/templates/controller/configuration.html#L120-L123) | `panel = "{{ panel }}"; panel_tab = "{{ panel_tab }}";` |
-  | [config_source_list.html:38-46](../../../asserts/templates/controller/config_source_list.html#L38-L46) | `new TomSelect("#config_source_list", …)` |
-  | [maintain-source-dependency.html:146-212](../../../asserts/templates/source_list/maintain-source-dependency.html#L146-L212) | two `new TomSelect(…)` and a commented-out Choices block |
-  | [source-infos-config.html:66](../../../asserts/templates/source_list/source-infos-config.html#L66), [91-119](../../../asserts/templates/source_list/source-infos-config.html#L91-L119) | `onfocusout=…`, `update_cell()` — removed by [source-description-xss.md](../../bugfix/done/source-description-xss.md) |
-  | [show_changes/index.html:26](../../../asserts/templates/show_changes/index.html#L26) | `onclick="run_build()"`. `run_build` is module-scoped and not reachable from there anyway (the bundle also adds a listener), so this handler only throws. |
+  | [configuration.html:120-123](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/controller/configuration.html#L120-L123) | `panel = "{{ panel }}"; panel_tab = "{{ panel_tab }}";` |
+  | [config_source_list.html:38-46](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/controller/config_source_list.html#L38-L46) | `new TomSelect("#config_source_list", …)` |
+  | [maintain-source-dependency.html:146-212](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/source_list/maintain-source-dependency.html#L146-L212) | two `new TomSelect(…)` and a commented-out Choices block |
+  | [source-infos-config.html:66](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/source_list/source-infos-config.html#L66), [91-119](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/source_list/source-infos-config.html#L91-L119) | `onfocusout=…`, `update_cell()` — removed by [source-description-xss.md](../../bugfix/done/source-description-xss.md) |
+  | [show_changes/index.html:26](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/show_changes/index.html#L26) | `onclick="run_build()"`. `run_build` is module-scoped and not reachable from there anyway (the bundle also adds a listener), so this handler only throws. |
 
 * All webviews set `enableCommandUris: true`, but only 8 templates use `command:` links, and only for `vscode.open` (16×) and `obi.open_build_summary` (1×).
 

@@ -7,12 +7,12 @@
 
 # Current situation
 
-* `SourceListProvider.getChildren()` for the root ([SourceListProvider.ts:58-94](../../../src/webview/source_list/SourceListProvider.ts#L58-L94)) starts `LocalSourceList.get_filtered_sources_with_details()` for **every** filter file. Each call walks the whole source folder again (`get_local_sources` → `DirTool.get_all_files_in_dir3`, [LocalSourceList.ts:111-138](../../../src/extension/utilities/LocalSourceList.ts#L111-L138)), even for filters that are never expanded.
-* Every `load_source_list()` runs `obi.source-filter.update` → root refresh → all walks again ([LocalSourceList.ts:44](../../../src/extension/utilities/LocalSourceList.ts#L44)).
-* `get_filtered_sources` ([LocalSourceList.ts:202-256](../../../src/extension/utilities/LocalSourceList.ts#L202-L256)) compiles RegExp / wildcard matchers for every source × filter entry. An invalid regex throws and breaks the filter. A source matching two entries is added twice.
-* `get_values_by_key` ([SourceListProvider.ts:560-581](../../../src/webview/source_list/SourceListProvider.ts#L560-L581)) deduplicates with `result.some()` (O(n²)).
-* `load_source_infos` calls `existsSync` for every entry of `source-infos.json` ([LocalSourceList.ts:88-92](../../../src/extension/utilities/LocalSourceList.ts#L88-L92)).
-* `this.items` collects every created tree item and is only cleared on root refresh. `onDidChangeActiveTextEditor` searches it linearly ([SourceListProvider.ts:456-476](../../../src/webview/source_list/SourceListProvider.ts#L456-L476)).
+* `SourceListProvider.getChildren()` for the root ([SourceListProvider.ts:58-94](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L58-L94)) starts `LocalSourceList.get_filtered_sources_with_details()` for **every** filter file. Each call walks the whole source folder again (`get_local_sources` → `DirTool.get_all_files_in_dir3`, [LocalSourceList.ts:111-138](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/LocalSourceList.ts#L111-L138)), even for filters that are never expanded.
+* Every `load_source_list()` runs `obi.source-filter.update` → root refresh → all walks again ([LocalSourceList.ts:44](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/LocalSourceList.ts#L44)).
+* `get_filtered_sources` ([LocalSourceList.ts:202-256](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/LocalSourceList.ts#L202-L256)) compiles RegExp / wildcard matchers for every source × filter entry. An invalid regex throws and breaks the filter. A source matching two entries is added twice.
+* `get_values_by_key` ([SourceListProvider.ts:560-581](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L560-L581)) deduplicates with `result.some()` (O(n²)).
+* `load_source_infos` calls `existsSync` for every entry of `source-infos.json` ([LocalSourceList.ts:88-92](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/LocalSourceList.ts#L88-L92)).
+* `this.items` collects every created tree item and is only cleared on root refresh. `onDidChangeActiveTextEditor` searches it linearly ([SourceListProvider.ts:456-476](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L456-L476)).
 
 
 # New feature

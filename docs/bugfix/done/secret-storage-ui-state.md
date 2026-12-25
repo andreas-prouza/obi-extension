@@ -8,8 +8,8 @@
 # Current situation
 
 The config page remembers the last selected tab in the OS keychain:
-* read: [OBIConfiguration.ts:115-116](../../../src/webview/controller/OBIConfiguration.ts#L115-L116) (`obi|config|panel`, `obi|config|panel_tab`)
-* write: [OBIConfiguration.ts:178-181](../../../src/webview/controller/OBIConfiguration.ts#L178-L181), on **every** message that contains `panel` / `panel_tab`, which is almost all of them
+* read: [OBIConfiguration.ts:115-116](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L115-L116) (`obi|config|panel`, `obi|config|panel_tab`)
+* write: [OBIConfiguration.ts:178-181](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L178-L181), on **every** message that contains `panel` / `panel_tab`, which is almost all of them
 
 The keychain is meant for secrets. Each access is a round-trip to the OS keychain (libsecret / Keychain / Credential Manager), which is slow and on some Linux setups can show unlock prompts.
 
@@ -29,7 +29,7 @@ The keychain is meant for secrets. Each access is a round-trip to the OS keychai
    context.secrets.delete('obi|config|panel');
    context.secrets.delete('obi|config|panel_tab');
    ```
-3. Validate the values before using them in the template: they are rendered into `<script>` today ([configuration.html:120-123](../../../asserts/templates/controller/configuration.html#L120-L123)). Allow only `^[a-z_]+$` / `^tab-\d+$`; anything else falls back to the defaults. (The inline script itself is removed in [webview-csp.md](../../features/done/webview-csp.md).)
+3. Validate the values before using them in the template: they are rendered into `<script>` today ([configuration.html:120-123](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/controller/configuration.html#L120-L123)). Allow only `^[a-z_]+$` / `^tab-\d+$`; anything else falls back to the defaults. (The inline script itself is removed in [webview-csp.md](../../features/done/webview-csp.md).)
 
 
 ### Definition of done

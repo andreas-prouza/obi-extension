@@ -198,9 +198,7 @@ export class RemoteProject {
 
       vscode.window.showInformationMessage(vscode.l10n.t('No OBI project on the IBM i yet: the configuration is transferred first.'));
       logger.info(`First transfer of ${local_dir}/.obi/etc and ${Constants.BUILD_OUTPUT_DIR} to ${remote_dir}`);
-      await SSH_Tasks.transfer_dir(`${local_dir}/.obi/etc`, `${remote_dir}/.obi/etc`);
-      if (DirTool.dir_exists(path.join(local_dir, Constants.BUILD_OUTPUT_DIR)))
-        await SSH_Tasks.transfer_dir(`${local_dir}/${Constants.BUILD_OUTPUT_DIR}`, `${remote_dir}/${Constants.BUILD_OUTPUT_DIR}`);
+      await RemoteProject.transfer_minimum(local_dir, remote_dir);
       return true;
     }
     catch (e: unknown) {
@@ -230,7 +228,14 @@ export class RemoteProject {
       throw Error('Cleanup of remote directory failed!');
 
     logger.info(`Transfer local dir ${local_dir}/.obi to ${remote_dir}/.obi`);
+    await RemoteProject.transfer_minimum(local_dir, remote_dir);
+  }
+
+
+  /** Uploads `.obi/etc` and the build output folder, which a project doesn't have before its first preview (e.g. a fresh clone) */
+  private static async transfer_minimum(local_dir: string, remote_dir: string): Promise<void> {
     await SSH_Tasks.transfer_dir(`${local_dir}/.obi/etc`, `${remote_dir}/.obi/etc`);
-    await SSH_Tasks.transfer_dir(`${local_dir}/${Constants.BUILD_OUTPUT_DIR}`, `${remote_dir}/${Constants.BUILD_OUTPUT_DIR}`);
+    if (DirTool.dir_exists(path.join(local_dir, Constants.BUILD_OUTPUT_DIR)))
+      await SSH_Tasks.transfer_dir(`${local_dir}/${Constants.BUILD_OUTPUT_DIR}`, `${remote_dir}/${Constants.BUILD_OUTPUT_DIR}`);
   }
 }

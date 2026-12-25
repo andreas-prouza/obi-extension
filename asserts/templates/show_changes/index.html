@@ -40,6 +40,20 @@
       </div>
       {% endif %}
     </div>
+    <!-- The running build: filled and shown by show_changes.ts, also while it runs (message running_build) -->
+    <div class="run-box summary-run" id="running_build" role="status" hidden{% if running_build %} data-started="{{ running_build.started }}" data-step="{{ running_build.step }}" data-line="{{ running_build.line }}"{% endif %}>
+      <div class="run-line">
+        <span class="codicon codicon-sync codicon-modifier-spin"></span>
+        <span>{{ global_stuff['get_text']('Build is running') | safe }}</span>
+        <span class="obi-muted run-time" id="running_build_time" aria-live="off"></span>
+        <span class="obi-muted run-step" id="running_build_step"></span>
+        <span class="spacer"></span>
+        <button type="button" class="btn secondary small" id="show_build_output"><span class="codicon codicon-list-flat"></span>{{ global_stuff['get_text']('Show build output') | safe }}</button>
+        <button type="button" class="btn secondary small" id="cancel_build"><span class="codicon codicon-debug-stop"></span>{{ global_stuff['get_text']('Cancel') | safe }}</button>
+      </div>
+      <div class="run-bar"><i></i></div>
+      <code class="run-output" id="running_build_line" aria-live="off"></code>
+    </div>
     {% if compile_list %}
     <div class="page-meta">
       <span title="{{ global_stuff['get_text']('Created at') | safe }}"><span class="codicon codicon-history"></span>{{ created_timestamp }}</span>

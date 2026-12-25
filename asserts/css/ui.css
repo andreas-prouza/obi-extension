@@ -145,6 +145,11 @@ body.obi-page {
   opacity: 1;
 }
 
+.obi-check:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
 
 /* Status pill: the colour of the status from the theme, for builds (new, success, …) and i-Releaser (ir-…) */
 .status-pill {
@@ -943,6 +948,45 @@ body.obi-view {
   height: 100%;
   background: var(--vscode-progressBar-background, var(--obi-running));
   animation: obi-progress 1.4s ease-in-out infinite;
+}
+
+/* Build summary: stays in view while the build list scrolls */
+.summary-run {
+  position: sticky;
+  top: 8px;
+  z-index: 10;
+  display: flex;
+  margin: 12px 0;
+  border-left: 3px solid var(--obi-running);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+}
+
+.summary-run[hidden] {
+  display: none;
+}
+
+.summary-run .run-line {
+  flex-wrap: wrap;
+}
+
+.summary-run .codicon-sync {
+  color: var(--obi-running);
+}
+
+.run-step {
+  font-weight: normal;
+}
+
+.run-output {
+  overflow: hidden;
+  color: var(--obi-muted);
+  font-family: var(--obi-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-output:empty {
+  display: none;
 }
 
 @keyframes obi-progress {

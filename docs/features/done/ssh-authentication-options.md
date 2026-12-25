@@ -4,12 +4,12 @@
 |---|---|---|---|---|
 | Feature | 🟠 | finished (Unreleased) | [usability.md U6](../../improvements/usability.md#u6--ssh-authentication-options-are-limited) | [bugfix/ssh-keepalive-interval.md](../../bugfix/done/ssh-keepalive-interval.md) (`build_connect_config`), [ssh-host-key-verification.md](ssh-host-key-verification.md) |
 
-Also fixes [bugs.md #23](../../bugs.md#23--ssh-key-placeholder-uses--which-is-not-supported).
+Also fixes bugs.md #23.
 
 
 # Current situation
 
-`SSH_Tasks.connect()` ([SSH_Tasks.ts:83-135](../../../src/extension/utilities/SSH_Tasks.ts#L83-L135)):
+`SSH_Tasks.connect()` ([SSH_Tasks.ts:83-135](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L83-L135)):
 * uses `password` from `SecretStorage` (key `obi|<profile>|<host>|<user>`) or prompts for it. A prompted password is **not** offered for saving, so users without a saved password are asked again after every restart;
 * uses `privateKeyPath` from `ssh-key`. Encrypted keys fail, because no passphrase is supported. `~` isn't expanded (bugs.md #23);
 * doesn't use `ssh-agent` / Pageant;
@@ -27,7 +27,7 @@ Also fixes [bugs.md #23](../../bugs.md#23--ssh-key-placeholder-uses--which-is-no
 | `ssh-agent` | boolean | `false` | use the running agent (`SSH_AUTH_SOCK`, on Windows Pageant) |
 | `ssh-key` | string | – | private key path; `~` and `%USERPROFILE%` / `$HOME` expanded locally |
 
-* Add them to `ConfigConnection` ([AppConfig.ts:66-87](../../../src/extension/config/AppConfig.ts#L66-L87)), the user tab of [config_details.html](../../../asserts/templates/controller/config_details.html), [configuration.md](../../../asserts/docs/configuration.md#connection) and [ssh.md](../../../asserts/docs/ssh.md).
+* Add them to `ConfigConnection` ([AppConfig.ts:66-87](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/AppConfig.ts#L66-L87)), the user tab of [config_details.html](../../../asserts/templates/controller/config_details.html), [configuration.md](../../../asserts/docs/configuration.md#connection) and [ssh.md](../../../asserts/docs/ssh.md).
 * The Python OBI doesn't use `[connection]` (verify); otherwise check that unknown keys don't break it.
 
 ## 2. Authentication order

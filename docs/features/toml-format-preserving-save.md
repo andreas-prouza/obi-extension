@@ -9,7 +9,7 @@ Related: [bugfix/config-migration-on-fresh-clone.md](../bugfix/done/config-migra
 
 # Current situation
 
-`DirTool.write_toml` ([DirTool.ts:341-361](../../src/extension/utilities/DirTool.ts#L341-L361)) serializes the whole object with `smol-toml`. Every save from the config page, the source config page or the ESP editor rewrites the file:
+`DirTool.write_toml` ([DirTool.ts:341-361](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L341-L361)) serializes the whole object with `smol-toml`. Every save from the config page, the source config page or the ESP editor rewrites the file:
 * comments disappear (the template [app-config.toml](../../obi-media/.obi/etc/app-config.toml) contains several, e.g. `#remote-host`, `#INCLUDE_BNDDIR`, `#prouzalib = "prouzat1"`);
 * tables and keys are reordered, and quoting/array layout change;
 * git diffs of a one-value change touch the whole file.

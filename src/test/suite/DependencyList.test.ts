@@ -106,6 +106,21 @@ suite('Changing dependency.json (dependency editor, deleted and renamed sources)
   });
 
 
+  test('renaming a→b and b→c in one step keeps the entries of both in every project file', async () => {
+    const D = 'prouzalib/qrpglesrc/renamed.rpgle.pgm';
+    const names = [Constants.DEPENDENCY_LIST, Constants.COMPILED_OBJECT_LIST, Constants.SOURCE_INFOS, Constants.OBI_SOURCE_CONFIG_FILE].map(name => path.join(Workspace.get_workspace(), name));
+    const content = (a: string, b: string) => [{ [a]: [C], [b]: [] }, { [a]: 'hash a', [b]: 'hash b' }, { [a]: { description: 'A' }, [b]: { description: 'B' } }];
+    content(A, B).forEach((value, i) => fs.writeFileSync(names[i], JSON.stringify(value)));
+    fs.writeFileSync(names[3], `['${A}']\nsteps = ["a"]\n\n['${B}']\nsteps = ["b"]\n`);
+
+    await SourceListProvider.sync_renamed_sources([[A, B], [B, D]]);
+
+    assert.deepStrictEqual(names.slice(0, 3).map(name => JSON.parse(fs.readFileSync(name, 'utf8')) as unknown), content(B, D));
+    const configs = AppConfig.get_source_configs();
+    assert.deepStrictEqual([configs?.[A], configs?.[B]?.steps, configs?.[D]?.steps], [undefined, ['a'], ['b']]);
+  });
+
+
   test('no file, an empty file and [] are an empty list', async () => {
     for (const content of [undefined, '', '[]']) {
       if (content === undefined)

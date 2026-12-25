@@ -9,9 +9,9 @@
 
 [HealthyWatchdog.ts](../../../src/extension/utilities/HealthyWatchdog.ts):
 * One watcher for `{.obi/etc,.obi/source-list,.obi/build-output,.obi/build-history,.obi/tmp}/**/*` (create, change, delete).
-* Every event on a file triggers an MD5 hash of that file ([lines 92-99](../../../src/extension/utilities/HealthyWatchdog.ts#L92-L99)). That includes every file a build writes into `.obi/tmp` and `.obi/build-output`, and every file copied into `.obi/build-history/<ts>` after each build. The `file_hashes` map grows without limit.
+* Every event on a file triggers an MD5 hash of that file ([lines 92-99](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/HealthyWatchdog.ts#L92-L99)). That includes every file a build writes into `.obi/tmp` and `.obi/build-output`, and every file copied into `.obi/build-history/<ts>` after each build. The `file_hashes` map grows without limit.
 * Each event under `.obi/build-history` refreshes the history tree, so one build can cause dozens of refreshes.
-* The source watcher ([lines 116-131](../../../src/extension/utilities/HealthyWatchdog.ts#L116-L131)) reloads the complete source list on every create/delete under `src/`. A branch switch touching 1,000 files causes repeated full rescans (only coalesced while one scan is running).
+* The source watcher ([lines 116-131](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/HealthyWatchdog.ts#L116-L131)) reloads the complete source list on every create/delete under `src/`. A branch switch touching 1,000 files causes repeated full rescans (only coalesced while one scan is running).
 * `console.log` on every event.
 
 The hash check exists to suppress no-op changes, e.g. `workspace-settings.json` being rewritten with the same content by `Workspace.change_profile`, which would otherwise loop through the callback.

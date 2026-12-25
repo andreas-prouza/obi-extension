@@ -9,7 +9,7 @@ Related: [features/toml-format-preserving-save.md](../../features/toml-format-pr
 
 # Current situation
 
-`OBITools.self_check()` ([OBITools.ts:107-140](../../../src/extension/utilities/OBITools.ts#L107-L140)) decides which migrations to run by comparing the extension version with `workspaceState.get('obi.version')`:
+`OBITools.self_check()` ([OBITools.ts:107-140](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L107-L140)) decides which migrations to run by comparing the extension version with `workspaceState.get('obi.version')`:
 
 | Condition (`major·minor·patch` padded) | Action |
 |---|---|
@@ -22,7 +22,7 @@ Related: [features/toml-format-preserving-save.md](../../features/toml-format-pr
 * the four paths are reset to defaults. The template uses `source-list = ".obi/etc/source-list-local.json"`, the default is `.obi/etc/source-list.json`;
 * local changes in `constants.py` / `logger_config.py` are overwritten without notice.
 
-`self_check()` is also called on every *Show changes* ([OBICommands.ts:375](../../../src/extension/obi/OBICommands.ts#L375)), but the version is updated right after the first run, so in practice the migration runs once per machine.
+`self_check()` is also called on every *Show changes* ([OBICommands.ts:375](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L375)), but the version is updated right after the first run, so in practice the migration runs once per machine.
 
 
 # Fix

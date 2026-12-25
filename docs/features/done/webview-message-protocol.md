@@ -10,11 +10,11 @@ Related: [bugfix/profile-name-validation.md](../../bugfix/done/profile-name-vali
 # Current situation
 
 * Every webview handler takes `message: any` and trusts its fields:
-  * `BuildSummary` `file_content` returns the content of **any** path the page sends ([BuildSummary.ts:126-133](../../../src/webview/show_changes/BuildSummary.ts#L126-L133));
-  * `open_file` joins `message.source` without a traversal check ([BuildSummary.ts:115-124](../../../src/webview/show_changes/BuildSummary.ts#L115-L124));
-  * `save_custom_data` stores arbitrary data under arbitrary keys ([BuildSummary.ts:135-145](../../../src/webview/show_changes/BuildSummary.ts#L135-L145));
-  * `OBIConfiguration.save_config` deep-merges arbitrary objects into TOML files, without a guard against `__proto__` / `constructor` / `prototype` keys ([OBIConfiguration.ts:434-447](../../../src/webview/controller/OBIConfiguration.ts#L434-L447));
-  * `change_profile` accepts any string ([OBIController.ts:243-245](../../../src/webview/controller/OBIController.ts#L243-L245)).
+  * `BuildSummary` `file_content` returns the content of **any** path the page sends ([BuildSummary.ts:126-133](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L126-L133));
+  * `open_file` joins `message.source` without a traversal check ([BuildSummary.ts:115-124](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L115-L124));
+  * `save_custom_data` stores arbitrary data under arbitrary keys ([BuildSummary.ts:135-145](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L135-L145));
+  * `OBIConfiguration.save_config` deep-merges arbitrary objects into TOML files, without a guard against `__proto__` / `constructor` / `prototype` keys ([OBIConfiguration.ts:434-447](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L434-L447));
+  * `change_profile` accepts any string ([OBIController.ts:243-245](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L243-L245)).
 * Message names are free-form strings on both sides, e.g. `"${class_prefix}_save"` built at runtime in [config.ts](../../../src/webview/controller/javascript/config.ts). Typos fail silently.
 
 A script that runs in a webview (see [security.md S5/S6](../../improvements/security.md#s5--stored-xss-in-the-source-description-editor)) can therefore read local files and write configuration.

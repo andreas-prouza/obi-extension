@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Refactoring | 🟡 | finished (check-repo rule tested with a violation; registration test without exceptions) | [improvements v2.2.3 D4](../../improvements/v2.2.3/README.md), [bugs.md #9](../../bugs.md#9--contributed-commands-that-are-not-registered), [bugs.md #10](../../bugs.md#10--when-on-contributescommands-has-no-effect) | – |
+| Refactoring | 🟡 | finished (check-repo rule tested with a violation; registration test without exceptions) | [improvements v2.2.3 D4](../../improvements/v2.2.3/README.md), bugs.md #9, bugs.md #10 | – |
 
 
 # Current situation

@@ -12,7 +12,7 @@ Step 2 of 3:
 
 # Current situation
 
-* The view `obi.deployment` is a webview ([I_Releaser.ts](../../src/webview/deployment/I_Releaser.ts), `deployment/i-releaser.html`, `javascript/i_releaser.ts`). It has been hidden since it was added (`when: 1==2`). It only lists workflows, a branch dropdown without data, and *Open in web*.
+* The view `obi.deployment` is a webview ([I_Releaser.ts](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/deployment/I_Releaser.ts), `deployment/i-releaser.html`, `javascript/i_releaser.ts`). It has been hidden since it was added (`when: 1==2`). It only lists workflows, a branch dropdown without data, and *Open in web*.
 * To see the deployments of a project, the user opens i-Releaser in the browser.
 * i-Releaser 3.1.0 has:
   * `GET /api/get_workflows`: workflow definitions, with `name` and `default_project`;

@@ -16,6 +16,7 @@ import { LocalSourceList } from '../../extension/utilities/LocalSourceList';
 import { DependencyList } from '../../extension/obi/Dependency';
 import { BuildPackageStore } from '../../extension/obi/BuildPackageStore';
 import { SOURCES_MIME_TYPE } from '../../shared/BuildPackage';
+import { rename_entries } from '../../shared/SourceRename';
 import { register_command } from '../../extension/utilities/Registration';
 
 
@@ -393,15 +394,9 @@ export class SourceListProvider implements vscode.TreeDataProvider<SourceListIte
       return;
 
     const cached: SourceConfigList | undefined = AppConfig.get_source_configs();
-    const configured = cached ? [...names].filter(([from]) => cached[from]) : [];
-    if (configured.length > 0) {
-      const source_configs: SourceConfigList = { ...cached };
-      for (const [from, to] of configured) {
-        source_configs[to] = source_configs[from];
-        delete source_configs[from];
-      }
+    const source_configs: SourceConfigList = { ...cached };
+    if (rename_entries(source_configs, names))
       DirTool.update_toml(path.join(Workspace.get_workspace(), Constants.OBI_SOURCE_CONFIG_FILE), source_configs);
-    }
 
     await DependencyList.rename_sources(names);
     CompiledObjectList.rename_sources_in_object_list(names);

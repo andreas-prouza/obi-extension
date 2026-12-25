@@ -9,10 +9,10 @@
 
 | Place | Problem |
 |---|---|
-| [BuildHistoryProvider.ts:126-131](../../../src/webview/build_history/BuildHistoryProvider.ts#L126-L131) | Expanding a build parses `compile-list.json` with `JSON.parse` without `try`. A truncated file makes the node fail. (`get_sources_from_build` at line 225 already has a `try`.) |
-| [BuildSummary.ts:462-475](../../../src/webview/show_changes/BuildSummary.ts#L462-L475) `get_object_list` | Parses `changed-object-list.json` and `dependend-object-list.json` without `try`. |
-| [BuildSummary.ts:400](../../../src/webview/show_changes/BuildSummary.ts#L400) `generate_html` | `compile_app_config: compile_list['config'] ?? config` throws a `TypeError` when there is no compile-list. The template handles a missing list (`{% if compile_list %}`), but rendering never gets there: the panel opens empty. |
-| [LogOutput.ts:109-136](../../../src/webview/show_changes/LogOutput.ts#L109-L136) `get_log_content` | Iterates `compile_list['compiles']` and indexes `cmds[cmd_index]` without checks. |
+| [BuildHistoryProvider.ts:126-131](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/build_history/BuildHistoryProvider.ts#L126-L131) | Expanding a build parses `compile-list.json` with `JSON.parse` without `try`. A truncated file makes the node fail. (`get_sources_from_build` at line 225 already has a `try`.) |
+| [BuildSummary.ts:462-475](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L462-L475) `get_object_list` | Parses `changed-object-list.json` and `dependend-object-list.json` without `try`. |
+| [BuildSummary.ts:400](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L400) `generate_html` | `compile_app_config: compile_list['config'] ?? config` throws a `TypeError` when there is no compile-list. The template handles a missing list (`{% if compile_list %}`), but rendering never gets there: the panel opens empty. |
+| [LogOutput.ts:109-136](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/LogOutput.ts#L109-L136) `get_log_content` | Iterates `compile_list['compiles']` and indexes `cmds[cmd_index]` without checks. |
 
 
 # Fix

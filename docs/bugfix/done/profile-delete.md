@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Bugfix | 🔴 | finished (integration tests in ProfileDelete.test.ts and OBIController.test.ts) | [improvements v2.2.3 R1](../../improvements/v2.2.3/README.md), [bugs.md #5](../../bugs.md#5--deleting-the-default-profile-deletes-user-app-configtoml) | – |
+| Bugfix | 🔴 | finished (integration tests in ProfileDelete.test.ts and OBIController.test.ts) | [improvements v2.2.3 R1](../../improvements/v2.2.3/README.md), bugs.md #5 | – |
 
 
 # Current situation

@@ -27,7 +27,7 @@ Rules:
 | `obi.log.writeFiles` | boolean / `true` | window | [log-level-and-rotation.md](log-level-and-rotation.md) |
 | `obi.log.maxFileSizeMB` | number / `5` | window | [log-level-and-rotation.md](log-level-and-rotation.md) |
 | `obi.build.revealOutput` | `"onStart"` \| `"onError"` \| `"never"` / `"onError"` | window | [remote-build-output-and-cancel.md](remote-build-output-and-cancel.md) |
-| `obi.build.confirmRun` | boolean / `true` | resource | this spec: the "n sources will be built. Proceed?" dialog ([OBICommands.ts:68-78](../../../src/extension/obi/OBICommands.ts#L68-L78)) can be turned off |
+| `obi.build.confirmRun` | boolean / `true` | resource | this spec: the "n sources will be built. Proceed?" dialog ([OBICommands.ts:68-78](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L68-L78)) can be turned off |
 | `obi.statusBar.enabled` | boolean / `true` | window | [status-bar.md](status-bar.md) |
 | `obi.buildHistory.maxBuilds` | number / `100` | resource | [build-history-retention.md](build-history-retention.md) |
 | `obi.buildHistory.maxAgeDays` | number / `0` | resource | [build-history-retention.md](build-history-retention.md) |

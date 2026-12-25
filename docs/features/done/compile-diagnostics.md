@@ -4,14 +4,14 @@
 |---|---|---|---|---|
 | Feature | 🟠 | finished (fixtures from IBM/ibmi-eventf-parser; not yet checked with events of a real OBI build) | [usability.md U8](../../improvements/usability.md#u8--compile-errors-only-reach-the-problems-view-for-the-active-editor) | [bugfix/remote-home-directory.md](../../bugfix/done/remote-home-directory.md) (remote path mapping) |
 
-Also fixes [bugs.md #16](../../bugs.md#16--compile-diagnostics-ignore-evfevent-output-dir) and the copybook item in the former `ToDo.md` ("Fehler in Copybook bei eventf berücksichtigen").
+Also fixes bugs.md #16 and the copybook item in the former `ToDo.md` ("Fehler in Copybook bei eventf berücksichtigen").
 
 
 # Current situation
 
-[compile-diagnostics.ts](../../src/extension/source/compile-diagnostics.ts):
-* `show_diagnostic_infos(evfevent_file)` is only called when a source is opened from the build summary ([BuildSummary.ts:115-124](../../../src/webview/show_changes/BuildSummary.ts#L115-L124)).
-* It attaches **all** markers to the **active editor** ([compile-diagnostics.ts:67-71](../../src/extension/source/compile-diagnostics.ts#L67-L71)) and ignores the marker's `fileLocation`. Errors in copybooks are shown at the same line number in the main source.
+[compile-diagnostics.ts](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/source/compile-diagnostics.ts):
+* `show_diagnostic_infos(evfevent_file)` is only called when a source is opened from the build summary ([BuildSummary.ts:115-124](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L115-L124)).
+* It attaches **all** markers to the **active editor** ([compile-diagnostics.ts:67-71](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/source/compile-diagnostics.ts#L67-L71)) and ignores the marker's `fileLocation`. Errors in copybooks are shown at the same line number in the main source.
 * The range is always columns 0–100 of `getStmtLine()`. The record also provides `getStartErrLine()`, `getEndErrLine()`, `getTokenStart()` and `getTokenEnd()`.
 * The evfevent path is hard-coded to `<.obi/tmp or history>/evfevent/<source>`; `evfevent-output-dir` is ignored (bugs.md #16).
 * The diagnostic collection is never disposed.

@@ -9,7 +9,7 @@ Prerequisite for: [features/webview-csp.md](../../features/done/webview-csp.md).
 
 # Current situation
 
-[source-infos-config.html:66](../../../asserts/templates/source_list/source-infos-config.html#L66) puts the description into a JavaScript string inside an inline handler:
+[source-infos-config.html:66](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/source_list/source-infos-config.html#L66) puts the description into a JavaScript string inside an inline handler:
 
 ```html
 onfocusout="update_cell({{ loop.index0 }}, '{{ row['description'] }}', this, event)"
@@ -17,7 +17,7 @@ onfocusout="update_cell({{ loop.index0 }}, '{{ row['description'] }}', this, eve
 
 Nunjucks escapes `'` to `&#39;`, but the browser decodes entities in attribute values **before** it compiles the handler. A description `x');alert(1);//` therefore runs as code.
 
-The inline function `update_cell` ([source-infos-config.html:93-116](../../../asserts/templates/source_list/source-infos-config.html#L93-L116)) then rebuilds the cell as an HTML string from `element.value`. That is the same problem again, also with `"`.
+The inline function `update_cell` ([source-infos-config.html:93-116](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/source_list/source-infos-config.html#L93-L116)) then rebuilds the cell as an HTML string from `element.value`. That is the same problem again, also with `"`.
 
 `source-infos.json` is usually committed, so one person's description runs in every team member's webview. The webview has `enableScripts` and `enableCommandUris`.
 

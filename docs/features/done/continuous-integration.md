@@ -67,7 +67,7 @@ One script `scripts/check-repo.js` runs the small checks from other specs:
 | no `{{` inside `on…="…"` attributes; no `<script>` without `src`; every page template includes `tools/csp.html` | [source-description-xss.md](../../bugfix/done/source-description-xss.md), [webview-csp.md](webview-csp.md) |
 | no `registerCommand(` outside `Registration.ts` | [disposables-and-deactivate.md](../../bugfix/done/disposables-and-deactivate.md) |
 | every `%key%` / l10n key exists in all language files | [localisation.md](localisation.md) |
-| every command in `contributes.commands` is registered or hidden from the palette | [bugs.md #9](../../bugs.md#9--contributed-commands-that-are-not-registered) |
+| every command in `contributes.commands` is registered or hidden from the palette | bugs.md #9 |
 | no `"latest"` versions in `package.json` | [pin-dependency-versions.md](pin-dependency-versions.md) |
 | no `workspaceFolders[0]` outside `Workspace.ts` | [multi-root-workspace.md](multi-root-workspace.md) |
 

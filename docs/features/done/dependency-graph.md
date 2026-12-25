@@ -9,11 +9,11 @@
 
 [dependency.ts](../../../src/extension/obi/compile_list/modules/dependency.ts) (`dependency.json` maps each object to the objects it depends on):
 
-* `getTargetDependedObjects` ([lines 82-120](../../../src/extension/obi/compile_list/modules/dependency.ts#L82-L120)) finds the dependents of one object by scanning the **whole** dependency dict (`for obj in dict` + `includes`). It recurses per hit, calls `fs.existsSync` and `AppConfig.get_app_config()` on every level, and builds a **tree**: shared dependents (diamonds) are expanded once per path.
+* `getTargetDependedObjects` ([lines 82-120](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/dependency.ts#L82-L120)) finds the dependents of one object by scanning the **whole** dependency dict (`for obj in dict` + `includes`). It recurses per hit, calls `fs.existsSync` and `AppConfig.get_app_config()` on every level, and builds a **tree**: shared dependents (diamonds) are expanded once per path.
 * Cycle detection is a heuristic: more than 50 visits of one object.
-* `getTargetsByLevel` ([lines 223-259](../../../src/extension/obi/compile_list/modules/dependency.ts#L223-L259)) flattens the tree into levels and merges with `deepListMerge`, which runs `structuredClone` per child. `removeDuplicities` then keeps each object only at its highest level.
-* `getTargetsOnlyDependedObjects` ([lines 122-163](../../../src/extension/obi/compile_list/modules/dependency.ts#L122-L163)) computes the dependents again with another recursion.
-* `OBITools.get_dependend_sources` ([OBITools.ts:749-782](../../../src/extension/utilities/OBITools.ts#L749-L782)) does it a third time, and **without** the file-existence filter.
+* `getTargetsByLevel` ([lines 223-259](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/dependency.ts#L223-L259)) flattens the tree into levels and merges with `deepListMerge`, which runs `structuredClone` per child. `removeDuplicities` then keeps each object only at its highest level.
+* `getTargetsOnlyDependedObjects` ([lines 122-163](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/dependency.ts#L122-L163)) computes the dependents again with another recursion.
+* `OBITools.get_dependend_sources` ([OBITools.ts:749-782](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L749-L782)) does it a third time, and **without** the file-existence filter.
 
 Effective semantics, which must be preserved:
 * A *target* is a changed or new source.

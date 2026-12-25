@@ -9,7 +9,7 @@ Related: [features/command-injection-hardening.md](../../features/done/command-i
 
 # Current situation
 
-`SSH_Tasks.get_finalized_command()` ([SSH_Tasks.ts:41-45](../../../src/extension/utilities/SSH_Tasks.ts#L41-L45)) wraps every remote command like this:
+`SSH_Tasks.get_finalized_command()` ([SSH_Tasks.ts:41-45](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L41-L45)) wraps every remote command like this:
 
 ```ts
 return `bash -c '${cmd.replace(/'/g, "''")}'`.replace("${workspaceFolderBasename}", ...);
@@ -26,13 +26,13 @@ Affected call sites (values are interpolated without real quoting):
 
 | Call site | Interpolated values |
 |---|---|
-| [OBICommands.ts:163-168](../../../src/extension/obi/OBICommands.ts#L163-L168) `generate_build_script` | `remote-base-dir`, remote python, `remote-obi-dir`, `--source` |
-| [OBICommands.ts:200-201](../../../src/extension/obi/OBICommands.ts#L200-L201) `execute_remote_build` | `remote-base-dir`, remote python, `remote-obi-dir` |
-| [OBICommands.ts:518-519](../../../src/extension/obi/OBICommands.ts#L518-L519) `get_remote_source_list` | same |
-| [SSH_Tasks.ts:215-238](../../../src/extension/utilities/SSH_Tasks.ts#L215-L238) `check_remote_paths` | each path in `ls "…"` (double quotes, no `bash -c`) |
-| [SSH_Tasks.ts:243-264](../../../src/extension/utilities/SSH_Tasks.ts#L243-L264) `delete_sources` | file paths, unquoted (fixed in [remote-delete-guard.md](remote-delete-guard.md)) |
+| [OBICommands.ts:163-168](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L163-L168) `generate_build_script` | `remote-base-dir`, remote python, `remote-obi-dir`, `--source` |
+| [OBICommands.ts:200-201](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L200-L201) `execute_remote_build` | `remote-base-dir`, remote python, `remote-obi-dir` |
+| [OBICommands.ts:518-519](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L518-L519) `get_remote_source_list` | same |
+| [SSH_Tasks.ts:215-238](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L215-L238) `check_remote_paths` | each path in `ls "…"` (double quotes, no `bash -c`) |
+| [SSH_Tasks.ts:243-264](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L243-L264) `delete_sources` | file paths, unquoted (fixed in [remote-delete-guard.md](remote-delete-guard.md)) |
 
-On top of that, the quote character for `--source=` is chosen by the **local** platform (`"` on Windows, [OBICommands.ts:165](../../../src/extension/obi/OBICommands.ts#L165)), although the command runs in the remote bash.
+On top of that, the quote character for `--source=` is chosen by the **local** platform (`"` on Windows, [OBICommands.ts:165](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L165)), although the command runs in the remote bash.
 
 Side effect to keep in mind: because quotes are lost today, `~` and `$USER` inside `remote-base-dir` are currently expanded by the **remote** shell. With correct quoting they no longer are, so all remote paths must be resolved before they are quoted (step 3).
 
@@ -74,7 +74,7 @@ public static get_finalized_command(cmd: string): string {
 
 * Add `SSH_Tasks.get_remote_base_dir(): Promise<string>` and `SSH_Tasks.get_remote_obi_dir(): Promise<string>`. Both return `get_finalized_remote_path(config value)`, so `~`, `$USER` and `${workspaceFolderBasename}` are resolved locally.
 * Use them in `generate_build_script`, `execute_remote_build`, `get_remote_source_list` and `OBITools.get_remote_obi_python_path()`.
-* Remove the duplicated `${remote-obi-dir}/venv/bin/python` strings ([OBICommands.ts:514](../../../src/extension/obi/OBICommands.ts#L514), [OBITools.ts:292](../../../src/extension/utilities/OBITools.ts#L292)) and use `Constants.REMOTE_OBI_PYTHON_PATH` in `get_remote_obi_python_path()`.
+* Remove the duplicated `${remote-obi-dir}/venv/bin/python` strings ([OBICommands.ts:514](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L514), [OBITools.ts:292](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L292)) and use `Constants.REMOTE_OBI_PYTHON_PATH` in `get_remote_obi_python_path()`.
 
 ## 4. Quote every interpolated value
 

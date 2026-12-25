@@ -18,9 +18,9 @@
 | `out/obi-media/**` | 22 | copied by `copy-obi-media`; the code uses the root `obi-media/` |
 | `test-workspace-active/**`, `docs/**`, `example.js` | 38 | not excluded in [.vscodeignore](../../../.vscodeignore) |
 
-Why `out/asserts` exists: `Constants.HTML_TEMPLATE_DIR = path.join(__dirname, '..', 'asserts', 'templates')` ([Constants.ts:5](../../../src/shared/Constants.ts#L5)). In the esbuild bundle `__dirname` is `out/`, so it resolves to the root `asserts/`. In the unbundled `tsc` output (`out/shared/Constants.js`), it resolves to `out/asserts/`. The copy keeps the tsc output working.
+Why `out/asserts` exists: `Constants.HTML_TEMPLATE_DIR = path.join(__dirname, '..', 'asserts', 'templates')` ([Constants.ts:5](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/Constants.ts#L5)). In the esbuild bundle `__dirname` is `out/`, so it resolves to the root `asserts/`. In the unbundled `tsc` output (`out/shared/Constants.js`), it resolves to `out/asserts/`. The copy keeps the tsc output working.
 
-[esbuild.js:22](../../../esbuild.js#L22) marks `ssh2` as external, so `node_modules/ssh2` and its dependencies must be shipped.
+[esbuild.js:22](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/esbuild.js#L22) marks `ssh2` as external, so `node_modules/ssh2` and its dependencies must be shipped.
 
 
 # New feature

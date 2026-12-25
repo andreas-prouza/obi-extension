@@ -9,7 +9,7 @@
 
 * `dependency.json`, `source-infos.json`, the source filter files (`.obi/source-list/*.json`) and `compile-list.json` are edited by hand or read by other tools, but have no schema. VS Code offers no completion or validation, and mistakes only show up as "Error in json file" at runtime.
 * `compile-list.json` is produced by two implementations: [createBuildList](../../src/extension/obi/compile_list/) (TypeScript) and the Python OBI (`-a create`, `-a add_source`). It is read by the Python OBI (`-a run`), the build summary and the build history. Its shape is only defined implicitly, partly in [Source.ts](../../src/shared/Source.ts) and partly in [build-summary.md](done/build-summary.md) (`change-history`, `git`).
-* The implementations have already diverged: ESP condition names ([bugs.md #7](../bugs.md#7--extended-source-processing-rules-created-by-the-ui-never-match)), git info only from TypeScript ([OBICommands.ts:410-414](../../src/extension/obi/OBICommands.ts#L410-L414)), hash of empty files ([bugs.md #15](../bugs.md#15--empty-sources-are-always-shown-as-changed)).
+* The implementations have already diverged: ESP condition names (bugs.md #7), git info only from TypeScript ([OBICommands.ts:410-414](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L410-L414)), hash of empty files (bugs.md #15).
 
 
 # New feature

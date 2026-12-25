@@ -9,9 +9,9 @@ Related: [bugfix/controller-view-retain-context.md](../../bugfix/done/controller
 
 # Current situation
 
-* `BuildSummary.render()` disposes the existing panel and creates a new one in `ViewColumn.One` ([BuildSummary.ts:76-79](../../../src/webview/show_changes/BuildSummary.ts#L76-L79), [BuildSummary.ts:500-525](../../../src/webview/show_changes/BuildSummary.ts#L500-L525)). A panel the user moved to another editor group jumps back. `SourceInfos`, `OBISourceConfiguration` and `LogOutput` behave the same way.
-* `update()` replaces `webview.html` ([BuildSummary.ts:413-422](../../../src/webview/show_changes/BuildSummary.ts#L413-L422)). The page reloads: scroll position, opened `<details>` (commands, logs) and collapsed levels are lost. This happens after every build, every *Add source* and every *Edit command*.
-* The config page re-renders after almost every action (`reload` message, [OBIConfiguration.ts:345-347](../../../src/webview/controller/OBIConfiguration.ts#L345-L347)) and loses scroll position.
+* `BuildSummary.render()` disposes the existing panel and creates a new one in `ViewColumn.One` ([BuildSummary.ts:76-79](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L76-L79), [BuildSummary.ts:500-525](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L500-L525)). A panel the user moved to another editor group jumps back. `SourceInfos`, `OBISourceConfiguration` and `LogOutput` behave the same way.
+* `update()` replaces `webview.html` ([BuildSummary.ts:413-422](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L413-L422)). The page reloads: scroll position, opened `<details>` (commands, logs) and collapsed levels are lost. This happens after every build, every *Add source* and every *Edit command*.
+* The config page re-renders after almost every action (`reload` message, [OBIConfiguration.ts:345-347](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L345-L347)) and loses scroll position.
 
 
 # New feature

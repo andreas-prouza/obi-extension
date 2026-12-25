@@ -9,9 +9,9 @@ Related: [file-watcher-debounce.md](file-watcher-debounce.md).
 
 # Current situation
 
-* `AppConfig.get_app_config()` ([AppConfig.ts:350-392](../../../src/extension/config/AppConfig.ts#L350-L392)) reuses the cached config for **2 seconds**, then reads and parses `app-config.toml` and the current user config again. It is called almost everywhere, including inside recursions (e.g. `dependency.ts`).
+* `AppConfig.get_app_config()` ([AppConfig.ts:350-392](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/AppConfig.ts#L350-L392)) reuses the cached config for **2 seconds**, then reads and parses `app-config.toml` and the current user config again. It is called almost everywhere, including inside recursions (e.g. `dependency.ts`).
 * `get_source_configs()`, `Workspace.get_workspace_settings()` and `ExtendedSourceProcessingList` aren't cached at all; every call reads the file.
-* The watcher callback that should reset the cache for user configs is keyed `.user-app-config` ([ConstantsCallback.ts:22-24](../../../src/file_callbacks.ts#L22-L24)). `check_dir_change_callback` compares it with the workspace-relative path `.obi/etc/.user-app-config….toml` as a directory prefix, so it never matches. Only the 2-second TTL makes user-config edits visible.
+* The watcher callback that should reset the cache for user configs is keyed `.user-app-config` ([ConstantsCallback.ts:22-24](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/ConstantsCallback.ts#L22-L24)). `check_dir_change_callback` compares it with the workspace-relative path `.obi/etc/.user-app-config….toml` as a directory prefix, so it never matches. Only the 2-second TTL makes user-config edits visible.
 
 
 # New feature

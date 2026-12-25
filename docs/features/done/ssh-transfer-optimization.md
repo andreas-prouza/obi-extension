@@ -4,16 +4,16 @@
 |---|---|---|---|---|
 | Feature | 🟠 | finished (Unreleased, phase 1 without step 3) | [performance.md P8](../../improvements/performance.md#p8--ssh-transfers-move-whole-directories-file-by-file) | [bugfix/partial-transfer-failures.md](../../bugfix/done/partial-transfer-failures.md), [bugfix/remote-command-quoting.md](../../bugfix/done/remote-command-quoting.md) |
 
-Also fixes [bugs.md #12](../../bugs.md#12--ssh-concurrency-is-ignored). Takes [open-tasks.md](../../open-tasks.md) into account: "Transfer all" is going to be removed, so the whole-workspace upload is not optimized here.
+Also fixes bugs.md #12. Takes `open-tasks.md` into account: "Transfer all" is going to be removed, so the whole-workspace upload is not optimized here.
 
 
 # Current situation
 
-Per build ([OBICommands.ts:33-119](../../../src/extension/obi/OBICommands.ts#L33-L119)):
-1. `transferSources` uploads 4 config files plus the changed sources ([SSH_Tasks.ts:307-352](../../../src/extension/utilities/SSH_Tasks.ts#L307-L352)). The config files are uploaded on every build, even if unchanged.
+Per build ([OBICommands.ts:33-119](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L33-L119)):
+1. `transferSources` uploads 4 config files plus the changed sources ([SSH_Tasks.ts:307-352](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L307-L352)). The config files are uploaded on every build, even if unchanged.
 2. `transfer_build_list` uploads `compile-list.json` and the whole local `.obi/tmp` folder.
-3. After the run, `get_remote_build_output` downloads the **complete** remote `.obi/build-output`, `.obi/tmp` and `.obi/log` folders, three directory downloads in parallel ([OBICommands.ts:213-219](../../../src/extension/obi/OBICommands.ts#L213-L219)). Over time `.obi/log` and `.obi/tmp` on the IBM i can contain much more than the current build.
-4. `ssh-concurrency` from the config is never passed into `ConfigConnection`, so the default of 5 is always used ([AppConfig.ts:366-373](../../../src/extension/config/AppConfig.ts#L366-L373), bugs.md #12).
+3. After the run, `get_remote_build_output` downloads the **complete** remote `.obi/build-output`, `.obi/tmp` and `.obi/log` folders, three directory downloads in parallel ([OBICommands.ts:213-219](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L213-L219)). Over time `.obi/log` and `.obi/tmp` on the IBM i can contain much more than the current build.
+4. `ssh-concurrency` from the config is never passed into `ConfigConnection`, so the default of 5 is always used ([AppConfig.ts:366-373](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/AppConfig.ts#L366-L373), bugs.md #12).
 
 There are no timing measurements per phase, so it's unclear which phase dominates for typical projects.
 
@@ -28,7 +28,7 @@ There are no timing measurements per phase, so it's unclear which phase dominate
 4. **Download only what belongs to this build:**
    * `compile-list.json` (first, see [partial-transfer-failures.md](../../bugfix/done/partial-transfer-failures.md));
    * all other files in `.obi/build-output` (small: object list, markdown summary);
-   * `.obi/tmp/evfevent/<source>` for each source in the compile-list (evfevent path from `evfevent-output-dir`, see [bugs.md #16](../../bugs.md#16--compile-diagnostics-ignore-evfevent-output-dir));
+   * `.obi/tmp/evfevent/<source>` for each source in the compile-list (evfevent path from `evfevent-output-dir`, see bugs.md #16);
    * `.obi/log/main.log` (or the files the Python OBI writes for this run).
 
    Clarify with the Python OBI which other files under `.obi/tmp` the build summary needs, and list them in [building.md](../../../asserts/docs/building.md).

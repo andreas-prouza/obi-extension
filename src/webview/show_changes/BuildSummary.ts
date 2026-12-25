@@ -27,18 +27,19 @@ import { SystemCmdExecution } from '../../extension/utilities/SystemCmdExecution
 import { OperationLock } from '../../extension/utilities/OperationLock';
 import { render_template } from '../Templates';
 import { DeploymentConfig } from '../deployment/DeploymentConfig';
-import { CUSTOM_DATA_KEY, DeploymentRecord, IReleaserNoAnswer, deployment_data, is_object, deployment_of, get_workflows, show_details_url, start_workflow, workflow_choices } from '../../shared/IReleaser';
+import { CUSTOM_DATA_KEY, DeploymentRecord, IReleaserNoAnswer, deployment_data, is_object, deployment_of, get_deployment, get_workflows, is_final, show_details_url, start_workflow, workflow_choices } from '../../shared/IReleaser';
 import { StageActions, StatusKind, deployment_overview, is_waiting, status_kind } from '../../shared/IReleaserDeployments';
 import { annotate_build_list } from '../../shared/BuildListView';
 import { DeploymentWatcher } from '../deployment/DeploymentWatcher';
 import { history_dir_name } from '../../shared/HistoryTimestamp';
-import { UserCancelledError } from '../../shared/Errors';
+import { UserCancelledError, get_error_message } from '../../shared/Errors';
 import { require_trust } from '../../extension/utilities/Trust';
-import { show_error } from '../../extension/utilities/Notify';
+import { ask, show_error } from '../../extension/utilities/Notify';
 import { BranchBuild, BranchBuildRefusal } from '../../extension/obi/BranchBuild';
 import { branch_mismatch, build_context_of, is_unknown_branch_argument } from '../../shared/BranchBuild';
 import { has_run, has_succeeded } from '../../shared/CompileListReset';
 import { RefreshCommands } from '../../extension/obi/RefreshCommands';
+import { RunningBuild } from '../../extension/obi/RunningBuild';
 import { BuildReason, ChangedLists, build_reasons } from '../../extension/obi/compile_list/modules/build_reasons';
 import { with_obi_icon } from '../PanelIcon';
 
@@ -84,6 +85,9 @@ export class BuildSummary {
       if (shown && shown.base === changed.base && shown.id === changed.id)
         BuildSummary.update_deployment();
     }, null, this._disposables);
+
+    // Box of the running build: only its content changes, the page isn't rendered again
+    RunningBuild.on_did_change(running => this._panel.webview.postMessage({ command: 'running_build', running }), null, this._disposables);
   }
 
 
@@ -198,6 +202,16 @@ export class BuildSummary {
         BuildSummary.edit_cmd(message.level, message.source, message.cmd_index);
         return;
 
+      case "cancel_build":
+        // Only a build: the page may be a moment behind, and another operation may run by now
+        if (RunningBuild.current)
+          OBICommands.cancel_running();
+        return;
+
+      case "show_build_output":
+        vscode.commands.executeCommand('obi.build.show-output');
+        return;
+
       case "start_deployment":
         BuildSummary.start_deployment();
         return;
@@ -296,6 +310,9 @@ export class BuildSummary {
     // Set when the start request is sent: only then may a missing answer mean a created deployment
     let starting = false;
     try {
+      if (!await BuildSummary.confirm_open_deployment(base, auth_token, compile_list, lock_token))
+        return;
+
       const workflows = await BuildSummary.with_progress(vscode.l10n.t('Loading the workflows of i-Releaser…'), lock_token,
         signal => get_workflows(base, auth_token, signal));
       logger.info(`Start i-Releaser workflow: i-Releaser has ${JSON.stringify(workflows)}`);
@@ -348,6 +365,55 @@ export class BuildSummary {
       }
       show_error(vscode.l10n.t('Starting the i-Releaser workflow failed'), e);
     }
+  }
+
+
+
+  /**
+   * The build list already has a deployment that is neither finished nor canceled: warns, with the hint to finish or
+   * cancel it first. True: start another one. The status is read now, the last known one may be old.
+   */
+  private static async confirm_open_deployment(base: string, auth_token: string, compile_list: unknown, lock_token: vscode.CancellationToken): Promise<boolean> {
+
+    const deployment = deployment_of(compile_list);
+    if (!deployment)
+      return true;
+
+    const id = String(deployment.id);
+    let state = DeploymentWatcher.info(base, id)?.state;
+    let status: string | undefined;
+    if (!state || !is_final(state)) {   // a final status doesn't change any more
+      try {
+        state = await BuildSummary.with_progress(vscode.l10n.t('Checking i-Releaser deployment {0}…', id), lock_token,
+          signal => get_deployment(base, auth_token, id, signal));
+        status = state.status;
+      }
+      catch (e: unknown) {
+        if (e instanceof UserCancelledError)
+          throw e;
+        // E.g. deleted in i-Releaser: the user decides
+        logger.warn(`Start i-Releaser workflow: status of deployment ${id} not read: ${get_error_message(e)}`);
+        state = undefined;
+      }
+    }
+    if (state && is_final(state))
+      return true;
+
+    const name = deployment.workflow ? `${id} (${deployment.workflow})` : id;
+    const question = status !== undefined
+      ? vscode.l10n.t('i-Releaser deployment {0} of this build list is still open.', name)
+      : vscode.l10n.t('i-Releaser deployment {0} of this build list may still be open: its status could not be read.', name);
+    const detail = [
+      ...(status !== undefined ? [vscode.l10n.t('Status: {0}', status)] : []),
+      vscode.l10n.t('Finish or cancel it first, in the i-Releaser view or in i-Releaser. If you start another workflow now, both deployments are open, and the build summary shows only the new one.'),
+    ].join('\n\n');
+    const open = vscode.l10n.t('Open in i-Releaser');
+    const start = vscode.l10n.t('Start anyway');
+    const choice = await ask(question, [open, start], true, detail);
+    logger.info(`Start i-Releaser workflow: deployment ${id} is ${status ?? 'unknown'}: ${choice === start ? 'started anyway' : 'not started'}`);
+    if (choice === open)
+      vscode.env.openExternal(vscode.Uri.parse(show_details_url(base, id)));
+    return choice === start;
   }
 
 
@@ -949,6 +1015,7 @@ export class BuildSummary {
       compile_list: compile_list,
       created_timestamp: created_timestamp,
       build_counts: build_counts,
+      running_build: RunningBuild.current,
       cmd_icons: BuildSummary.CMD_ICON,
       compile_file_uri: DirTool.get_encoded_file_URI(path.join(BuildSummary._current_compile_output_folder ?? Constants.BUILD_OUTPUT_DIR, 'compile-list.json')),
       compile_file: path.resolve(ws.fsPath, BuildSummary._current_compile_output_folder ?? Constants.BUILD_OUTPUT_DIR, 'compile-list.json').replace(/\\/g, '/'),

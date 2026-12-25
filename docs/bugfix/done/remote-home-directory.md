@@ -9,13 +9,13 @@ Required by: [remote-command-quoting.md](remote-command-quoting.md) (paths are r
 
 # Current situation
 
-* `SSH_Tasks.get_finalized_remote_path` ([SSH_Tasks.ts:48-54](../../../src/extension/utilities/SSH_Tasks.ts#L48-L54)) replaces **every** `~` with `/home/<user>` (also inside names such as `my~proj`), replaces only the first `${workspaceFolderBasename}`, and assumes the home directory is `/home/<user>`.
+* `SSH_Tasks.get_finalized_remote_path` ([SSH_Tasks.ts:48-54](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L48-L54)) replaces **every** `~` with `/home/<user>` (also inside names such as `my~proj`), replaces only the first `${workspaceFolderBasename}`, and assumes the home directory is `/home/<user>`.
 * On IBM i the home directory is the `HOMEDIR` of the user profile. It is often `/home/<USER>`, but it can differ (upper case, other base path).
-* The setup checks hard-code `/home/$USER` ([OBITools.ts:215-283](../../../src/extension/utilities/OBITools.ts#L215-L283)):
+* The setup checks hard-code `/home/$USER` ([OBITools.ts:215-283](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L215-L283)):
   * `check_remote_paths(['/home/$USER/.bashrc'])` and `mkdir -p /home/$USER/.ssh …`;
   * the message "Missing /home/$USER.bashrc" lacks a `/`;
   * `echo … > /home/$USER/.bashrc` would overwrite an existing file (it only runs when the check says the file is missing, so it's harmless today, but fragile).
-* `AppConfig.replace_env_variables` has the inverted check described in [bugs.md #19](../../bugs.md#19--inverted-check-in-replace_env_variables).
+* `AppConfig.replace_env_variables` has the inverted check described in bugs.md #19.
 
 
 # Fix

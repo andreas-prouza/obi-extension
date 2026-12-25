@@ -13,11 +13,11 @@ Six independent status flags guard the operations:
 
 | Flag | Where |
 |---|---|
-| `run_build_status`, `show_changes_status`, `remote_source_list_status`, `reset_compiled_object_list_status` | [OBICommands.ts:26-29](../../../src/extension/obi/OBICommands.ts#L26-L29) |
-| `check_remote_sources_status`, `transfer_all_status` | [OBITools.ts:28-29](../../../src/extension/utilities/OBITools.ts#L28-L29) |
+| `run_build_status`, `show_changes_status`, `remote_source_list_status`, `reset_compiled_object_list_status` | [OBICommands.ts:26-29](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L26-L29) |
+| `check_remote_sources_status`, `transfer_all_status` | [OBITools.ts:28-29](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L28-L29) |
 
 Problems:
-* `run_build` checks `run_build_status` but doesn't set it. It is only set inside `rerun_build`, after `show_changes` has finished ([OBICommands.ts:296-326](../../../src/extension/obi/OBICommands.ts#L296-L326)). Two quick clicks start two runs; the second then fails in `show_changes` with "OBI process is already running".
+* `run_build` checks `run_build_status` but doesn't set it. It is only set inside `rerun_build`, after `show_changes` has finished ([OBICommands.ts:296-326](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L296-L326)). Two quick clicks start two runs; the second then fails in `show_changes` with "OBI process is already running".
 * Different operations can run at the same time: e.g. *Show changes* (`generate_source_change_lists` deletes `.obi/tmp` and `.obi/build-output`) while a build is downloading results into the same folders, or *Transfer all* during a build.
 * `BuildSummary.add_sources` / `edit_cmd` rewrite `compile-list.json` while a build may be reading it.
 * Some error paths return without resetting a flag. For example, `get_remote_source_list` resets it in `catch` and rethrows, but its callers handle errors differently.

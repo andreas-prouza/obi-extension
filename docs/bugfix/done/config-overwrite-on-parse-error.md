@@ -11,13 +11,13 @@ Implement together with [swallowed-write-errors.md](swallowed-write-errors.md) (
 
 ## Read errors look like empty files
 
-`DirTool.get_toml()` ([DirTool.ts:315-338](../../../src/extension/utilities/DirTool.ts#L315-L338)) returns `undefined` both when the file is missing and when it can't be parsed. It only logs parse errors. Callers then start from an empty object and **write the result back**:
+`DirTool.get_toml()` ([DirTool.ts:315-338](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L315-L338)) returns `undefined` both when the file is missing and when it can't be parsed. It only logs parse errors. Callers then start from an empty object and **write the result back**:
 
 | Caller | Fallback | Written file |
 |---|---|---|
-| `OBISourceConfiguration.save_config / add_source_cmd / add_source_setting / delete_*` ([OBISourceConfiguration.ts:180-266](../../../src/webview/controller/OBISourceConfiguration.ts#L180-L266)) | `get_source_configs()` → `undefined` → new object | `source-config.toml` |
-| `OBIConfiguration.add_source_config / delete_source_config` ([OBIConfiguration.ts:399-412](../../../src/webview/controller/OBIConfiguration.ts#L399-L412)) | `|| {}` | `source-config.toml` |
-| `OBIConfiguration.save_config` ([OBIConfiguration.ts:417-479](../../../src/webview/controller/OBIConfiguration.ts#L417-L479)) | `get_user_app_config` → `new AppConfig(undefined, …)` (defaults) | user / project `app-config` |
+| `OBISourceConfiguration.save_config / add_source_cmd / add_source_setting / delete_*` ([OBISourceConfiguration.ts:180-266](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBISourceConfiguration.ts#L180-L266)) | `get_source_configs()` → `undefined` → new object | `source-config.toml` |
+| `OBIConfiguration.add_source_config / delete_source_config` ([OBIConfiguration.ts:399-412](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L399-L412)) | `|| {}` | `source-config.toml` |
+| `OBIConfiguration.save_config` ([OBIConfiguration.ts:417-479](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L417-L479)) | `get_user_app_config` → `new AppConfig(undefined, …)` (defaults) | user / project `app-config` |
 | `SourceListProvider.sync_renamed_source_member` | writes only if found (OK) | – |
 
 So after one typo in a hand-edited `source-config.toml`, the next save in the source config page replaces the file with just that one source.
@@ -26,7 +26,7 @@ The same pattern exists for JSON: `DirTool.get_json()` returns `undefined` on pa
 
 ## Literal object keys
 
-[OBISourceConfiguration.ts:212-216](../../../src/webview/controller/OBISourceConfiguration.ts#L212-L216), [233-237](../../../src/webview/controller/OBISourceConfiguration.ts#L233-L237), [259](../../../src/webview/controller/OBISourceConfiguration.ts#L259):
+[OBISourceConfiguration.ts:212-216](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBISourceConfiguration.ts#L212-L216), [233-237](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBISourceConfiguration.ts#L233-L237), [259](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBISourceConfiguration.ts#L259):
 
 ```ts
 let source_config: SourceConfig = {"source-cmds": {key: value}, settings: {}, steps: []};

@@ -7,7 +7,7 @@
 
 # Current situation
 
-* 15 places use `vscode.workspace.workspaceFolders[0]` directly, e.g. [extension.ts:33-40](../../../src/extension.ts#L33-L40), [Workspace.ts:39-57](../../../src/extension/utilities/Workspace.ts#L39-L57), [Logger.ts:12-13](../../../src/extension/utilities/Logger.ts#L12-L13), [OBIController.ts:121-124](../../../src/webview/controller/OBIController.ts#L121-L124), [SourceListProvider.ts:641-644](../../../src/webview/source_list/SourceListProvider.ts#L641-L644), and several `onReceiveMessage` handlers.
+* 15 places use `vscode.workspace.workspaceFolders[0]` directly, e.g. [extension.ts:33-40](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension.ts#L33-L40), [Workspace.ts:39-57](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/Workspace.ts#L39-L57), [Logger.ts:12-13](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/Logger.ts#L12-L13), [OBIController.ts:121-124](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L121-L124), [SourceListProvider.ts:641-644](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L641-L644), and several `onReceiveMessage` handlers.
 * If the OBI project is not the first folder of a multi-root workspace, the extension acts as if there were no project at all.
 
 

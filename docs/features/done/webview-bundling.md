@@ -11,8 +11,8 @@ Related: [webview-csp.md](webview-csp.md) (chunks must be allowed by `script-src
 
 * [esbuild.js](../../../esbuild.js) has 13 copy-pasted configs, one per webview script. Each output is ~180 KB, mostly the same `@vscode/webview-ui-toolkit` code.
 * `provideVSCodeDesignSystem().register(allComponents)` runs in every entry and again in [alertBox.ts](../../../src/webview/tools/javascript/alertBox.ts), which most entries import. That registers twice per page.
-* [main.ts](../../src/webview/main.ts) (→ `out/webview.js`, used by `SourceList`) only contains a "howdy" demo handler.
-* Most providers call `nunjucks.configure(Constants.HTML_TEMPLATE_DIR)` on every render, which creates a new environment and template cache each time ([OBIController.ts:190](../../../src/webview/controller/OBIController.ts#L190), [SourceList.ts:66](../../../src/webview/source_list/SourceList.ts#L66), [SourceInfos.ts:95](../../../src/webview/source_list/SourceInfos.ts#L95), [Welcome.ts:54](../../src/webview/controller/Welcome.ts#L54), …).
+* [main.ts](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/main.ts) (→ `out/webview.js`, used by `SourceList`) only contains a "howdy" demo handler.
+* Most providers call `nunjucks.configure(Constants.HTML_TEMPLATE_DIR)` on every render, which creates a new environment and template cache each time ([OBIController.ts:190](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L190), [SourceList.ts:66](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceList.ts#L66), [SourceInfos.ts:95](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceInfos.ts#L95), [Welcome.ts:54](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/Welcome.ts#L54), …).
 
 
 # New feature

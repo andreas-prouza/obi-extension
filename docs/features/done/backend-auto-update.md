@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Feature | 🟡 | finished (Unreleased; local update tested with real repositories, the remote script with bash and git locally, not yet on an IBM i) | [open-tasks.md](../../open-tasks.md) (2026-11-04) | – |
+| Feature | 🟡 | finished (Unreleased; local update tested with real repositories, the remote script with bash and git locally, not yet on an IBM i) | `open-tasks.md` (2026-11-04) | – |
 
 Also fixes: the *Update* button after a run of an older backend only pulled the local backend, although a build always runs the backend on the IBM i. Without `local-obi-dir` it ran `git pull` in an empty working folder.
 

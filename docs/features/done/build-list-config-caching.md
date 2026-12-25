@@ -9,7 +9,7 @@ Related: [bugfix/self-referencing-variable.md](../../bugfix/done/self-referencin
 
 # Current situation
 
-For every source in the build list, `addBuildCmds` ([build_cmds.ts:9-24](../../../src/extension/obi/compile_list/modules/build_cmds.ts#L9-L24)) triggers:
+For every source in the build list, `addBuildCmds` ([build_cmds.ts:9-24](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/build_cmds.ts#L9-L24)) triggers:
 
 | Call | Reads / parses `source-config.toml` | `structuredClone` of the full config |
 |---|---|---|
@@ -22,9 +22,9 @@ For every source in the build list, `addBuildCmds` ([build_cmds.ts:9-24](../../.
 
 That is about 5 synchronous TOML parses and 20+ deep clones of the complete config per source.
 
-`getTableElement` ([toml_tools.ts:2-24](../../../src/extension/obi/compile_list/modules/toml_tools.ts#L2-L24)) clones the whole object before walking into it. `getSourceProperties` relies on that clone, because it deletes the `secret*` keys from the returned `global.variables`.
+`getTableElement` ([toml_tools.ts:2-24](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/toml_tools.ts#L2-L24)) clones the whole object before walking into it. `getSourceProperties` relies on that clone, because it deletes the `secret*` keys from the returned `global.variables`.
 
-`getCmdFromStep` writes `variableDict['SET_LIBL']` into the object it received ([build_cmds.ts:89](../../../src/extension/obi/compile_list/modules/build_cmds.ts#L89)).
+`getCmdFromStep` writes `variableDict['SET_LIBL']` into the object it received ([build_cmds.ts:89](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/build_cmds.ts#L89)).
 
 
 # New feature

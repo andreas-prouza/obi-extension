@@ -15,8 +15,8 @@ Related: [pin-dependency-versions.md](done/pin-dependency-versions.md) (`"latest
 |---|---|
 | `@emnapi/core`, `@emnapi/runtime`, `@tybys/wasm-util` | not imported anywhere |
 | `@vscode/codicons` | not imported; a copy lives in `asserts/codicons` |
-| `hasha` | only used in commented-out code ([DirTool.ts:468-489](../../src/extension/utilities/DirTool.ts#L468-L489)) |
-| `minimatch` | imported in production code ([app_config_tools.ts:2](../../src/extension/obi/compile_list/modules/app_config_tools.ts#L2)) but not declared; only present as a dev-only transitive dependency (`package-lock.json`: `dev: true`) |
+| `hasha` | only used in commented-out code ([DirTool.ts:468-489](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L468-L489)) |
+| `minimatch` | imported in production code ([app_config_tools.ts:2](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/app_config_tools.ts#L2)) but not declared; only present as a dev-only transitive dependency (`package-lock.json`: `dev: true`) |
 | `@vscode/webview-ui-toolkit` 1.4.0 | deprecated upstream (archived) |
 | `chai` (dev) | unused |
 | `deepmerge` | used in [config.ts](../../src/webview/controller/javascript/config.ts) only |

@@ -9,9 +9,9 @@ Related: [done/build-history.md](build-history.md) (source view of the history t
 
 # Current situation
 
-* To see when a source was last built and whether that build worked, the user has to switch the *Build history* tree to the source view or set a source filter ([BuildHistoryProvider.ts:245-317](../../../src/webview/build_history/BuildHistoryProvider.ts#L245-L317)). The editor itself shows nothing.
+* To see when a source was last built and whether that build worked, the user has to switch the *Build history* tree to the source view or set a source filter ([BuildHistoryProvider.ts:245-317](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/webview/build_history/BuildHistoryProvider.ts#L245-L317)). The editor itself shows nothing.
 * The Timeline view in the Explorer already shows the git commits and local saves of the active file. OBI builds are not part of it, so you can't see "commit → build failed → fix → build OK" in one place.
-* Each build is in `.obi/build-history/<timestamp>/compile-list.json` ([OBICommands.ts:328-338](../../../src/extension/obi/OBICommands.ts#L328-L338)). For every source it holds `source`, `hash` (MD5 of the transferred content), `status` and `cmds[]` with each command's `status` ([Source.ts:35-51](../../../src/shared/Source.ts#L35-L51)). Source contents are **not** stored.
+* Each build is in `.obi/build-history/<timestamp>/compile-list.json` ([OBICommands.ts:328-338](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/extension/obi/OBICommands.ts#L328-L338)). For every source it holds `source`, `hash` (MD5 of the transferred content), `status` and `cmds[]` with each command's `status` ([Source.ts:35-51](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/shared/Source.ts#L35-L51)). Source contents are **not** stored.
 * The minimum VS Code version is 1.90 (`engines.vscode`, CI job with 1.90.0). The Timeline API is stable from 1.145. Before that it was a proposed API with another shape: `registerTimelineProvider(scheme, provider)`, `TimelineItem.detail`, paging via `limit: { timestamp }`.
 
 
@@ -72,12 +72,12 @@ export function builds_below_folder(index: readonly BuildEntry[], folder: string
 export function page<T>(items: readonly T[], cursor: string | undefined, limit: number | undefined): { items: T[]; cursor?: string }
 ```
 
-* Source status: `ignored` if the source has `ignore`; `success` if every non-ignored command has status `success`; `not-run` if all the commands that didn't succeed are still `new`. That happens when the build stopped before reaching them. Otherwise `failed`. Use the same rule as `summarize_build` ([StatusText.ts:31-44](../../../src/extension/utilities/StatusText.ts#L31-L44)), so the status bar and the Timeline never disagree. Move the shared check into one function.
+* Source status: `ignored` if the source has `ignore`; `success` if every non-ignored command has status `success`; `not-run` if all the commands that didn't succeed are still `new`. That happens when the build stopped before reaching them. Otherwise `failed`. Use the same rule as `summarize_build` ([StatusText.ts:31-44](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/extension/utilities/StatusText.ts#L31-L44)), so the status bar and the Timeline never disagree. Move the shared check into one function.
 * `read_build` checks the shape itself (`compile_list.compiles[].sources[]`, strings only). A broken file must not break the timeline (see [bugfix/missing-files-break-views.md](../../bugfix/done/missing-files-break-views.md)).
 * `page`: the cursor is the index of the next item as a string. `limit` `undefined` means all. An invalid cursor starts from the top.
-* `BuildHistoryProvider.get_sources_from_build` ([BuildHistoryProvider.ts:218-239](../../../src/webview/build_history/BuildHistoryProvider.ts#L218-L239)) uses the same index afterwards. Today the tree parses every `compile-list.json` again for each node.
+* `BuildHistoryProvider.get_sources_from_build` ([BuildHistoryProvider.ts:218-239](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/webview/build_history/BuildHistoryProvider.ts#L218-L239)) uses the same index afterwards. Today the tree parses every `compile-list.json` again for each node.
 
-The index is built in `src/webview/build_history/BuildIndex.ts`: list the history folders and read each `compile-list.json`, cached per folder by the file's mtime and size (pattern of `CachedFiles`). After a build, only the new folder is read. The cache is dropped by `reset()`, which is called from the existing build-history entry in `FILE_CALLBACKS` ([file_callbacks.ts:25](../../../src/file_callbacks.ts#L25)).
+The index is built in `src/webview/build_history/BuildIndex.ts`: list the history folders and read each `compile-list.json`, cached per folder by the file's mtime and size (pattern of `CachedFiles`). After a build, only the new folder is read. The cache is dropped by `reset()`, which is called from the existing build-history entry in `FILE_CALLBACKS` ([file_callbacks.ts:25](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/file_callbacks.ts#L25)).
 
 ## 3. File timeline
 
@@ -100,7 +100,7 @@ api.registerTimelineProvider('obi.builds', vscode.l10n.t('OBI builds'), 'file', 
   | `iconPath` | `ThemeIcon('pass', testing.iconPassed)` / `error` / `circle-slash` / `debug-step-over` |
   | `description` | `3/3 commands` or `failed at 2/3`; `· current version` if the stored `hash` equals the MD5 of the file now (`md5_file`, only for the requested file, not on every item of a folder) |
   | `tooltip` | `MarkdownString`: date/time, status per command (command text shortened to 80 characters, escaped), other sources of the same build (count) |
-  | `command` | `obi.open_build_summary` with `<history>/<dir>/compile-list.json`, as in the history tree ([BuildHistoryProvider.ts:674-678](../../../src/webview/build_history/BuildHistoryProvider.ts#L674-L678)) |
+  | `command` | `obi.open_build_summary` with `<history>/<dir>/compile-list.json`, as in the history tree ([BuildHistoryProvider.ts:674-678](https://github.com/andreas-prouza/obi-extension/blob/3af36be858/src/webview/build_history/BuildHistoryProvider.ts#L674-L678)) |
   | `contextValue` | `obi.build.source` |
   | `resourceUri` | `undefined`: the history has no copy of the source, so items can't be compared |
 

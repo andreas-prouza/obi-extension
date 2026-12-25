@@ -9,10 +9,10 @@ Used by many bugfix specs (`show_error`).
 
 # Current situation
 
-* 56 `showErrorMessage` calls. Many hide the cause, e.g. "Error occured during transfer to remote" ([OBITools.ts:982-985](../../../src/extension/utilities/OBITools.ts#L982-L985)) or "Error occured during remote source check" ([OBITools.ts:330-331](../../../src/extension/utilities/OBITools.ts#L330-L331)). The cause is only in the log.
+* 56 `showErrorMessage` calls. Many hide the cause, e.g. "Error occured during transfer to remote" ([OBITools.ts:982-985](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L982-L985)) or "Error occured during remote source check" ([OBITools.ts:330-331](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L330-L331)). The cause is only in the log.
 * No message offers *Show log* or *Open configuration*.
-* Errors are reported several times. `SSH_Tasks.connect` shows the error in two `catch` blocks and rethrows, and the caller shows it again, so one failed connection produces 2–3 notifications ([SSH_Tasks.ts:115-130](../../../src/extension/utilities/SSH_Tasks.ts#L115-L130)).
-* Yes/No questions use the red error style: [OBITools.ts:227](../../../src/extension/utilities/OBITools.ts#L227), [261](../../../src/extension/utilities/OBITools.ts#L261), [384](../../../src/extension/utilities/OBITools.ts#L384), [397](../../../src/extension/utilities/OBITools.ts#L397), [1005](../../../src/extension/utilities/OBITools.ts#L1005).
+* Errors are reported several times. `SSH_Tasks.connect` shows the error in two `catch` blocks and rethrows, and the caller shows it again, so one failed connection produces 2–3 notifications ([SSH_Tasks.ts:115-130](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L115-L130)).
+* Yes/No questions use the red error style: [OBITools.ts:227](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L227), [261](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L261), [384](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L384), [397](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L397), [1005](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1005).
 * Typos in messages: "occured", "korrekt", "transfered", "Transer", "Dependend", "environmentd", "be build".
 
 

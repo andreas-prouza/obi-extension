@@ -81,6 +81,8 @@ With the current source (`*CURRENT`, or **Preview build for the current source**
 * **Start i-Releaser workflow**: shown when all commands succeeded and an [i-Releaser](#i-releaser-deployment) is configured. After the start, the [deployment card](#i-releaser-deployment) shows it.
 * `{}` opens the compile list (JSON), the log icon the OBI log (`.obi/log/main.log`)
 
+**While a build runs**, a box at the top shows it: what the build does now, the elapsed time and the latest output line of the IBM i, with **Show build output** and **Cancel**. It stays in view when you scroll. Until the build ends, the buttons and checkboxes that would change the build list are disabled. The results of the sources appear when the build has finished.
+
 **New sources / Changed sources / Dependent objects**: the number of each, with the first sources as links; **+ … more** shows the others. A click on **Sources** collapses the section; its head still shows the three numbers, and the page keeps it collapsed until you open it again.
 
 **Build list**: all levels, each with its number of objects and the result (✓ built, ✗ failed, ○ open); click a level to fold it. For each source:
@@ -129,6 +131,8 @@ With the current source (`*CURRENT`, or **Preview build for the current source**
 
    The token is stored in VS Code's secret storage, separately for each i-Releaser URL. If a project uses another URL, the token is not sent there.
 2. When all commands succeeded, click **Start i-Releaser workflow** and pick the workflow. The `default-workflow` comes first. Without `workflows`, the list shows all workflows the token may read. With `workflows`, it shows those in their order. On the config page, enter them one per line. A listed name that i-Releaser doesn't know is reported in a warning; check the spelling and the token's permissions.
+
+   If the build list already has a deployment that is neither finished nor canceled, OBI warns first: finish or cancel that one (in the [i-Releaser view](#i-releaser-view) or with **Open in i-Releaser**), or choose **Start anyway**. Then both are open, and the build summary shows only the new one.
 
 **Deployment rules:** before anything is sent to i-Releaser, OBI checks the build list. Each rule applies only when its configuration exists:
 
@@ -247,7 +251,7 @@ The commands of a build list are generated when *Preview build* creates it. When
 
 **Live output:** the output of the OBI backend appears in the output panel **OBI Build** while the build runs (also for *Preview build* with a local OBI). The progress notification shows the elapsed time and the latest line. Open it any time with **OBI: Show build output**. The setting `obi.build.revealOutput` decides when the panel opens by itself: `onError` (default), `onStart` or `never`.
 
-**Cancel** (in the notification or in the OBI Build view) stops the build:
+**Cancel** (in the notification, the OBI Build view or the build summary) stops the build:
 * before the build runs on IBM i, it stops after the current step (no further upload or build);
 * while the build runs on IBM i, the OBI backend is stopped (`kill -TERM`). IBM i commands that are already running (e.g. a compile, or several with `max-parallel-builds`) finish first; the build summary shows the results up to the cancel.
 
@@ -341,7 +345,7 @@ Opening a source of the build list reads its messages again. After a window relo
 
 ### Filter diagnostics
 
-To hide messages of a severity, click **Filter diagnostics** (filter icon in the editor title bar, or *OBI: Filter Diagnostics…* in the Command Palette) and uncheck it in the list; each entry shows how many are loaded or found. The choice is saved in the setting **Obi › Diagnostics: Show** (`obi.diagnostics.show`), which can also be changed in *File → Preferences → Settings* (search for `obi.diagnostics`).
+To hide messages of a severity, click **Filter diagnostics** (filter icon in the editor title bar, or *OBI: Filter diagnostics…* in the Command Palette) and uncheck it in the list; each entry shows how many are loaded or found. The choice is saved in the setting **Obi › Diagnostics: Show** (`obi.diagnostics.show`), which can also be changed in *File → Preferences → Settings* (search for `obi.diagnostics`).
 
 **Compile messages:**
 
@@ -418,9 +422,9 @@ The **Timeline** view (Explorer, below the files) shows the OBI builds next to t
 
 Hover over an entry for the commands or the sources of the build. Click an entry to open its build summary, with joblogs and spool files. The context menu offers:
 
-* **Show Compile Messages of this Build**: loads the compile messages of that build for this source into the Problems view.
-* **Reveal in Build History**: selects the build in the Build history view.
-* **Delete Build**: deletes the build after a confirmation.
+* **Show compile messages of this build**: loads the compile messages of that build for this source into the Problems view.
+* **Reveal in build history**: selects the build in the Build history view.
+* **Delete build**: deletes the build after a confirmation.
 
 To hide the builds, untick **OBI builds** in the filter menu of the Timeline view.
 

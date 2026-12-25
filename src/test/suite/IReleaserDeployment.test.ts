@@ -283,6 +283,76 @@ suite('i-Releaser deployment from the build summary', () => {
   });
 
 
+  suite('start again: the build list already has a deployment', () => {
+
+    let ir: Awaited<ReturnType<typeof i_releaser_status>>;
+    let question: sinon.SinonStub;
+    let open: sinon.SinonStub;
+    let pick: sinon.SinonStub;
+    const workflows_read = () => ir.received.some(r => r.url === '/api/get_workflows');
+
+    setup(async () => {
+      ir = await i_releaser_status([[1, 'START', 'finished'], [2, 'PROD', 'ready']]);
+      await deployment_toml(`[i-releaser]\nurl = "${ir.url}"\n`);
+      await DeploymentConfig.store_auth_token(ir.url, 'TOKEN-1');
+      sinon.stub(BuildSummary, 'get_compile_list').callsFake(() => completed_list({ 'i-releaser': { id: 123, workflow: 'wf' } }));
+      sinon.stub(vscode.window, 'showErrorMessage').resolves(undefined);
+      question = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
+      open = sinon.stub(vscode.env, 'openExternal').resolves(true);
+      pick = sinon.stub(vscode.window, 'showQuickPick').resolves(undefined);
+    });
+
+    teardown(() => ir.close());
+
+
+    test('still open: warning with the status and the hint; nothing is started', async () => {
+      await BuildSummary.start_deployment();
+      assert.strictEqual(question.callCount, 1);
+      const [text, options, ...buttons] = question.firstCall.args as [string, vscode.MessageOptions, ...string[]];
+      assert.strictEqual(text, 'i-Releaser deployment 123 (wf) of this build list is still open.');
+      assert.strictEqual(options.modal, true);
+      assert.match(options.detail ?? '', /^Status: in process\n\nFinish or cancel it first/);
+      assert.deepStrictEqual(buttons, ['Open in i-Releaser', 'Start anyway']);
+      assert.ok(!workflows_read() && open.notCalled);
+
+      question.resolves('Open in i-Releaser');
+      await BuildSummary.start_deployment();
+      assert.strictEqual(String(open.firstCall.args[0]), `${ir.url}/show_details/123`);
+      assert.ok(!workflows_read());
+    });
+
+
+    test('Start anyway goes on to the workflows', async () => {
+      question.resolves('Start anyway');
+      await BuildSummary.start_deployment();
+      assert.ok(workflows_read());
+    });
+
+
+    test('finished or canceled, also since the last known status: no question', async () => {
+      sinon.stub(DeploymentWatcher, 'info').returns({ state: { id: 123, status: 'in process', stages: [] } });
+      for (const status of ['finished', 'canceled']) {
+        ir.status = status;
+        ir.received.length = 0;
+        await BuildSummary.start_deployment();
+        assert.ok(workflows_read(), status);
+      }
+      assert.ok(question.notCalled);
+    });
+
+
+    test('the status can not be read: asks too, without a status', async () => {
+      sinon.stub(DeploymentWatcher, 'info').returns({ state: { id: 123, status: 'in process', stages: [] } });
+      await ir.close();
+      await BuildSummary.start_deployment();
+      const [text, options] = question.firstCall.args as [string, vscode.MessageOptions];
+      assert.match(text, /^i-Releaser deployment 123 \(wf\) of this build list may still be open: its status could not be read\.$/);
+      assert.ok(!options.detail?.includes('Status:'));
+      assert.ok(pick.notCalled);
+    });
+  });
+
+
   test('start: the workflows of deployment.toml limit the choice', async () => {
     const ir = await i_releaser();
     try {

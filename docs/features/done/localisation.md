@@ -4,14 +4,14 @@
 |---|---|---|---|---|
 | Feature | 🟡 | finished (texts built in vscode-free modules — error classes, profile name validation, status bar text — and the output panels stay English; checked in English only, German needs a manual check with the language pack) | [usability.md U11](../../improvements/usability.md#u11--localisation-is-incomplete) | [vscode-engine-bump.md](vscode-engine-bump.md) (`vscode.l10n`, ≥ 1.73) |
 
-Also fixes [bugs.md #27](../../bugs.md#27--localetext-writes-into-the-installed-extension).
+Also fixes bugs.md #27.
 
 
 # Current situation
 
 * `package.nls.json` has 218 keys, `package.nls.en.json` 149 and `package.nls.de.json` 152. 68 keys have no German text, e.g. `obi.source-filter.add-source-file`, `obi.source.maintain-source-dependency`, `Source configuration`.
 * Hard-coded English in `package.json`: 11 command titles (`obi.clearDiagnostics`, `obi.showErrors`, all `obi.build-history.*`, `obi.open.file`, `obi.source-quick-search`, `obi.show.tools`) and 2 view names ("OBI Build", "Build history").
-* The templates use `LocaleText.get_Text(key)`, which reads `package.nls.<locale>.json` and falls back to `package.nls.json`. When a key is missing, it **writes** the key into `package.nls.json` inside the installed extension ([LocaleText.ts:53-58](../../src/extension/utilities/LocaleText.ts#L53-L58), bugs.md #27).
+* The templates use `LocaleText.get_Text(key)`, which reads `package.nls.<locale>.json` and falls back to `package.nls.json`. When a key is missing, it **writes** the key into `package.nls.json` inside the installed extension ([LocaleText.ts:53-58](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/LocaleText.ts#L53-L58), bugs.md #27).
 * Messages in TypeScript (`showErrorMessage`, `showInputBox`, …) are English only.
 * `package.nls.en.json` is redundant: VS Code uses `package.nls.json` as the English default.
 

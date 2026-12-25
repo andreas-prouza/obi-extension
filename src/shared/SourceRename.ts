@@ -1,4 +1,4 @@
-// Which OBI sources a rename in the file system renames. No vscode imports: unit-tested in plain Node.
+// Which OBI sources a rename in the file system renames, and their entries in the project files. No vscode imports: unit-tested in plain Node.
 
 
 /** Last extension of a source, in lower case ('pgm' of 'a.rpgle.pgm') */
@@ -19,4 +19,21 @@ export function renamed_sources(old_source: string, new_source: string, files_in
     ? [[old_base, new_base]]
     : files_in_new_folder.map(file => file.replace(/\\/g, '/')).map(file => [`${old_base}/${file}`, `${new_base}/${file}`]);
   return pairs.filter(([from, to]) => from !== to && supported.has(type_of(from)) && supported.has(type_of(to)));
+}
+
+
+/**
+ * Moves the entries of renamed sources (old → new name) in a table by source name. All at once, so that a→b together
+ * with b→c, or two swapped names, keep every entry. keep_existing: an entry that the new name already has stays.
+ * Returns whether the table was changed.
+ */
+export function rename_entries<T>(table: Record<string, T>, names: ReadonlyMap<string, string>, keep_existing: boolean = false): boolean {
+  const moved = [...names].filter(([from]) => Object.hasOwn(table, from)).map(([from, to]) => [to, table[from]] as const);
+  for (const from of names.keys())
+    delete table[from];
+  for (const [to, value] of moved) {
+    if (!keep_existing || !Object.hasOwn(table, to))
+      table[to] = value;
+  }
+  return moved.length > 0;
 }

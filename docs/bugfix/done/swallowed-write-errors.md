@@ -9,8 +9,8 @@ Implement together with [config-overwrite-on-parse-error.md](config-overwrite-on
 
 # Current situation
 
-* `DirTool.write_json` ([DirTool.ts:247-265](../../../src/extension/utilities/DirTool.ts#L247-L265)), `write_toml` ([DirTool.ts:341-361](../../../src/extension/utilities/DirTool.ts#L341-L361)) and `write_file` ([DirTool.ts:365-383](../../../src/extension/utilities/DirTool.ts#L365-L383)) catch every error and only log it, partly with misleading texts ("Parsing toml content…", "Writing JSON to file 2"). Callers can't know that nothing was written.
-* `OBIConfiguration.save_config` shows "Configuration saved" **before** writing ([OBIConfiguration.ts:419](../../../src/webview/controller/OBIConfiguration.ts#L419)). `OBISourceConfiguration.save_config` shows its message after a write that may have failed.
+* `DirTool.write_json` ([DirTool.ts:247-265](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L247-L265)), `write_toml` ([DirTool.ts:341-361](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L341-L361)) and `write_file` ([DirTool.ts:365-383](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L365-L383)) catch every error and only log it, partly with misleading texts ("Parsing toml content…", "Writing JSON to file 2"). Callers can't know that nothing was written.
+* `OBIConfiguration.save_config` shows "Configuration saved" **before** writing ([OBIConfiguration.ts:419](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L419)). `OBISourceConfiguration.save_config` shows its message after a write that may have failed.
 * `fs.writeFileSync` truncates the target first. If VS Code or the machine crashes during the write, or the disk is full, the file is left empty or partial. Readers then hit the parse-error path ([config-overwrite-on-parse-error.md](config-overwrite-on-parse-error.md)).
 
 

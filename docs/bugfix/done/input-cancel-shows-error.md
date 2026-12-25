@@ -13,17 +13,17 @@ Pressing Escape in an input box or dialog throws an `Error`. The command handler
 
 | Place | Throw |
 |---|---|
-| [SourceListProvider.ts:197-198](../../../src/webview/source_list/SourceListProvider.ts#L197-L198) | add source filter |
-| [SourceListProvider.ts:219-220](../../../src/webview/source_list/SourceListProvider.ts#L219-L220) | add source folder |
-| [SourceListProvider.ts:261-262](../../../src/webview/source_list/SourceListProvider.ts#L261-L262) | add source member |
-| [SourceListProvider.ts:329-331](../../../src/webview/source_list/SourceListProvider.ts#L329-L331) | change description |
-| [SourceListProvider.ts:361-363](../../../src/webview/source_list/SourceListProvider.ts#L361-L363) | rename member |
-| [OBIController.ts:286-287](../../../src/webview/controller/OBIController.ts#L286-L287) | copy profile |
-| [SSH_Tasks.ts:32-33](../../../src/extension/utilities/SSH_Tasks.ts#L32-L33), [SSH_Tasks.ts:92-93](../../../src/extension/utilities/SSH_Tasks.ts#L92-L93), [SSH_Tasks.ts:102-103](../../../src/extension/utilities/SSH_Tasks.ts#L102-L103) | user / host / password prompt |
-| [SSH_Tasks.ts:278-286](../../../src/extension/utilities/SSH_Tasks.ts#L278-L286), [OBITools.ts:1009-1015](../../../src/extension/utilities/OBITools.ts#L1009-L1015) | transfer dialogs (additionally show "Transfer canceled by user" as an **error** message) |
-| [OBITools.ts:930-933](../../../src/extension/utilities/OBITools.ts#L930-L933) | cancel during hash calculation |
+| [SourceListProvider.ts:197-198](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L197-L198) | add source filter |
+| [SourceListProvider.ts:219-220](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L219-L220) | add source folder |
+| [SourceListProvider.ts:261-262](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L261-L262) | add source member |
+| [SourceListProvider.ts:329-331](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L329-L331) | change description |
+| [SourceListProvider.ts:361-363](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L361-L363) | rename member |
+| [OBIController.ts:286-287](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L286-L287) | copy profile |
+| [SSH_Tasks.ts:32-33](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L32-L33), [SSH_Tasks.ts:92-93](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L92-L93), [SSH_Tasks.ts:102-103](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L102-L103) | user / host / password prompt |
+| [SSH_Tasks.ts:278-286](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L278-L286), [OBITools.ts:1009-1015](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1009-L1015) | transfer dialogs (additionally show "Transfer canceled by user" as an **error** message) |
+| [OBITools.ts:930-933](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L930-L933) | cancel during hash calculation |
 
-In addition, *Change description* treats an empty input (meant to remove the description) as a cancel ([SourceListProvider.ts:329](../../../src/webview/source_list/SourceListProvider.ts#L329)).
+In addition, *Change description* treats an empty input (meant to remove the description) as a cancel ([SourceListProvider.ts:329](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L329)).
 
 
 # Fix
@@ -61,7 +61,7 @@ LocalSourceList.update_source_infos(source_path, member, new_description);  // '
 
 ## 4. Transfer dialogs
 
-Remove the `showErrorMessage('Transfer canceled by user')` calls ([OBITools.ts:1010](../../../src/extension/utilities/OBITools.ts#L1010), [OBITools.ts:1014](../../../src/extension/utilities/OBITools.ts#L1014)) and throw `UserCancelledError` instead.
+Remove the `showErrorMessage('Transfer canceled by user')` calls ([OBITools.ts:1010](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1010), [OBITools.ts:1014](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1014)) and throw `UserCancelledError` instead.
 
 
 # Tests

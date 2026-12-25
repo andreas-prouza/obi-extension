@@ -153,7 +153,7 @@ suite('Transfers report failures', () => {
     sinon.stub(NodeSSH.prototype, 'execCommand').resolves({ code: 0, stdout: '/home/MAX', stderr: '', signal: null });
     const put_files = sinon.stub(NodeSSH.prototype, 'putFiles').resolves();
 
-    await RemoteBuild.transfer_build_list({ report: () => undefined });
+    await RemoteBuild.transfer_build_list(() => undefined);
 
     const uploaded = put_files.getCalls().flatMap(call => call.args[0].map((file: { remote: string }) => file.remote));
     assert.ok(uploaded.some(remote => remote.endsWith('/.obi/tmp/changed-object-list.json')), uploaded.join(', '));
@@ -176,7 +176,7 @@ suite('Transfers report failures', () => {
     };
     sinon.stub(NodeSSH.prototype, 'requestSFTP').resolves(sftp as never);
 
-    await RemoteBuild.transfer_build_list({ report: () => undefined });
+    await RemoteBuild.transfer_build_list(() => undefined);
 
     assert.strictEqual(written.length, 1);
     assert.ok(written[0].remote.endsWith('/.obi/build-output/compile-list.json'), written[0].remote);

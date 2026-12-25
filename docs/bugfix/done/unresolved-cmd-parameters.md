@@ -7,7 +7,7 @@
 
 # Current situation
 
-`removeUnresolvedCmdParameters` ([build_cmds.ts:132-151](../../../src/extension/obi/compile_list/modules/build_cmds.ts#L132-L151)) removes unresolved placeholders with 16 hard-coded replacements:
+`removeUnresolvedCmdParameters` ([build_cmds.ts:132-151](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/build_cmds.ts#L132-L151)) removes unresolved placeholders with 16 hard-coded replacements:
 
 * `ACTGRP($(ACTGRP))`, `BNDDIR($(INCLUDE_BNDDIR))`, `TGTRLS($(TGTRLS))`, `STGMDL($(STGMDL))`, `TGTCCSID($(TGTCCSID))`, `DBGVIEW($(DBGVIEW))`, `INCDIR($(INCDIR_SQLRPGLE))`, `INCDIR($(INCDIR_RPGLE))` and the empty forms `KEYWORD()`;
 * `INCDIR()` is listed twice;

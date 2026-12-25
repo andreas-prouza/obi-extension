@@ -11,9 +11,9 @@ Related: [features/command-injection-hardening.md](../../features/done/command-i
 
 [SystemCmdExecution.ts](../../../src/extension/utilities/SystemCmdExecution.ts):
 
-* `exit` handler ([lines 38-47](../../../src/extension/utilities/SystemCmdExecution.ts#L38-L47)): on `code !== 0` it calls `reject(...)`, then continues, logs "System command succeeded" and calls `resolve()`.
-* The rejected `Error` has no `signal`/`code`, so the callers' cancel checks `error.signal === 'SIGTERM'` ([OBICommands.ts:149-153](../../../src/extension/obi/OBICommands.ts#L149-L153), [OBIController.ts:82-85](../../../src/webview/controller/OBIController.ts#L82-L85)) never match. A cancelled *Show changes* is reported as "System command failed".
-* `abort_system_cmd` ([lines 57-62](../../../src/extension/utilities/SystemCmdExecution.ts#L57-L62)) calls `child.kill()`. With `shell: true` that terminates only the shell (`/bin/sh` or `cmd.exe`), and the Python OBI child keeps running and writing to `.obi/tmp`.
+* `exit` handler ([lines 38-47](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SystemCmdExecution.ts#L38-L47)): on `code !== 0` it calls `reject(...)`, then continues, logs "System command succeeded" and calls `resolve()`.
+* The rejected `Error` has no `signal`/`code`, so the callers' cancel checks `error.signal === 'SIGTERM'` ([OBICommands.ts:149-153](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L149-L153), [OBIController.ts:82-85](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L82-L85)) never match. A cancelled *Show changes* is reported as "System command failed".
+* `abort_system_cmd` ([lines 57-62](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SystemCmdExecution.ts#L57-L62)) calls `child.kill()`. With `shell: true` that terminates only the shell (`/bin/sh` or `cmd.exe`), and the Python OBI child keeps running and writing to `.obi/tmp`.
 * `processes[id]` is never deleted after a normal exit. A second run with the same id overwrites the entry silently.
 * Lines 17-22 dump platform/env info via `console.log` on every call.
 * Every stderr chunk is logged as `error`. Python logging writes INFO lines to stderr by default, so the error log fills with non-errors.

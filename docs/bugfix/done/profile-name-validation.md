@@ -7,9 +7,9 @@
 
 # Current situation
 
-* `OBIController.copy_current_profile` ([OBIController.ts:266-297](../../../src/webview/controller/OBIController.ts#L266-L297)) only rejects empty and existing names. Inside `validateInput` it replaces the first space and `.toml` for the duplicate check, but the **unmodified** input is used to build the file name.
-* The alias becomes part of a file name in `AppConfig.convert_profile_alias_to_file` ([AppConfig.ts:443-445](../../../src/extension/config/AppConfig.ts#L443-L445)) and `ExtendedSourceProcessingList.convert_profile_alias_to_file` ([EspConfig.ts:88-90](../../../src/extension/config/EspConfig.ts#L88-L90)). An input of `../../x` writes outside `.obi/etc`.
-* `Workspace.change_profile` accepts any string from the webview message `change_profile` ([OBIController.ts:243-245](../../../src/webview/controller/OBIController.ts#L243-L245)) and from `workspace-settings.json`.
+* `OBIController.copy_current_profile` ([OBIController.ts:266-297](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L266-L297)) only rejects empty and existing names. Inside `validateInput` it replaces the first space and `.toml` for the duplicate check, but the **unmodified** input is used to build the file name.
+* The alias becomes part of a file name in `AppConfig.convert_profile_alias_to_file` ([AppConfig.ts:443-445](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/AppConfig.ts#L443-L445)) and `ExtendedSourceProcessingList.convert_profile_alias_to_file` ([EspConfig.ts:88-90](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/shared/EspConfig.ts#L88-L90)). An input of `../../x` writes outside `.obi/etc`.
+* `Workspace.change_profile` accepts any string from the webview message `change_profile` ([OBIController.ts:243-245](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L243-L245)) and from `workspace-settings.json`.
 
 
 # Fix

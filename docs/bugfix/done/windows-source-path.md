@@ -13,12 +13,12 @@ Local file paths are turned into OBI source names (`lib/file/member.ext`) in sev
 
 | Place | Code |
 |---|---|
-| [extension.ts:301-304](../../../src/extension.ts#L301-L304) *Edit compile config* (explorer) | `.replace(ws, '')`, `.replace(src_dir, '')`, **`.replace('\\', '/')`** (first backslash only) |
-| [extension.ts:326-329](../../../src/extension.ts#L326-L329) *Maintain dependency* (explorer) | same, but with `/\\/g` |
-| [OBICommands.ts:261-264](../../../src/extension/obi/OBICommands.ts#L261-L264) `get_current_active_source` | `.replace(path.join(ws, src_dir), '')` |
-| [OBITools.ts:1065-1077](../../../src/extension/utilities/OBITools.ts#L1065-L1077) `convert_local_filepath_2_obi_filepath` | `.replace(ws, '')`, `.replace('src/', '')` |
-| [extension.ts:353-379](../../../src/extension.ts#L353-L379) rename listener | `convert_local_filepath_2_obi_filepath` + prefix check |
-| [SourceListProvider.ts:456-476](../../../src/webview/source_list/SourceListProvider.ts#L456-L476) reveal active editor | `convert_local_filepath_2_obi_filepath` + split |
+| [extension.ts:301-304](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension.ts#L301-L304) *Edit compile config* (explorer) | `.replace(ws, '')`, `.replace(src_dir, '')`, **`.replace('\\', '/')`** (first backslash only) |
+| [extension.ts:326-329](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension.ts#L326-L329) *Maintain dependency* (explorer) | same, but with `/\\/g` |
+| [OBICommands.ts:261-264](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L261-L264) `get_current_active_source` | `.replace(path.join(ws, src_dir), '')` |
+| [OBITools.ts:1065-1077](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1065-L1077) `convert_local_filepath_2_obi_filepath` | `.replace(ws, '')`, `.replace('src/', '')` |
+| [extension.ts:353-379](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension.ts#L353-L379) rename listener | `convert_local_filepath_2_obi_filepath` + prefix check |
+| [SourceListProvider.ts:456-476](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L456-L476) reveal active editor | `convert_local_filepath_2_obi_filepath` + split |
 
 Problems:
 * On Windows, *Edit compile config* from the explorer produces `lib/file\member.ext` (only the first backslash is converted). `path.join` still finds the file, but the key doesn't match `source-config.toml`, so the page shows no settings and saves under a wrong key.

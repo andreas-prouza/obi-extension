@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Bugfix | 🟠 | finished (integration tests in SourceDelete.test.ts, full suite stable in 3 runs) | [improvements v2.2.3 R4](../../improvements/v2.2.3/README.md), [bugs.md #2](../../bugs.md#2--delete-source-member-has-no-confirmation-and-leaves-stale-config) | – |
+| Bugfix | 🟠 | finished (integration tests in SourceDelete.test.ts, full suite stable in 3 runs) | [improvements v2.2.3 R4](../../improvements/v2.2.3/README.md), bugs.md #2 | – |
 
 
 # Current situation

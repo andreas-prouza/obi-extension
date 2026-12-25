@@ -4,20 +4,20 @@
 |---|---|---|---|---|
 | Bugfix | 🟠 | finished (open questions on ESP configs and secrets via environment remain) | [security.md S9](../../improvements/security.md#s9--sensitive-files-are-uploaded-to-the-ibm-i-with-default-permissions) | – |
 
-Related: [bugs.md #1](../../bugs.md#1--secret-variables-are-stored-in-plain-text-in-the-build-history) (secrets in the local history snapshot).
+Related: bugs.md #1 (secrets in the local history snapshot).
 
-[open-tasks.md](../../open-tasks.md) plans to remove "Transfer all" (the whole-workspace upload). The remaining minimum transfer ([OBITools.ts:1049-1062](../../../src/extension/utilities/OBITools.ts#L1049-L1062)) still uploads the complete `.obi/etc` folder, with every profile's user config and `workspace-settings.json`, so the exclude list and the file mode are still needed.
+`open-tasks.md` plans to remove "Transfer all" (the whole-workspace upload). The remaining minimum transfer ([OBITools.ts:1049-1062](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1049-L1062)) still uploads the complete `.obi/etc` folder, with every profile's user config and `workspace-settings.json`, so the exclude list and the file mode are still needed.
 
 
 # Current situation
 
-* "Transfer all" (`SSH_Tasks.ssh_put_dir`, [SSH_Tasks.ts:428-462](../../../src/extension/utilities/SSH_Tasks.ts#L428-L462)) uploads the workspace and only skips files **named** `.git`, `.vscode`, `.theia`, `.project`, `.gitignore` and `*.pyc`. Uploaded as well:
+* "Transfer all" (`SSH_Tasks.ssh_put_dir`, [SSH_Tasks.ts:428-462](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L428-L462)) uploads the workspace and only skips files **named** `.git`, `.vscode`, `.theia`, `.project`, `.gitignore` and `*.pyc`. Uploaded as well:
   * `.obi/build-history/**` (compile-list snapshots with the merged config, see bugs.md #1)
   * `.obi/log/**` (extension logs with commands and remote output)
   * `.obi/tmp/**`
   * `.obi/etc/.user-app-config*.toml` of **every** profile, and `.obi/etc/workspace-settings.json`
-* `getRemoteDir` uses its own, slightly different exclude list ([SSH_Tasks.ts:189-196](../../../src/extension/utilities/SSH_Tasks.ts#L189-L196)).
-* Every build uploads the current profile's user config as `.obi/etc/.user-app-config.toml` ([SSH_Tasks.ts:320-337](../../../src/extension/utilities/SSH_Tasks.ts#L320-L337)). It may contain `secret*` variables in plain text. No file mode is set, so the IFS default (often world-readable) applies.
+* `getRemoteDir` uses its own, slightly different exclude list ([SSH_Tasks.ts:189-196](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L189-L196)).
+* Every build uploads the current profile's user config as `.obi/etc/.user-app-config.toml` ([SSH_Tasks.ts:320-337](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L320-L337)). It may contain `secret*` variables in plain text. No file mode is set, so the IFS default (often world-readable) applies.
 
 
 # Fix

@@ -4,13 +4,13 @@
 |---|---|---|---|---|
 | Feature | 🟡 | finished (Unreleased) | [usability.md U9](../../improvements/usability.md#u9--build-history-grows-forever) | [bugfix/build-history-timestamps.md](../../bugfix/done/build-history-timestamps.md) |
 
-Settings naming: [settings-walkthrough-keybindings.md](settings-walkthrough-keybindings.md). Also covers the missing confirmation of [bugs.md #3](../../bugs.md#3--delete-source-filter-and-delete-build-history-date-have-no-confirmation) for the history.
+Settings naming: [settings-walkthrough-keybindings.md](settings-walkthrough-keybindings.md). Also covers the missing confirmation of bugs.md #3 for the history.
 
 
 # Current situation
 
-* After each build, `get_remote_build_output` writes `compile-list.json` into `.obi/build-history/<timestamp>/` and copies the complete `.obi/tmp` there ([OBICommands.ts:228-232](../../../src/extension/obi/OBICommands.ts#L228-L232)).
-* Nothing is ever deleted automatically. The only clean-up is deleting single builds (button currently broken, [bugs.md #6](../../bugs.md#6--build-history-delete-single-build-button-never-shows)) or one date, both without confirmation.
+* After each build, `get_remote_build_output` writes `compile-list.json` into `.obi/build-history/<timestamp>/` and copies the complete `.obi/tmp` there ([OBICommands.ts:228-232](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L228-L232)).
+* Nothing is ever deleted automatically. The only clean-up is deleting single builds (button currently broken, bugs.md #6) or one date, both without confirmation.
 * The size of the history is not visible.
 
 
@@ -39,7 +39,7 @@ Called at the end of `get_remote_build_output` (after the new entry is written) 
 
 * New command `obi.build-history.delete-all` ("Delete entire build history", icon `$(clear-all)`) in the `view/title` menu of `obi.build-history`. Add it to `package.json`.
 * Modal confirmations ("Delete all 87 builds (412 MB)?", "Delete 5 builds of 2026-10-22?", "Delete build 14:05:01?") for delete-all, delete-date and delete-item.
-* Also fix the `when` clause of the delete-item button ([bugs.md #6](../../bugs.md#6--build-history-delete-single-build-button-never-shows)) if not already done.
+* Also fix the `when` clause of the delete-item button (bugs.md #6) if not already done.
 
 ## 4. Show the size
 

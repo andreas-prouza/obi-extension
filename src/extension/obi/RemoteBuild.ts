@@ -19,6 +19,7 @@ import { CompiledObjectList } from './CompiledObjectList';
 import { PackageLastBuilds } from './PackageLastBuilds';
 import { RemoteProject } from './RemoteProject';
 import { PhaseTimer, result_download_plan } from './ResultDownload';
+import { RunningBuild } from './RunningBuild';
 import { CompileDiagnostics } from '../source/CompileDiagnostics';
 import { BuildOutput } from '../utilities/BuildOutput';
 import { confirm_run } from '../utilities/ConfirmRun';
@@ -66,6 +67,10 @@ export class RemoteBuild {
         };
         // Duration of each phase in the log, to see what takes the time
         let timer: PhaseTimer | undefined;
+        const report = (message: string) => {
+          progress.report({ message });
+          RunningBuild.report(message);
+        };
 
         try {
 
@@ -77,6 +82,7 @@ export class RemoteBuild {
             return undefined;
 
           BuildOutput.start(`Run build · ${sources.length} source${sources.length > 1 ? 's' : ''} on ${host}`);
+          RunningBuild.start();
           timer = new PhaseTimer();
           const phases = timer;
 
@@ -85,9 +91,7 @@ export class RemoteBuild {
             return undefined;
           }
 
-          progress.report({
-            message: vscode.l10n.t('Check remote project folder')
-          });
+          report(vscode.l10n.t('Check remote project folder'));
 
           let check: boolean = await RemoteProject.check_remote();
 
@@ -98,24 +102,18 @@ export class RemoteBuild {
 
           // With the copybooks of the list that have no build steps: the objects include them
           const upload = [...new Set([...sources, ...BuildListFile.get_sources_without_commands_from_compile_list()])];
-          progress.report({
-            message: vscode.l10n.t('Transfer {0} sources', upload.length)
-          });
+          report(vscode.l10n.t('Transfer {0} sources', upload.length));
           await phases.run('upload sources', () => SSH_Tasks.transferSources(upload));
           check_cancelled();
 
-          await phases.run('build list', () => RemoteBuild.transfer_build_list(progress));
+          await phases.run('build list', () => RemoteBuild.transfer_build_list(report));
           check_cancelled();
 
-          progress.report({
-            message: vscode.l10n.t('Run build on IBM i')
-          });
+          report(vscode.l10n.t('Run build on IBM i'));
 
           await phases.run('remote run', () => RemoteBuild.execute_remote_build(progress, token));
 
-          progress.report({
-            message: vscode.l10n.t('Get all outputs back to you')
-          });
+          report(vscode.l10n.t('Get all outputs back to you'));
 
           const history = await phases.run('download results', () => RemoteBuild.get_remote_build_output());
           if (history)
@@ -142,6 +140,7 @@ export class RemoteBuild {
         }
         finally {
           cancel_subscription.dispose();
+          RunningBuild.finish();
           if (timer)
             logger.info(`Build timings: ${timer.summary()}`);
         }
@@ -191,16 +190,11 @@ export class RemoteBuild {
   }
 
 
-  public static async transfer_build_list(progress: vscode.Progress<{
-    message?: string;
-    increment?: number;
-  }>) {
+  public static async transfer_build_list(report: (message: string) => void): Promise<void> {
 
     const config = AppConfig.get_app_config();
 
-    progress.report({
-      message: vscode.l10n.t('Transfer build list to the IBM i')
-    });
+    report(vscode.l10n.t('Transfer build list to the IBM i'));
     await RemoteBuild.upload_build_list_without_logs(config);
     // The OBI needs the lists of changed and dependent objects, not the compile messages of earlier builds (.obi/tmp/evfevent)
     const tmp_dir = path.join(Workspace.get_workspace(), Constants.OBI_TMP_DIR);
@@ -212,7 +206,7 @@ export class RemoteBuild {
   }
 
 
-  /** Runs the build on the IBM i; output goes to "OBI Build", the progress shows the elapsed time and the latest line */
+  /** Runs the build on the IBM i; output goes to "OBI Build", the progress and the build summary show the elapsed time and the latest line */
   public static async execute_remote_build(progress?: vscode.Progress<{ message?: string }>, token?: vscode.CancellationToken) {
 
     await BackendUpdate.update_remote_once(token);
@@ -226,9 +220,10 @@ export class RemoteBuild {
       on_line: line => {
         BuildOutput.line(line);
         const now = Date.now();
-        if (progress && now - last_report >= 500 && line.trim().length > 0) {
+        if (now - last_report >= 500 && line.trim().length > 0) {
           last_report = now;
-          progress.report({ message: vscode.l10n.t('Run build on IBM i ({0}): {1}', format_elapsed(now - started), truncate(line.trim(), 80)) });
+          RunningBuild.report(vscode.l10n.t('Run build on IBM i'), truncate(line.trim(), 200));
+          progress?.report({ message: vscode.l10n.t('Run build on IBM i ({0}): {1}', format_elapsed(now - started), truncate(line.trim(), 80)) });
         }
       }
     });

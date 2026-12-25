@@ -9,7 +9,7 @@ Implement together with [unresolved-cmd-parameters.md](unresolved-cmd-parameters
 
 # Current situation
 
-[build_cmds.ts:117-130](../../../src/extension/obi/compile_list/modules/build_cmds.ts#L117-L130):
+[build_cmds.ts:117-130](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/build_cmds.ts#L117-L130):
 
 ```ts
 export function replaceCmdParameters(cmd: string, variableDict: any): string {

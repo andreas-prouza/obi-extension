@@ -7,7 +7,7 @@
 
 # Current situation
 
-*Initialize* ([OBITools.ts:435-466](../../../src/extension/utilities/OBITools.ts#L435-L466)) copies [obi-media/](../../../obi-media/) into the workspace. The template has no `.gitignore`, so personal and generated files end up in commits:
+*Initialize* ([OBITools.ts:435-466](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L435-L466)) copies [obi-media/](../../../obi-media/) into the workspace. The template has no `.gitignore`, so personal and generated files end up in commits:
 
 | Path | Content |
 |---|---|
@@ -16,7 +16,7 @@
 | `.obi/etc/workspace-settings.json` | currently selected profile |
 | `.obi/log/` | extension and OBI logs (commands, remote output) |
 | `.obi/tmp/`, `.obi/build-output/` | generated per build |
-| `.obi/build-history/` | build snapshots incl. merged config ([bugs.md #1](../../bugs.md#1--secret-variables-are-stored-in-plain-text-in-the-build-history)) |
+| `.obi/build-history/` | build snapshots incl. merged config (bugs.md #1) |
 | `.obi/etc/source-list-remote.json` | remote source hashes (generated) |
 
 

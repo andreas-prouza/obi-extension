@@ -145,6 +145,25 @@ suite('SSH_Tasks remote paths and commands', () => {
   });
 
 
+  test('Transfer all → Only minimum: without a build output folder (fresh clone) only .obi/etc', async () => {
+    const transfer = sinon.stub(SSH_Tasks, 'transfer_dir').resolves();
+    sinon.stub(SSH_Tasks, 'cleanup_directory').resolves(true);
+    sinon.stub(vscode.window, 'showWarningMessage').resolves('Only minimum' as unknown as vscode.MessageItem);
+    sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
+
+    const ws = Workspace.get_workspace();
+    const build_output = path.join(ws, '.obi', 'build-output');
+    fs.rmSync(build_output, { recursive: true, force: true });
+    assert.strictEqual(await RemoteProject.transfer_project_folder(false), true);
+    assert.deepStrictEqual(transfer.getCalls().map(call => call.args[0]), [`${ws}/.obi/etc`]);
+
+    transfer.resetHistory();
+    fs.mkdirSync(build_output, { recursive: true });
+    assert.strictEqual(await RemoteProject.transfer_project_folder(false), true);
+    assert.deepStrictEqual(transfer.getCalls().map(call => call.args[0]), [`${ws}/.obi/etc`, `${ws}/.obi/build-output`]);
+  });
+
+
   test('first transfer fails: error shown, check_remote reports failure', async () => {
     sinon.stub(RemoteProject, 'check_remote_basics').resolves(false);
     sinon.stub(SSH_Tasks, 'transfer_dir').rejects(new Error('connection lost'));

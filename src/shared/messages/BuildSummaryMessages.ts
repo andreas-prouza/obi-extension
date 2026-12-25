@@ -20,8 +20,22 @@ export const BUILD_SUMMARY_REQUESTS = {
   refresh_cmds: {},
   // Action on a stage of the deployment the summary shows; which deployment, and whether the action is allowed, decides the extension
   deployment_action: { action: one_of('show_log', 'continue', 'run_all'), stage_id: matches(/^[A-Za-z0-9_-]{1,64}$/) },
+  // Box of the running build
+  cancel_build: {},
+  show_build_output: {},
   // Sent by custom build summary templates (window.vscode.postMessage)
   save_custom_data: { type: matches(/^[a-z][a-z0-9_-]{0,63}$/), data: json_value(1_000_000) },
 };
 
 export type BuildSummaryRequest = MessageOf<typeof BUILD_SUMMARY_REQUESTS>;
+
+
+/** The build that runs right now, as the page shows it (message running_build, extension → page) */
+export interface RunningBuildState {
+  /** Date.now() of the start */
+  started: number;
+  /** What the build does now; '' right after the start */
+  step: string;
+  /** Latest output line of the IBM i, '' if there is none */
+  line: string;
+}

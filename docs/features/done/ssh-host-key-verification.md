@@ -7,7 +7,7 @@
 
 # Current situation
 
-`SSH_Tasks.connect()` ([SSH_Tasks.ts:109-115](../../../src/extension/utilities/SSH_Tasks.ts#L109-L115)) passes no `hostVerifier` / `hostHash` to node-ssh / ssh2. Without them, ssh2 accepts **any** host key. A man-in-the-middle (DNS spoofing, rogue Wi-Fi, ARP spoofing in the office network) can pose as the IBM i and receive the password, because password authentication is the default flow.
+`SSH_Tasks.connect()` ([SSH_Tasks.ts:109-115](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L109-L115)) passes no `hostVerifier` / `hostHash` to node-ssh / ssh2. Without them, ssh2 accepts **any** host key. A man-in-the-middle (DNS spoofing, rogue Wi-Fi, ARP spoofing in the office network) can pose as the IBM i and receive the password, because password authentication is the default flow.
 
 
 # New feature

@@ -1,4 +1,5 @@
 import { typed_post } from "../../tools/javascript/post";
+import { elapsed_text } from "../../tools/javascript/elapsed";
 import type { ControllerRequest } from "../../../shared/messages/ControllerMessages";
 
 
@@ -91,9 +92,8 @@ function set_running(label: string | undefined) {
   if (running) {
     running_since ??= Date.now();
     const show = () => {
-      const seconds = Math.floor((Date.now() - (running_since ?? Date.now())) / 1000);
       if (time)
-        time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+        time.textContent = elapsed_text(running_since ?? Date.now());
     };
     show();
     running_timer ??= setInterval(show, 1000);

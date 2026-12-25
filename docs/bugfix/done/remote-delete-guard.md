@@ -4,23 +4,23 @@
 |---|---|---|---|---|
 | Bugfix | 🔴 | finished (unit/integration tests; not yet run against an IBM i) | [security.md S3](../../improvements/security.md#s3--unquoted-weakly-guarded-rm--rf-on-the-ibm-i) | [remote-command-quoting.md](remote-command-quoting.md), [remote-home-directory.md](remote-home-directory.md) |
 
-Also fixes the dialog wording of [bugs.md #4](../../bugs.md#4--transfer-all-deletes-the-remote-project-folder).
+Also fixes the dialog wording of bugs.md #4.
 
-[open-tasks.md](../../open-tasks.md) plans to remove "Transfer all" and always use the minimum transfer. The minimum transfer (`transfer_minimum_now`, [OBITools.ts:1049-1062](../../../src/extension/utilities/OBITools.ts#L1049-L1062)) also starts with `cleanup_directory()`, so this fix is needed either way. Once "Transfer all" is gone, the first dialog in step 3 shrinks to the delete confirmation.
+`open-tasks.md` plans to remove "Transfer all" and always use the minimum transfer. The minimum transfer (`transfer_minimum_now`, [OBITools.ts:1049-1062](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1049-L1062)) also starts with `cleanup_directory()`, so this fix is needed either way. Once "Transfer all" is gone, the first dialog in step 3 shrinks to the delete confirmation.
 
 
 # Current situation
 
-`SSH_Tasks.cleanup_directory()` ([SSH_Tasks.ts:269-303](../../../src/extension/utilities/SSH_Tasks.ts#L269-L303)):
+`SSH_Tasks.cleanup_directory()` ([SSH_Tasks.ts:269-303](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L269-L303)):
 * rejects `remote-base-dir` only if it is shorter than 4 characters;
 * asks "Process with remote folder: '<path>'?" without saying that the folder is deleted;
 * runs `… && cd && … && rm -rf ${remote_base_dir}` **unquoted**. The `pwd` length check tests the current directory, not the target.
 
 `get_finalized_remote_path` turns `~` into `/home/<user>`, so `remote-base-dir = "~"` passes every check and deletes the user's home directory, including `.ssh`.
 
-`delete_sources()` ([SSH_Tasks.ts:243-264](../../../src/extension/utilities/SSH_Tasks.ts#L243-L264)) runs one unquoted `rm ${file_path}` per file in parallel and ignores the exit codes.
+`delete_sources()` ([SSH_Tasks.ts:243-264](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L243-L264)) runs one unquoted `rm ${file_path}` per file in parallel and ignores the exit codes.
 
-`OBITools.self_check()` ([OBITools.ts:60-70](../../../src/extension/utilities/OBITools.ts#L60-L70)) only rejects the exact value `/`.
+`OBITools.self_check()` ([OBITools.ts:60-70](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L60-L70)) only rejects the exact value `/`.
 
 
 # Fix
@@ -59,7 +59,7 @@ Replace the current dialog with one modal warning:
 > **Delete remote folder?**
 > All files in `<abs>` on `<host>` will be deleted and the project will be uploaded again.
 
-Buttons: `Delete and transfer` / (Cancel). The first dialog in `process_transfer_project_folder` ([OBITools.ts:1004-1025](../../../src/extension/utilities/OBITools.ts#L1004-L1025)) should also say that the remote folder is replaced. If the user cancels, return silently (see [input-cancel-shows-error.md](input-cancel-shows-error.md)).
+Buttons: `Delete and transfer` / (Cancel). The first dialog in `process_transfer_project_folder` ([OBITools.ts:1004-1025](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1004-L1025)) should also say that the remote folder is replaced. If the user cancels, return silently (see [input-cancel-shows-error.md](input-cancel-shows-error.md)).
 
 ## 4. Delete command
 
@@ -95,4 +95,4 @@ Extend `OBITools.self_check()` to reject `remote-base-dir` values `~`, `~/`, `$H
 * `self_check` rejects home-directory values for `remote-base-dir`
 * Unit tests pass
 * [building.md](../../../asserts/docs/building.md) / [ssh.md](../../../asserts/docs/ssh.md) describe that "Transfer all" replaces the remote folder
-* Remove [bugs.md #4](../../bugs.md#4--transfer-all-deletes-the-remote-project-folder); CHANGELOG entry
+* Remove bugs.md #4; CHANGELOG entry

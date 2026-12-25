@@ -10,7 +10,7 @@
 * Open items are spread over several places:
   * `ToDo.md` (3 German bullet points),
   * `docs/bugs2.md` (German notes on i-Releaser and OBI),
-  * [open-tasks.md](../../open-tasks.md),
+  * `open-tasks.md`,
   * [bugs.md](../../bugs.md), [features/](../), [bugfix/](../../bugfix/) and [improvements/](../../improvements/).
 * [architecture.md](../../architecture.md#npm) refers to `technik.md#package-prüfung` for checked packages and approved exceptions. The file doesn't exist.
 * There is no `CONTRIBUTING.md`: how to build, test, debug and package, the CHANGELOG rule ([architecture.md → Updates](../../architecture.md#updates)), the package criteria, the spec workflow.
@@ -54,7 +54,7 @@ Short sections:
 ## Result
 
 * The items of `ToDo.md` and `docs/bugs2.md` are in [bugs.md](../../bugs.md) (#30–#34). Both files were deleted on 2026-12-21.
-* `open-tasks.md` stays as an inbox. "Add status to each feature" is done; "Remove Transfer all" and the asynchronous processing on the IBM i are open.
+* `open-tasks.md` stays as an inbox. "Add status to each feature" is done; "Remove Transfer all" and the asynchronous processing on the IBM i are open. (Deleted on 2026-12-25: it was empty.)
 * Spec status values follow [architecture.md](../../architecture.md#features): `draft`, `ready`, `finished`.
 * `docs/technik.md` lists all runtime dependencies (moved to [architecture.md → Reviewed packages](../../architecture.md#reviewed-packages) on 2026-11-04). `wildcard-match` failed the criteria and was replaced by `minimatch`. `winston-transport` and `@ibm/ibmi-eventf-parser` are below 200 stars: the exceptions still need approval.
 * `.gitignore`: nothing to add. `out-test` and `.vscode-test/` are there, and `launch.json` uses `.vscode-test/temp-*`, not the empty `temp-extensions` and `temp-user-data` in the project root.

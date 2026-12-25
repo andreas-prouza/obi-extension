@@ -8,9 +8,9 @@
 # Current situation
 
 * A cloned repository controls several things that end up as code:
-  * `.obi/.vscode/templates/custom_build_list_template.html` is included into the build summary ([BuildSummary.ts:368-371](../../../src/webview/show_changes/BuildSummary.ts#L368-L371), [show_changes/index.html:28](../../../asserts/templates/show_changes/index.html#L28)). Nunjucks is not a sandbox: template expressions can reach the JavaScript `Function` constructor and run Node.js code **in the extension host**.
-  * `local-obi-dir` in the (committed) project config points to a Python program that is executed locally ([OBICommands.ts:139-148](../../../src/extension/obi/OBICommands.ts#L139-L148), [OBICommands.ts:401-408](../../../src/extension/obi/OBICommands.ts#L401-L408)).
-  * The OBI backend update runs `git pull` in `local-obi-dir` ([OBIController.ts:76-80](../../../src/webview/controller/OBIController.ts#L76-L80)).
+  * `.obi/.vscode/templates/custom_build_list_template.html` is included into the build summary ([BuildSummary.ts:368-371](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/BuildSummary.ts#L368-L371), [show_changes/index.html:28](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/asserts/templates/show_changes/index.html#L28)). Nunjucks is not a sandbox: template expressions can reach the JavaScript `Function` constructor and run Node.js code **in the extension host**.
+  * `local-obi-dir` in the (committed) project config points to a Python program that is executed locally ([OBICommands.ts:139-148](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L139-L148), [OBICommands.ts:401-408](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L401-L408)).
+  * The OBI backend update runs `git pull` in `local-obi-dir` ([OBIController.ts:76-80](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L76-L80)).
   * Build commands from `app-config.toml` are executed on the IBM i. That is the purpose of the extension, but it still means config from the repo is code.
 * `package.json` declares no `capabilities`. The resulting behaviour in Restricted Mode is implicit.
 

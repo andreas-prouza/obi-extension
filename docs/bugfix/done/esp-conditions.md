@@ -2,7 +2,7 @@
 
 | Type | Severity | Status | Source | Depends on |
 |---|---|---|---|---|
-| Bugfix | 🔴 | finished (unit and integration tests; same counts as Python `fnmatch` on a real project with 29,517 sources and 6 rules; backend tests in `../obi-unit-tests`) | [improvements v2.2.3 R2](../../improvements/v2.2.3/README.md), [bugs.md #7](../../bugs.md#7--extended-source-processing-rules-created-by-the-ui-never-match) | – |
+| Bugfix | 🔴 | finished (unit and integration tests; same counts as Python `fnmatch` on a real project with 29,517 sources and 6 rules; backend tests in `../obi-unit-tests`) | [improvements v2.2.3 R2](../../improvements/v2.2.3/README.md), bugs.md #7 | – |
 
 Repositories: `obi-extension` (TypeScript port of the build list), `../obi` (backend), `../obi-unit-tests`.
 

@@ -9,9 +9,9 @@ Settings naming: [settings-walkthrough-keybindings.md](settings-walkthrough-keyb
 
 # Current situation
 
-* `run_build_process` ([OBICommands.ts:33-119](../../../src/extension/obi/OBICommands.ts#L33-L119)) shows one notification whose text changes per phase. During "Run build on IBM i", nothing changes for minutes; progress `increment` is never reported.
-* `SSH_Tasks.executeCommand` ([SSH_Tasks.ts:146-162](../../../src/extension/utilities/SSH_Tasks.ts#L146-L162)) waits for the whole remote command and logs stdout/stderr only at the end.
-* No `withProgress` is `cancellable`. The cancel button in the OBI Build view ([OBIController.ts:237-241](../../../src/webview/controller/OBIController.ts#L237-L241)) only stops local processes (`show_changes`, `run_build` ids) and the local hash calculation. A remote build or transfer can't be stopped from VS Code.
+* `run_build_process` ([OBICommands.ts:33-119](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L33-L119)) shows one notification whose text changes per phase. During "Run build on IBM i", nothing changes for minutes; progress `increment` is never reported.
+* `SSH_Tasks.executeCommand` ([SSH_Tasks.ts:146-162](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L146-L162)) waits for the whole remote command and logs stdout/stderr only at the end.
+* No `withProgress` is `cancellable`. The cancel button in the OBI Build view ([OBIController.ts:237-241](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIController.ts#L237-L241)) only stops local processes (`show_changes`, `run_build` ids) and the local hash calculation. A remote build or transfer can't be stopped from VS Code.
 
 
 # New feature

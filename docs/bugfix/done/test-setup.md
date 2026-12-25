@@ -10,12 +10,12 @@ Prerequisite for most other specs. Followed by [features/continuous-integration.
 # Current situation
 
 * `npm test` runs `pretest` = `compile-tests && lint`:
-  * `tsc -p ./` fails with **19 errors**: 15 because `mocha` / `@types/mocha` are not installed and `tsconfig.json` restricts `types` to `["vscode-webview"]`; 4 real errors in [OBIConfiguration.ts:244](../../../src/webview/controller/OBIConfiguration.ts#L244) and [show_changes.ts:84-87](../../../src/webview/show_changes/javascript/show_changes.ts#L84-L87).
+  * `tsc -p ./` fails with **19 errors**: 15 because `mocha` / `@types/mocha` are not installed and `tsconfig.json` restricts `types` to `["vscode-webview"]`; 4 real errors in [OBIConfiguration.ts:244](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L244) and [show_changes.ts:84-87](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/show_changes/javascript/show_changes.ts#L84-L87).
   * `eslint src/` fails with 453 errors.
   * `test:fast` stops at the same `tsc` errors.
 * `tsc -p ./` uses `outDir: out`, `rootDir: src`, so it **overwrites** the esbuild bundle `out/extension.js` with unbundled output.
-* Two runner configs: [.vscode-test.mjs](../../.vscode-test.mjs) (`@vscode/test-cli`, not installed, wrong `extensionDevelopmentPath`) and [runTest.ts](../../../src/test/runTest.ts) (`@vscode/test-electron`, installed).
-* The tests use the tracked folder `test-workspace-active/` as workspace and call `fs.emptyDir()` on it ([AppConfig.test.ts:16-22](../../../src/test/suite/AppConfig.test.ts#L16-L22), [GitInfo.test.ts](../../../src/test/suite/GitInfo.test.ts)). Running the tests deletes and rewrites tracked files.
+* Two runner configs: [.vscode-test.mjs](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/.vscode-test.mjs) (`@vscode/test-cli`, not installed, wrong `extensionDevelopmentPath`) and [runTest.ts](../../../src/test/runTest.ts) (`@vscode/test-electron`, installed).
+* The tests use the tracked folder `test-workspace-active/` as workspace and call `fs.emptyDir()` on it ([AppConfig.test.ts:16-22](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/test/suite/AppConfig.test.ts#L16-L22), [GitInfo.test.ts](../../../src/test/suite/GitInfo.test.ts)). Running the tests deletes and rewrites tracked files.
 * The *Extension Tests* launch config ([launch.json](../../../.vscode/launch.json)) points to `out/test/suite/index` but its `preLaunchTask` (`npm: watch`) only runs esbuild, so the tests are never compiled by F5.
 * `chai` is installed but unused.
 

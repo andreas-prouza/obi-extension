@@ -2,7 +2,8 @@
 import { showAlert } from "../../tools/javascript/alertBox";
 import { typed_post } from "../../tools/javascript/post";
 import { keep_ui_state } from "../../tools/javascript/ui_state";
-import type { BuildSummaryRequest } from "../../../shared/messages/BuildSummaryMessages";
+import { elapsed_text } from "../../tools/javascript/elapsed";
+import type { BuildSummaryRequest, RunningBuildState } from "../../../shared/messages/BuildSummaryMessages";
 // Expose showAlert to the global scope for inline HTML handlers
 window.showAlert = showAlert;
 
@@ -59,10 +60,24 @@ function main() {
   });
   mark_stage_rows();
 
+  document.getElementById('show_build_output')?.addEventListener('click', () => post({ command: 'show_build_output' }));
+  document.getElementById('cancel_build')?.addEventListener('click', event => {
+    // It can take a moment (running compiles finish first): enabled again with the next build
+    (event.currentTarget as HTMLButtonElement).disabled = true;
+    post({ command: 'cancel_build' });
+  });
+  const rendered = document.getElementById('running_build')?.dataset;
+  if (rendered?.started)
+    show_running_build({ started: Number(rendered.started), step: rendered.step ?? '', line: rendered.line ?? '' });
+
   // A new status of the deployment: only its card, rendered by the extension (autoescaped, no scripts)
   window.addEventListener('message', event => {
     const message: unknown = event.data;
-    if (typeof message !== 'object' || message === null || (message as { command?: unknown }).command !== 'deployment_card')
+    if (typeof message !== 'object' || message === null)
+      return;
+    if ((message as { command?: unknown }).command === 'running_build')
+      show_running_build((message as { running?: RunningBuildState }).running);
+    if ((message as { command?: unknown }).command !== 'deployment_card')
       return;
     const html = (message as { html?: unknown }).html;
     const card = document.getElementById('i_releaser_status');
@@ -200,6 +215,42 @@ function main() {
   });
 }
 
+
+
+
+/** What would change the build list or start something else: not possible while a build runs */
+const LOCKED_BY_BUILD = '#run_build, #rerun_build, #start_deployment, #add_source, .refresh_cmds, .edit_cmd, .build_source, .build_source_cmd';
+
+let running_timer: ReturnType<typeof setInterval> | undefined;
+
+/** Shows the box of the running build and locks the actions, or hides it again (undefined: no build runs) */
+function show_running_build(running: RunningBuildState | undefined) {
+  const box = document.getElementById('running_build');
+  if (!box)
+    return;
+
+  if (box.hidden === (running !== undefined)) {   // started or ended
+    box.hidden = running === undefined;
+    document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(LOCKED_BY_BUILD).forEach(element => { element.disabled = running !== undefined; });
+    const cancel = document.getElementById('cancel_build') as HTMLButtonElement | null;
+    if (cancel)
+      cancel.disabled = false;
+  }
+  clearInterval(running_timer);
+  if (!running)
+    return;
+
+  const set_text = (id: string, text: string) => {
+    const element = document.getElementById(id);
+    if (element)
+      element.textContent = text;
+  };
+  set_text('running_build_step', running.step);
+  set_text('running_build_line', running.line);
+  const show_time = () => set_text('running_build_time', elapsed_text(running.started));
+  show_time();
+  running_timer = setInterval(show_time, 1000);
+}
 
 
 

@@ -4,19 +4,19 @@
 |---|---|---|---|---|
 | Feature | 🔴 | finished (no snapshot comparison against the old implementation; the dependents algorithm itself is unchanged, see dependency-graph.md) | [performance.md P1](../../improvements/performance.md#p1--the-source-tree-is-hashed-twice-per-show-changes-once-synchronously), [P13](../../improvements/performance.md#p13--batched-hashing-blocks-on-the-slowest-file-and-arrays-are-concatenated-quadratically), part of [P12](../../improvements/performance.md#p12--synchronous-file-io-in-hot-paths) | [bugfix/test-setup.md](../../bugfix/done/test-setup.md), [dependency-graph.md](dependency-graph.md) (for step 4) |
 
-Also fixes [bugs.md #15](../../bugs.md#15--empty-sources-are-always-shown-as-changed).
+Also fixes bugs.md #15.
 
 
 # Current situation
 
-A full *Show changes* without local OBI (`OBITools.generate_source_change_lists`, [OBITools.ts:786-813](../../../src/extension/utilities/OBITools.ts#L786-L813)):
+A full *Show changes* without local OBI (`OBITools.generate_source_change_lists`, [OBITools.ts:786-813](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L786-L813)):
 
-1. `get_changed_sources()` → `retrieve_current_source_hashes()` ([OBITools.ts:898-953](../../../src/extension/utilities/OBITools.ts#L898-L953)) walks `src/` (async) and MD5-hashes every source.
+1. `get_changed_sources()` → `retrieve_current_source_hashes()` ([OBITools.ts:898-953](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L898-L953)) walks `src/` (async) and MD5-hashes every source.
    * Hashing runs in batches of `max-threads + 1` and waits for the whole batch before starting the next one.
    * Results are concatenated with `[...a, ...b]` (O(n²)).
    * Cancellation is a string flag in `OBITools._threads`.
 2. `get_dependend_sources()` computes dependents with its own algorithm. The result is only written to `.obi/tmp/dependend-object-list.json`.
-3. `createBuildList()` ([createBuildList.ts:32-38](../../../src/extension/obi/compile_list/createBuildList.ts#L32-L38)) → `getFiles()` ([files.ts:6-31](../../src/extension/obi/compile_list/modules/files.ts#L6-L31)) walks `src/` **again**, synchronously (`readdirSync`, `statSync`, `readFileSync`), and hashes every file a second time on the extension host thread. Then `getBuildOrder` computes the dependents a second time, with a different algorithm.
+3. `createBuildList()` ([createBuildList.ts:32-38](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/createBuildList.ts#L32-L38)) → `getFiles()` ([files.ts:6-31](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/files.ts#L6-L31)) walks `src/` **again**, synchronously (`readdirSync`, `statSync`, `readFileSync`), and hashes every file a second time on the extension host thread. Then `getBuildOrder` computes the dependents a second time, with a different algorithm.
 4. The two hash functions differ for empty files: `files.ts` returns `''`, `DirTool.get_file_hash` returns the real MD5 (bugs.md #15).
 5. Extension filters differ: `files.ts` uses `file.endsWith(ext)` (`foo.notpgm` matches `pgm`), `DirTool` compares the last suffix.
 

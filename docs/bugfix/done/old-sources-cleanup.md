@@ -7,8 +7,8 @@
 
 # Current situation
 
-* `OBITools.compare_source_change` ([OBITools.ts:817-865](../../../src/extension/utilities/OBITools.ts#L817-L865)) declares `old_sources = []` and never fills it.
-* So the branch in `process_check_remote_sources` that offers to delete sources that exist only on the IBM i ([OBITools.ts:396-407](../../../src/extension/utilities/OBITools.ts#L396-L407)) is unreachable. If it ran, it would report "Sources transfered" after deleting.
+* `OBITools.compare_source_change` ([OBITools.ts:817-865](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L817-L865)) declares `old_sources = []` and never fills it.
+* So the branch in `process_check_remote_sources` that offers to delete sources that exist only on the IBM i ([OBITools.ts:396-407](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L396-L407)) is unreachable. If it ran, it would report "Sources transfered" after deleting.
 * `compare_source_change` wraps purely synchronous logic in one promise per source (`check_source_change_item`), which is unnecessary overhead.
 * The feature is reachable via the setting `check-remote-source-on-startup` and the (hidden) command `obi.check-remote-sources`.
 

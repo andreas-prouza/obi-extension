@@ -4,13 +4,13 @@
 |---|---|---|---|---|
 | Feature | 🟡 | finished (Unreleased) | [performance.md P9](../../improvements/performance.md#p9--compile-listjson-grows-with-sources--config-size) | [build-list-config-caching.md](build-list-config-caching.md), clarification with the Python OBI |
 
-Related: [bugs.md #1](../../bugs.md#1--secret-variables-are-stored-in-plain-text-in-the-build-history), [json-schemas.md](../json-schemas.md).
+Related: bugs.md #1, [json-schemas.md](../json-schemas.md).
 
 
 # Current situation
 
-* For every source, `addBuildCmds` stores `sourceItem.variables = getSourceProperties(...)` ([build_cmds.ts:16](../../../src/extension/obi/compile_list/modules/build_cmds.ts#L16)). That is the merged dict of general settings, language settings, `[general]` config, global variables **and all `global.cmds` prefixed with `global.cmds.`** ([properties.ts:33](../../../src/extension/obi/compile_list/modules/properties.ts#L33)), plus the per-source values. Most of it is identical for every source.
-* After the build, the whole merged config is added as `compile_list['config']` ([OBICommands.ts:226](../../../src/extension/obi/OBICommands.ts#L226)) and written into the history (with secrets, bugs.md #1).
+* For every source, `addBuildCmds` stores `sourceItem.variables = getSourceProperties(...)` ([build_cmds.ts:16](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/build_cmds.ts#L16)). That is the merged dict of general settings, language settings, `[general]` config, global variables **and all `global.cmds` prefixed with `global.cmds.`** ([properties.ts:33](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/properties.ts#L33)), plus the per-source values. Most of it is identical for every source.
+* After the build, the whole merged config is added as `compile_list['config']` ([OBICommands.ts:226](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L226)) and written into the history (with secrets, bugs.md #1).
 * The file is transferred to and from the IBM i, parsed several times per build (summary, history, status), rendered and copied into the history.
 
 

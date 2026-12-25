@@ -9,19 +9,19 @@ Enables: [activation-events.md](activation-events.md) (*Initialize* without relo
 
 # Current situation
 
-`activate()` ([extension.ts:30-384](../../../src/extension.ts#L30-L384)) branches early:
+`activate()` ([extension.ts:30-384](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension.ts#L30-L384)) branches early:
 1. no OBI project → only the Welcome view is registered, `return`;
-2. `self_check()` fails → `reload_obi_extension_on_config_change()` creates watchers that **reload the window** on the next change of the config files ([OBITools.ts:1081-1099](../../../src/extension/utilities/OBITools.ts#L1081-L1099)), `return`;
+2. `self_check()` fails → `reload_obi_extension_on_config_change()` creates watchers that **reload the window** on the next change of the config files ([OBITools.ts:1081-1099](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1081-L1099)), `return`;
 3. otherwise everything is registered.
 
 So every transition between these states needs a reload. There are 6 `workbench.action.reloadWindow` calls:
 
 | Where | Trigger |
 |---|---|
-| [OBITools.ts:460](../../../src/extension/utilities/OBITools.ts#L460) | after *Initialize* |
-| [OBITools.ts:1092](../../../src/extension/utilities/OBITools.ts#L1092), [OBITools.ts:1096](../../../src/extension/utilities/OBITools.ts#L1096) | project/user config changed while `self_check` failed |
-| [OBIConfiguration.ts:475-476](../../../src/webview/controller/OBIConfiguration.ts#L475-L476) | config became complete after saving |
-| [Welcome.ts](../../src/webview/controller/Welcome.ts), [ConfigInvalid.ts](../../src/webview/controller/ConfigInvalid.ts) | explicit "Reload" buttons (user-initiated, keep) |
+| [OBITools.ts:460](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L460) | after *Initialize* |
+| [OBITools.ts:1092](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1092), [OBITools.ts:1096](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/OBITools.ts#L1096) | project/user config changed while `self_check` failed |
+| [OBIConfiguration.ts:475-476](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/OBIConfiguration.ts#L475-L476) | config became complete after saving |
+| [Welcome.ts](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/Welcome.ts), [ConfigInvalid.ts](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/controller/ConfigInvalid.ts) | explicit "Reload" buttons (user-initiated, keep) |
 
 A reload restarts terminals, ends debug sessions and loses unsaved webview input.
 
@@ -61,7 +61,7 @@ export async function update_project_state(context: vscode.ExtensionContext): Pr
 ## 4. Views
 
 * After the state changes, refresh the tree providers and the OBI Build view (they become visible through their `when` clauses).
-* [bugs.md #13](../../bugs.md#13--missing-mandatory-config-only-warns) (missing config only warns) is decided here: an incomplete config sets `obi.valid-config = false`, so the *Invalid config* view is shown, and it switches back automatically once the config is complete.
+* bugs.md #13 (missing config only warns) is decided here: an incomplete config sets `obi.valid-config = false`, so the *Invalid config* view is shown, and it switches back automatically once the config is complete.
 
 
 ## Result

@@ -9,9 +9,9 @@ Remote deletes (`delete_sources`) are handled in [remote-delete-guard.md](remote
 
 # Current situation
 
-* `SSH_Tasks.getRemoteDir` ([SSH_Tasks.ts:177-211](../../../src/extension/utilities/SSH_Tasks.ts#L177-L211)) collects failed files in `failed[]` via the `tick` callback, logs them and returns `void`. node-ssh's `getDirectory` resolves `false` when items failed, but that return value is ignored as well.
-* `get_remote_build_output` ([OBICommands.ts:206-248](../../../src/extension/obi/OBICommands.ts#L206-L248)) therefore continues after a partial download. It copies `.obi/tmp` into the build history and updates `object-builds.json` from whatever `compile-list.json` is on disk, which may be the **old** one if its download failed.
-* `transfer_dir` ([SSH_Tasks.ts:412-415](../../../src/extension/utilities/SSH_Tasks.ts#L412-L415)) throws `${successful.length} of ${failed.length} failed`. The numbers are swapped, and the failed paths are not shown.
+* `SSH_Tasks.getRemoteDir` ([SSH_Tasks.ts:177-211](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L177-L211)) collects failed files in `failed[]` via the `tick` callback, logs them and returns `void`. node-ssh's `getDirectory` resolves `false` when items failed, but that return value is ignored as well.
+* `get_remote_build_output` ([OBICommands.ts:206-248](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L206-L248)) therefore continues after a partial download. It copies `.obi/tmp` into the build history and updates `object-builds.json` from whatever `compile-list.json` is on disk, which may be the **old** one if its download failed.
+* `transfer_dir` ([SSH_Tasks.ts:412-415](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L412-L415)) throws `${successful.length} of ${failed.length} failed`. The numbers are swapped, and the failed paths are not shown.
 
 
 # Fix

@@ -14,7 +14,7 @@ Results of a full code review of the OBI extension at v1.3.3 (2026-10-22), cover
 
 Severity: 🔴 high (security hole, data loss, blocks development) · 🟠 medium (wrong or slow behaviour users notice) · 🟡 low (cleanup, polish)
 
-Every entry has **Where** (clickable file/line links), **Current** (what the code does today) and **Proposal**. Line numbers refer to the state at the time of the review.
+Every entry has **Where** (clickable file/line links), **Current** (what the code does today) and **Proposal**. The links with line numbers open the code on GitHub as it was at the time of the review (v1.3.3), because it has changed since.
 
 
 ## Workflow
@@ -23,7 +23,7 @@ Every entry has **Where** (clickable file/line links), **Current** (what the cod
 2. **Implementation spec**: [features/](../features/) for features and refactorings, [bugfix/](../bugfix/) for bugfixes. Each spec starts with a header table *Type · Severity · Status · Source · Depends on*, followed by *Current situation*, *New feature* / *Fix*, *Tests* and *Definition of done*.
 3. **Status** in the spec header ([architecture.md](../architecture.md#features)): `draft` (not ready to implement, e.g. waiting for a decision) → `ready` → `finished`; a note in brackets says what is left or how it was verified. When finished, move the spec to `done/` in its folder, remove the improvement entry here, and update the [CHANGELOG](../../CHANGELOG.md) as required by [architecture.md](../architecture.md#updates).
 
-[bugs.md](../bugs.md) lists behaviour that contradicts the user documentation. Several of those entries are fixed as part of a spec (see the table at the end).
+[bugs.md](../bugs.md) lists the open bugs. Entries that were fixed as part of a spec are in the table at the end; their text is in the git history of `bugs.md`.
 
 
 ## Implementation specs
@@ -128,22 +128,22 @@ Every entry has **Where** (clickable file/line links), **Current** (what the cod
 
 | bugs.md | Spec |
 |---|---|
-| [#1](../bugs.md#1--secret-variables-are-stored-in-plain-text-in-the-build-history) secrets in history | [compile-list-size.md](../features/done/compile-list-size.md) |
-| [#3](../bugs.md#3--delete-source-filter-and-delete-build-history-date-have-no-confirmation) (history part), [#6](../bugs.md#6--build-history-delete-single-build-button-never-shows) | [build-history-retention.md](../features/done/build-history-retention.md) |
-| [#2](../bugs.md#2--delete-source-member-has-no-confirmation-and-leaves-stale-config) | [source-delete.md](../bugfix/done/source-delete.md) |
-| [#4](../bugs.md#4--transfer-all-deletes-the-remote-project-folder) | [remote-delete-guard.md](../bugfix/done/remote-delete-guard.md) |
-| [#5](../bugs.md#5--deleting-the-default-profile-deletes-user-app-configtoml) | [profile-delete.md](../bugfix/done/profile-delete.md) |
-| [#7](../bugs.md#7--extended-source-processing-rules-created-by-the-ui-never-match) | [esp-conditions.md](../bugfix/done/esp-conditions.md) |
-| [#9](../bugs.md#9--contributed-commands-that-are-not-registered) (test) | [disposables-and-deactivate.md](../bugfix/done/disposables-and-deactivate.md) |
-| [#12](../bugs.md#12--ssh-concurrency-is-ignored) | [ssh-transfer-optimization.md](../features/done/ssh-transfer-optimization.md) |
-| [#13](../bugs.md#13--missing-mandatory-config-only-warns) | [reload-free-config-changes.md](../features/done/reload-free-config-changes.md) |
-| [#15](../bugs.md#15--empty-sources-are-always-shown-as-changed) | [source-hashing.md](../features/done/source-hashing.md) |
-| [#16](../bugs.md#16--compile-diagnostics-ignore-evfevent-output-dir) | [compile-diagnostics.md](../features/done/compile-diagnostics.md) |
-| [#17](../bugs.md#17--build-history-delete-by-date-may-miss-builds-around-midnight) | [build-history-timestamps.md](../bugfix/done/build-history-timestamps.md) |
-| [#19](../bugs.md#19--inverted-check-in-replace_env_variables) | [remote-home-directory.md](../bugfix/done/remote-home-directory.md) |
-| [#23](../bugs.md#23--ssh-key-placeholder-uses--which-is-not-supported) | [ssh-authentication-options.md](../features/done/ssh-authentication-options.md) |
-| [#24](../bugs.md#24--dead-configuration-keys) | [remove-dead-code.md](../features/done/remove-dead-code.md) |
-| [#27](../bugs.md#27--localetext-writes-into-the-installed-extension) | [localisation.md](../features/done/localisation.md) |
+| #1 secrets in history | [compile-list-size.md](../features/done/compile-list-size.md) |
+| #3 (history part), #6 | [build-history-retention.md](../features/done/build-history-retention.md) |
+| #2 | [source-delete.md](../bugfix/done/source-delete.md) |
+| #4 | [remote-delete-guard.md](../bugfix/done/remote-delete-guard.md) |
+| #5 | [profile-delete.md](../bugfix/done/profile-delete.md) |
+| #7 | [esp-conditions.md](../bugfix/done/esp-conditions.md) |
+| #9 (test) | [disposables-and-deactivate.md](../bugfix/done/disposables-and-deactivate.md) |
+| #12 | [ssh-transfer-optimization.md](../features/done/ssh-transfer-optimization.md) |
+| #13 | [reload-free-config-changes.md](../features/done/reload-free-config-changes.md) |
+| #15 | [source-hashing.md](../features/done/source-hashing.md) |
+| #16 | [compile-diagnostics.md](../features/done/compile-diagnostics.md) |
+| #17 | [build-history-timestamps.md](../bugfix/done/build-history-timestamps.md) |
+| #19 | [remote-home-directory.md](../bugfix/done/remote-home-directory.md) |
+| #23 | [ssh-authentication-options.md](../features/done/ssh-authentication-options.md) |
+| #24 | [remove-dead-code.md](../features/done/remove-dead-code.md) |
+| #27 | [localisation.md](../features/done/localisation.md) |
 
 
 ## Suggested order

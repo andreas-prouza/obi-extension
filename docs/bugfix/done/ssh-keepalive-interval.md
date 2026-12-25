@@ -7,7 +7,7 @@
 
 # Current situation
 
-[SSH_Tasks.ts:109-115](../../../src/extension/utilities/SSH_Tasks.ts#L109-L115) connects with `keepaliveInterval: 3600`. ssh2 interprets the value in **milliseconds**, so a keepalive packet is sent every 3.6 s for the whole session. `readyTimeout` is not set (ssh2 default 20 s).
+[SSH_Tasks.ts:109-115](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L109-L115) connects with `keepaliveInterval: 3600`. ssh2 interprets the value in **milliseconds**, so a keepalive packet is sent every 3.6 s for the whole session. `readyTimeout` is not set (ssh2 default 20 s).
 
 
 # Fix

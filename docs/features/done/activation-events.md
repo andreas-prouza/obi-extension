@@ -7,8 +7,8 @@
 
 # Current situation
 
-* `"activationEvents": ["onStartupFinished"]` ([package.json:31-33](../../../package.json#L31-L33)) activates the extension in **every** VS Code window, also without an OBI project.
-* Activation loads the ~525 KB bundle, winston, nunjucks, smol-toml and node-ssh. It also creates the "OBI" output channel at import time ([Logger.ts:9](../../../src/extension/utilities/Logger.ts#L9)), which then appears in the Output dropdown of every window.
+* `"activationEvents": ["onStartupFinished"]` ([package.json:31-33](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/package.json#L31-L33)) activates the extension in **every** VS Code window, also without an OBI project.
+* Activation loads the ~525 KB bundle, winston, nunjucks, smol-toml and node-ssh. It also creates the "OBI" output channel at import time ([Logger.ts:9](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/Logger.ts#L9)), which then appears in the Output dropdown of every window.
 * The Welcome view uses `"when": "obi.contains_obi_project == false"`. The context key is set by the extension itself, so the view only works if the extension is already active.
 
 

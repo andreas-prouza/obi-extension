@@ -4,22 +4,22 @@
 |---|---|---|---|---|
 | Bugfix | 🟠 | finished | [reliability.md R9](../../improvements/reliability.md#r9--build-history-timestamps-are-parsed-inconsistently) | – |
 
-Also fixes [bugs.md #17](../../bugs.md#17--build-history-delete-by-date-may-miss-builds-around-midnight).
+Also fixes bugs.md #17.
 
 
 # Current situation
 
-The history folder name is derived from the compile-list `timestamp` ([OBICommands.ts:224-230](../../../src/extension/obi/OBICommands.ts#L224-L230)):
+The history folder name is derived from the compile-list `timestamp` ([OBICommands.ts:224-230](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/OBICommands.ts#L224-L230)):
 
 ```ts
 public static date2escaped_date(date: string): string { return date.replace(/:/g, ".").replace(" ", "_"); }
 ```
 
 Two timestamp formats occur:
-* the TypeScript build list writes `new Date().toISOString()` ([dependency.ts:59](../../../src/extension/obi/compile_list/modules/dependency.ts#L59)), e.g. `2026-10-22T12:05:01.123Z` (UTC);
+* the TypeScript build list writes `new Date().toISOString()` ([dependency.ts:59](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/obi/compile_list/modules/dependency.ts#L59)), e.g. `2026-10-22T12:05:01.123Z` (UTC);
 * the Python OBI writes local time without a zone, e.g. `2026-08-14T19:48:46.664582`.
 
-`escaped_date2date` ([BuildHistoryProvider.ts:35-42](../../../src/webview/build_history/BuildHistoryProvider.ts#L35-L42)) only handles the second form. Verified with Node (`TZ=Europe/Vienna`):
+`escaped_date2date` ([BuildHistoryProvider.ts:35-42](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/build_history/BuildHistoryProvider.ts#L35-L42)) only handles the second form. Verified with Node (`TZ=Europe/Vienna`):
 
 | Folder | Result of `escaped_date2date` |
 |---|---|
@@ -28,9 +28,9 @@ Two timestamp formats occur:
 
 Consequences:
 * Builds with a `Z` timestamp are skipped in the date view (`toISOString()` on an invalid date throws; the date grouping catches it and logs "Invalid date format").
-* When a date node is expanded, the same conversion runs in a `map` **without** `try` ([BuildHistoryProvider.ts:85-110](../../../src/webview/build_history/BuildHistoryProvider.ts#L85-L110)), so one such folder makes the whole date node fail. The same applies to the source view ([BuildHistoryProvider.ts:255-272](../../../src/webview/build_history/BuildHistoryProvider.ts#L255-L272)) and `reveal_build`.
-* *Delete by date* compares the **UTC** date ([BuildHistoryProvider.ts:527-529](../../../src/webview/build_history/BuildHistoryProvider.ts#L527-L529)), while the labels use the local date → builds between local midnight and the UTC offset are not deleted (bugs.md #17).
-* Builds of one day are sorted by `localeCompare` of `toLocaleTimeString()` ([BuildHistoryProvider.ts:111-118](../../../src/webview/build_history/BuildHistoryProvider.ts#L111-L118)). In 12-hour locales `9:05:00 AM` sorts after `10:00:00 AM`.
+* When a date node is expanded, the same conversion runs in a `map` **without** `try` ([BuildHistoryProvider.ts:85-110](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/build_history/BuildHistoryProvider.ts#L85-L110)), so one such folder makes the whole date node fail. The same applies to the source view ([BuildHistoryProvider.ts:255-272](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/build_history/BuildHistoryProvider.ts#L255-L272)) and `reveal_build`.
+* *Delete by date* compares the **UTC** date ([BuildHistoryProvider.ts:527-529](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/build_history/BuildHistoryProvider.ts#L527-L529)), while the labels use the local date → builds between local midnight and the UTC offset are not deleted (bugs.md #17).
+* Builds of one day are sorted by `localeCompare` of `toLocaleTimeString()` ([BuildHistoryProvider.ts:111-118](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/build_history/BuildHistoryProvider.ts#L111-L118)). In 12-hour locales `9:05:00 AM` sorts after `10:00:00 AM`.
 
 
 # Fix

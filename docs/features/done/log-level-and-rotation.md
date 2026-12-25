@@ -15,10 +15,10 @@ Implement together with [replace-console-log-with-logger.md](replace-console-log
 * The logger is created at import time, using `workspaceFolders[0]` from the moment of import.
 
 Content:
-* every remote command and its full stdout at `info` ([SSH_Tasks.ts:151-157](../../../src/extension/utilities/SSH_Tasks.ts#L151-L157));
-* on JSON parse errors, the complete file content ([DirTool.ts:227](../../../src/extension/utilities/DirTool.ts#L227));
-* `JSON.stringify(item)` of tree items at `debug` ([SourceListProvider.ts:292](../../../src/webview/source_list/SourceListProvider.ts#L292));
-* tree expand/collapse/visibility events at `info` ([SourceListProvider.ts:536-550](../../../src/webview/source_list/SourceListProvider.ts#L536-L550)).
+* every remote command and its full stdout at `info` ([SSH_Tasks.ts:151-157](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/SSH_Tasks.ts#L151-L157));
+* on JSON parse errors, the complete file content ([DirTool.ts:227](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/extension/utilities/DirTool.ts#L227));
+* `JSON.stringify(item)` of tree items at `debug` ([SourceListProvider.ts:292](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L292));
+* tree expand/collapse/visibility events at `info` ([SourceListProvider.ts:536-550](https://github.com/andreas-prouza/obi-extension/blob/dbfdc5be60/src/webview/source_list/SourceListProvider.ts#L536-L550)).
 
 
 # New feature
