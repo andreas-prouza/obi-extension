@@ -3,12 +3,18 @@ import { history_dir_name, parse_history_dir, local_date_label } from '../../sha
 
 // Time zone dependent expectations: run with a fixed zone (Europe/Vienna: UTC+2 in summer, +1 in winter)
 const ORIGINAL_TZ = process.env.TZ;
+const ORIGINAL_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 
 suite('Build history timestamps', () => {
 
   suiteSetup(() => { process.env.TZ = 'Europe/Vienna'; });
-  suiteTeardown(() => { if (ORIGINAL_TZ === undefined) delete process.env.TZ; else process.env.TZ = ORIGINAL_TZ; });
+  suiteTeardown(() => {
+    // Set before it is deleted: on Windows, deleting TZ keeps the last time zone for the following tests
+    process.env.TZ = ORIGINAL_TZ ?? ORIGINAL_ZONE;
+    if (ORIGINAL_TZ === undefined)
+      delete process.env.TZ;
+  });
 
 
   test('ISO timestamps with Z (TypeScript build list) round-trip', () => {

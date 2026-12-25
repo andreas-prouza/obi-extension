@@ -2,7 +2,8 @@ import assert from 'assert';
 import { render_status, summarize_build } from '../../extension/utilities/StatusText';
 
 
-const at_10_42 = new Date(2026, 9, 23, 10, 42).toISOString();
+// Local time, so not before the test runs: other tests change the time zone
+const at_10_42 = () => new Date(2026, 9, 23, 10, 42).toISOString();
 
 
 suite('Status bar text', () => {
@@ -11,11 +12,11 @@ suite('Status bar text', () => {
     assert.strictEqual(render_status({ profile: 'prod', connection: 'MAX@ibmi' }).text, '$(server-environment) prod');
     assert.match(render_status({ profile: 'prod', connection: 'MAX@ibmi', remote_dir: '~/proj' }).tooltip, /MAX@ibmi · `~\/proj`/);
 
-    const ok = render_status({ profile: 'prod', last_build: { time: at_10_42, total: 12, failed: 0 } });
+    const ok = render_status({ profile: 'prod', last_build: { time: at_10_42(), total: 12, failed: 0 } });
     assert.strictEqual(ok.text, '$(server-environment) prod  $(check) 10:42');
     assert.match(ok.tooltip, /Last build 10:42: 12 sources, all successful/);
 
-    const failed = render_status({ profile: 'prod', last_build: { time: at_10_42, total: 12, failed: 2 } });
+    const failed = render_status({ profile: 'prod', last_build: { time: at_10_42(), total: 12, failed: 2 } });
     assert.strictEqual(failed.text, '$(server-environment) prod  $(error) 2 failed');
     assert.match(failed.tooltip, /2 of 12 sources failed/);
   });

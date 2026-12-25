@@ -57,7 +57,7 @@ suite('ProjectMigration', () => {
     const ws = project();
     const config_file = path.join(ws, Constants.OBI_APP_CONFIG_FILE);
     const original = fs.readFileSync(config_file, 'utf8');
-    fs.writeFileSync(config_file, original.replace(/^source-list\s*=.*\n/m, ''));
+    fs.writeFileSync(config_file, original.replace(/^source-list\s*=.*\r?\n/m, ''));
 
     const result = migrate_project(ws, MEDIA);
     const migrated = fs.readFileSync(config_file, 'utf8');

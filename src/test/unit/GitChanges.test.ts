@@ -7,7 +7,9 @@ import { detect_base_branch, files_changed_since, git_toplevel, is_valid_base_br
 import { git_env, has_git } from '../git_fixture';
 
 
-suite('Files changed on the current branch (git)', () => {
+suite('Files changed on the current branch (git)', function () {
+
+  this.timeout(30000);   // many git processes, slow on Windows
 
   const created: string[] = [];
   teardown(() => created.splice(0).forEach(dir => fs.rmSync(dir, { recursive: true, force: true })));

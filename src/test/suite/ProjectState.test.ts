@@ -24,8 +24,16 @@ suite('Project state without window reloads', () => {
   let self_check: sinon.SinonStub;
   let error: sinon.SinonStub;
   let app_config: sinon.SinonStub;
+  const subscriptions: vscode.Disposable[] = [];
+  const original_update = ProjectState.update;
+  const update = () => original_update.call(ProjectState);
 
-  setup(() => {
+  setup(async () => {
+    // Earlier suites change config files, so the file watcher of the extension may update the state at any time.
+    // Such an update would use up `found` and `started` with the hooks of the extension: wait for a running one, ignore later ones.
+    sinon.stub(ProjectState, 'update').resolves();
+    await (ProjectState as unknown as { running?: Promise<void> }).running;
+
     contexts = new Map();
     const execute = vscode.commands.executeCommand;
     sinon.stub(vscode.commands, 'executeCommand').callsFake(async (command: string, ...args: unknown[]) => {
@@ -46,22 +54,25 @@ suite('Project state without window reloads', () => {
     for (const key of ['found', 'started'])
       (ProjectState as unknown as Record<string, boolean>)[key] = false;
     (ProjectState as unknown as Record<string, unknown>)['shown_error'] = undefined;
-    ProjectState.init({ subscriptions: [] } as unknown as vscode.ExtensionContext, { on_project_found: found, on_valid: valid });
+    ProjectState.init({ subscriptions } as unknown as vscode.ExtensionContext, { on_project_found: found, on_valid: valid });
   });
 
-  teardown(() => sinon.restore());
+  teardown(() => {
+    subscriptions.splice(0).forEach(subscription => subscription.dispose());
+    sinon.restore();
+  });
 
 
   test('no project → Initialize → invalid config → fixed: registered and started once, no reload', async () => {
     contains.returns(false);
-    await ProjectState.update();
+    await update();
     assert.strictEqual(contexts.get('obi.contains_obi_project'), false);
     assert.ok(found.notCalled);
 
     contains.returns(true);
     self_check.throws(new Error("Root for 'local-base-dir' is not allowed!"));
-    await ProjectState.update();
-    await ProjectState.update();
+    await update();
+    await update();
     assert.strictEqual(contexts.get('obi.contains_obi_project'), true);
     assert.strictEqual(contexts.get('obi.valid-config'), false);
     assert.ok(found.calledOnce);
@@ -69,8 +80,8 @@ suite('Project state without window reloads', () => {
     assert.strictEqual(error.callCount, 1, 'the same problem is shown once');
 
     self_check.returns(undefined);
-    await ProjectState.update();
-    await ProjectState.update();
+    await update();
+    await update();
     assert.strictEqual(contexts.get('obi.valid-config'), true);
     assert.strictEqual(contexts.get('obi.run_native'), true);
     assert.ok(found.calledOnce && valid.calledOnce);
@@ -80,16 +91,16 @@ suite('Project state without window reloads', () => {
 
   test('the submenu OBI only for sources of a supported object type, also while the config is invalid', async () => {
     contains.returns(true);
-    await ProjectState.update();
+    await update();
     assert.deepStrictEqual(contexts.get('obi.supported-object-extensions'), ['.pgm', '.file']);
 
     app_config.returns({ attributes_missing: () => false, general: { 'supported-object-types': ['pgm', 'cpy'] } } as unknown as AppConfig);
-    await ProjectState.update();
+    await update();
     assert.deepStrictEqual(contexts.get('obi.supported-object-extensions'), ['.pgm', '.cpy'], 'a changed config is taken over');
 
     self_check.throws(new Error('invalid'));
     app_config.throws(new Error('unreadable TOML'));
-    await ProjectState.update();
+    await update();
     assert.deepStrictEqual(contexts.get('obi.supported-object-extensions'), ['.pgm', '.file', '.srvpgm', '.module', '.cpy', '.obj'], 'the defaults');
 
     for (const menu of ['explorer/context', 'editor/title/context']) {
@@ -101,7 +112,7 @@ suite('Project state without window reloads', () => {
 
   test('updates during a running update run once afterwards', async () => {
     contains.returns(true);
-    await Promise.all([ProjectState.update(), ProjectState.update(), ProjectState.update()]);
+    await Promise.all([update(), update(), update()]);
     assert.strictEqual(self_check.callCount, 2);
   });
 });

@@ -84,6 +84,7 @@ suite('Branch build: git checks of the deployment guard', () => {
   teardown(() => created.splice(0).forEach(dir => fs.rmSync(dir, { recursive: true, force: true })));
 
   test('uncommitted changes below a folder; a commit on origin/main', function () {
+    this.timeout(30000);   // many git processes, slow on Windows
     if (!has_git())
       this.skip();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'obi-branch-git-'));
@@ -161,6 +162,7 @@ suite('Branch libraries (spec 4.6)', () => {
   });
 
   test('git: branches after fetch --prune, upstream gone, merged into origin/main', function () {
+    this.timeout(30000);   // many git processes, slow on Windows
     if (!has_git())
       this.skip();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'obi-branch-libs-'));

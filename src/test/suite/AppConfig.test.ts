@@ -52,7 +52,8 @@ suite('User config overrides the project config per value', () => {
     const read_user = () => DirTool.read_toml_strict<{ connection?: Table; general?: Table; global?: { settings?: { general?: Table } } }>(user_file()) ?? {};
 
     function edit_project(from: string, to: string): void {
-        const text = fs.readFileSync(project_file(), 'utf8');
+        // git on Windows may check the fixture out with CRLF
+        const text = fs.readFileSync(project_file(), 'utf8').replace(/\r\n/g, '\n');
         assert.ok(text.includes(from), from);
         fs.writeFileSync(project_file(), text.replace(from, to));
     }
